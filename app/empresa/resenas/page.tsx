@@ -18,7 +18,7 @@ export default function EmpresaResenasPage() {
   const resenas = getResenasByEmpresa(empresa.id);
 
   return (
-    <main className="min-h-screen bg-[#F7F6FC] px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+    <div>
       <h1 className="text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Reseñas
       </h1>
@@ -36,6 +36,6 @@ export default function EmpresaResenasPage() {
 
         <ResenasEmpresaLista resenas={resenas} nombreEmpresa={empresa.nombre} />
       </div>
-    </main>
+    </div>
   );
 }
