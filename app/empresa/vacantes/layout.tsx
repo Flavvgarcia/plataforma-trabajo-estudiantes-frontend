@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { StudentLayout } from '@/components/navigation/StudentLayout';
-import { EmpresaSidebar } from '@/components/empresa/vacantes/EmpresaSidebar';
 
 export const metadata: Metadata = {
   title: 'Vacantes · Empresa | Talented',
@@ -14,12 +12,5 @@ export default function EmpresaVacantesLayout({
 }: {
   children: ReactNode;
 }) {
-  return (
-    <StudentLayout>
-      <div className="flex min-h-screen flex-col lg:flex-row">
-        <EmpresaSidebar />
-        <main className="min-w-0 flex-1">{children}</main>
-      </div>
-    </StudentLayout>
-  );
+  return <>{children}</>;
 }

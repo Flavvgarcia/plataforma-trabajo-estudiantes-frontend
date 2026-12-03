@@ -170,7 +170,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
 
   if (notFound) {
     return (
-      <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-4xl py-4">
         <div className="rounded-2xl border border-[#E4E3F1] bg-white p-8 text-center">
           <h1 className="text-xl font-bold text-[#12122B]">
             Vacante no encontrada
@@ -192,7 +192,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
       : ubicacion.split(',')[0]?.trim() || 'Ubicación por definir';
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="mx-auto w-full max-w-6xl">
       <header>
         <h1 className="text-2xl font-bold tracking-tight text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
           {mode === 'edit' ? 'Editar vacante' : 'Publicar vacante'}

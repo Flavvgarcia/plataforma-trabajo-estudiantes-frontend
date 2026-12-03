@@ -23,7 +23,7 @@ export default function EmpresaVacanteDetailPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl">
           <div className="h-8 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" />
         </div>
       }

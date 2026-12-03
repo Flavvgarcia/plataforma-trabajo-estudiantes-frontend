@@ -43,7 +43,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
 
   if (!vacante) {
     return (
-      <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-4xl py-4">
         <Link
           href="/empresa/vacantes"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3730A3] hover:underline"
@@ -75,7 +75,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="mx-auto w-full max-w-6xl">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <Link
