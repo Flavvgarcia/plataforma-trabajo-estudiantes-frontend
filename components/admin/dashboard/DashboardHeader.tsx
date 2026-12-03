@@ -4,22 +4,12 @@ import { useState } from "react";
 import { ChevronDown, Download, Calendar } from "lucide-react";
 import { mockDashboardData } from "./mockDashboard";
 
-function escapeHtml(value: string | number): string {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function getStatusBadgeStyle(status: string): string {
-  if (status === "Activa") {
-    return "background-color:#ECFDF5;color:#059669;font-weight:700;";
+function escapeCsvCell(value: string | number): string {
+  const text = String(value);
+  if (text.includes(",") || text.includes('"') || text.includes("\n")) {
+    return `"${text.replace(/"/g, '""')}"`;
   }
-  if (status === "Vencida") {
-    return "background-color:#FEF3C7;color:#D97706;font-weight:700;";
-  }
-  return "background-color:#FEE2E2;color:#DC2626;font-weight:700;";
+  return text;
 }
 
 export function DashboardHeader() {
@@ -33,192 +23,69 @@ export function DashboardHeader() {
     "Este año",
   ];
 
-  const handleExportReport = () => {
-    const kpiRows = mockDashboardData.kpis
-      .map(
-        (kpi) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#12122B;">${escapeHtml(kpi.title)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:700;color:#12122B;text-align:right;">${escapeHtml(kpi.value)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;background-color:#ECFDF5;color:#059669;font-weight:600;">+${kpi.changePercentage}% ${escapeHtml(kpi.changePeriod)}</td>
-        </tr>`
-      )
-      .join("");
+  const handleExportCsv = () => {
+    const rows: string[] = [];
+    const addRow = (...cells: (string | number)[]) => {
+      rows.push(cells.map(escapeCsvCell).join(","));
+    };
 
-    const funnelRows = mockDashboardData.studentFunnel
-      .map(
-        (step) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#12122B;">${escapeHtml(step.label)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:700;color:#12122B;text-align:right;">${step.count}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#3730A3;font-weight:600;text-align:right;">${step.percentage}%</td>
-        </tr>`
-      )
-      .join("");
+    addRow("Reporte de administración - Talented");
+    addRow("Periodo", selectedRange);
+    rows.push("");
 
-    const modalityRows = mockDashboardData.vacanciesByModality
-      .map(
-        (item) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#12122B;">${escapeHtml(item.name)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:700;color:#12122B;text-align:right;">${item.percentage}%</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;">Modalidad</td>
-        </tr>`
-      )
-      .join("");
-
-    const sourceRows = mockDashboardData.vacanciesBySource
-      .map(
-        (source) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#12122B;">${escapeHtml(source.name)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:700;color:#12122B;text-align:right;">${source.percentage}%</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;">Fuente</td>
-        </tr>`
-      )
-      .join("");
-
-    const vacancyRows = mockDashboardData.recentVacancies
-      .map(
-        (vacancy) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:600;color:#12122B;">${escapeHtml(vacancy.title)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;">${escapeHtml(vacancy.company)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;text-align:center;${getStatusBadgeStyle(vacancy.status)}">${escapeHtml(vacancy.status)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;text-align:right;color:#12122B;">${vacancy.candidatesCount}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;mso-number-format:'\\@';">${escapeHtml(vacancy.expirationDate)}</td>
-        </tr>`
-      )
-      .join("");
-
-    const moderationRows = mockDashboardData.moderationItems
-      .map(
-        (item) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:600;color:#12122B;">${escapeHtml(item.type)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;" colspan="2">${escapeHtml(item.detail)}</td>
-        </tr>`
-      )
-      .join("");
-
-    const auditRows = mockDashboardData.recentAudit
-      .map(
-        (item) => `
-        <tr>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;font-weight:600;color:#12122B;">${escapeHtml(item.actor)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;">${escapeHtml(item.action)}</td>
-          <td style="border:1px solid #E4E3F1;padding:8px 12px;color:#4A4A68;mso-number-format:'\\@';">${escapeHtml(item.timestamp)}</td>
-        </tr>`
-      )
-      .join("");
-
-    const htmlDocument = `
-<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <style>
-    body { font-family: Arial, sans-serif; color: #12122B; }
-    table { border-collapse: collapse; }
-  </style>
-</head>
-<body>
-  <table>
-    <colgroup>
-      <col style="width:230px;" />
-      <col style="width:210px;" />
-      <col style="width:160px;" />
-      <col style="width:120px;" />
-      <col style="width:150px;" />
-    </colgroup>
-    <tr>
-      <td colspan="5" style="background-color:#3730A3;color:#FFFFFF;font-size:16px;font-weight:700;padding:12px 14px;">
-        Talented · Panel de Administración
-      </td>
-    </tr>
-    <tr>
-      <td colspan="5" style="background-color:#EEEDFC;color:#3730A3;font-size:12px;font-weight:600;padding:8px 14px;border-bottom:2px solid #3730A3;">
-        Periodo del reporte: ${escapeHtml(selectedRange)}
-      </td>
-    </tr>
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="3" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Indicadores clave (KPIs)</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Métrica</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:right;">Valor</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Variación</th>
-    </tr>
-    ${kpiRows}
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="3" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Embudo del estudiante</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Etapa</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:right;">Estudiantes</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:right;">Conversión</th>
-    </tr>
-    ${funnelRows}
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="3" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Distribución de vacantes</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Categoría</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:right;">Porcentaje</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Tipo</th>
-    </tr>
-    ${modalityRows}
-    ${sourceRows}
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="5" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Vacantes recientes</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Vacante</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Empresa</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:center;">Estado</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:right;">Candidatos</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Vence</th>
-    </tr>
-    ${vacancyRows}
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="3" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Moderación pendiente</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Tipo</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;" colspan="2">Detalle</th>
-    </tr>
-    ${moderationRows}
-    <tr><td colspan="5" style="height:12px;"></td></tr>
-
-    <tr>
-      <td colspan="3" style="background-color:#12122B;color:#FFFFFF;font-weight:700;padding:8px 12px;">Auditoría reciente</td>
-    </tr>
-    <tr>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Quién</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Acción</th>
-      <th style="background-color:#EEEDFC;color:#3730A3;border:1px solid #E4E3F1;padding:8px 12px;text-align:left;">Cuándo</th>
-    </tr>
-    ${auditRows}
-  </table>
-</body>
-</html>`.trim();
-
-    const blob = new Blob(["\uFEFF" + htmlDocument], {
-      type: "application/vnd.ms-excel;charset=utf-8;",
+    addRow("Indicadores clave", "Valor", "Variación");
+    mockDashboardData.kpis.forEach((kpi) => {
+      addRow(kpi.title, kpi.value, `+${kpi.changePercentage}% ${kpi.changePeriod}`);
     });
+    rows.push("");
+
+    addRow("Embudo del estudiante", "Cantidad", "Porcentaje");
+    mockDashboardData.studentFunnel.forEach((step) => {
+      addRow(step.label, step.count, `${step.percentage}%`);
+    });
+    rows.push("");
+
+    addRow("Vacantes por modalidad", "Porcentaje");
+    mockDashboardData.vacanciesByModality.forEach((item) => {
+      addRow(item.name, `${item.percentage}%`);
+    });
+    rows.push("");
+
+    addRow("Fuente de las vacantes", "Porcentaje");
+    mockDashboardData.vacanciesBySource.forEach((source) => {
+      addRow(source.name, `${source.percentage}%`);
+    });
+    rows.push("");
+
+    addRow("Vacantes recientes", "Empresa", "Estado", "Candidatos", "Vence");
+    mockDashboardData.recentVacancies.forEach((vacancy) => {
+      addRow(
+        vacancy.title,
+        vacancy.company,
+        vacancy.status,
+        vacancy.candidatesCount,
+        vacancy.expirationDate
+      );
+    });
+    rows.push("");
+
+    addRow("Moderación pendiente", "Detalle");
+    mockDashboardData.moderationItems.forEach((item) => {
+      addRow(item.type, item.detail);
+    });
+    rows.push("");
+
+    addRow("Auditoría reciente", "Acción", "Fecha");
+    mockDashboardData.recentAudit.forEach((item) => {
+      addRow(item.actor, item.action, item.timestamp);
+    });
+
+    const csvContent = "\uFEFF" + rows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "reporte-admin-talented.xls";
+    link.download = "reporte-admin-talented.csv";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -273,7 +140,7 @@ export function DashboardHeader() {
 
         <button
           type="button"
-          onClick={handleExportReport}
+          onClick={handleExportCsv}
           className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#2F298D]"
         >
           <Download size={16} />
