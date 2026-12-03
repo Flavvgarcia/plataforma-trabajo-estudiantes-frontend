@@ -16,7 +16,7 @@ import { PrivacySettingsCard } from "./PrivacySettingsCard";
 import { ProfileDataCards } from "./ProfileDataCards";
 import { insignia } from "@/components/mis-insignias/data";
 import { ProfileBadge } from "@/components/mis-insignias/ProfileBadge";
-import { StudentSidebar } from "@/components/navigation/StudentSidebar";
+
 import { INITIAL_PROFILE, PrivacyFieldKey, StudentProfile } from "./types";
 
 export function MiPerfilView() {
@@ -107,8 +107,8 @@ export function MiPerfilView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F6FC] text-[#12122B] lg:flex">
-      <StudentSidebar profile={profile} />
+    <div className="text-[#12122B]">
+      
 
       <main className="flex-1 min-w-0">
         <div className="mx-auto max-w-[1040px] px-4 py-4 lg:px-7 lg:py-6">

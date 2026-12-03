@@ -6,7 +6,7 @@ import profile from "./perfil-demo.json";
 import ResumeCard from "./ResumeCard";
 import ResumeDownloads from "./ResumeDownloads";
 import ReviewDialog, { type DialogRequest } from "./ReviewDialog";
-import StudentSidebar from "./StudentSidebar";
+
 import { saveReview, useReview } from "./resumeStore";
 
 export default function AdaptedResume() {
@@ -25,8 +25,8 @@ export default function AdaptedResume() {
   }
 
   return (
-    <div lang="es" className="min-h-dvh bg-[#f7f6fc] font-sans leading-[1.4] text-[#171633] min-[901px]:grid min-[901px]:grid-cols-[clamp(200px,19.5vw,254px)_minmax(0,1fr)]">
-      <StudentSidebar />
+    <div lang="es" className="font-sans leading-[1.4] text-[#171633]">
+      
       <main className="mx-auto w-full max-w-[640px] px-4 pt-5 pb-12 min-[901px]:mx-0 min-[901px]:max-w-[1500px] min-[901px]:p-[clamp(18px,2.2vw,32px)]">
         <header className="mb-4">
           <h1 className="hidden text-[28px] leading-tight font-bold min-[901px]:block">CV adaptado</h1>
