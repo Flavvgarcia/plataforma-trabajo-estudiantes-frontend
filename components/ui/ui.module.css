@@ -1,0 +1,46 @@
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  box-sizing: border-box;
+  min-height: 48px; padding: 0 16px;
+  border: 2px solid var(--color-indigo); border-radius: var(--radius-btn);
+  background: var(--color-superficie); color: var(--color-indigo);
+  font: 700 15px var(--font-body), sans-serif; cursor: pointer;
+}
+.btn:focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.primary { background: var(--color-indigo); color: #fff; }
+.danger { color: var(--color-rojo); border-color: var(--color-rojo); }
+.md { min-height: 44px; }
+.sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.full { width: 100%; }
+.google { min-height: 56px; font-size: 16px; }
+.googleMark { width: 32px; height: 32px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+
+.chip {
+  display: inline-block; padding: 5px 10px; border-radius: var(--radius-pill);
+  background: var(--color-tinte); color: var(--color-chip-texto);
+  font: 600 12px var(--font-body), sans-serif;
+}
+.chipOk { background: var(--color-match-bg); color: #14532d; }
+.chipGap { background: var(--color-ia-bg); color: var(--color-ia-texto); }
+.chipDanger { background: #fdecea; color: #8a1c13; }
+.chipAccent { background: var(--color-ambar); color: var(--color-tinta); }
+
+.card {
+  display: flex; flex-direction: column; gap: 8px; box-sizing: border-box;
+  padding: 16px; background: var(--color-superficie);
+  border: 1px solid var(--color-linea); border-radius: var(--radius-card);
+}
+.compact { padding: 12px; }
+.match { background: var(--color-match-bg); border-color: var(--color-verde); }
+.gap { background: var(--color-gap-bg); border-color: var(--color-ambar-gap); }
+
+.ai {
+  box-sizing: border-box; padding: 12px; border-radius: 12px;
+  background: var(--color-ia-bg); border: 1px solid var(--color-ambar-gap);
+  color: var(--color-ia-texto); font-size: 13px; line-height: 1.4;
+}
+.link { background: none; border: 0; padding: 0; color: var(--color-indigo); font: 600 13px var(--font-body), sans-serif; cursor: pointer; text-decoration: underline; }
+
+.bar { height: 8px; border-radius: 4px; background: var(--color-linea); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 4px; background: var(--color-indigo); }

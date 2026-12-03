@@ -1,14 +1,1 @@
-import type { ReactNode } from "react";
-import { StudentLayout } from "@/components/navigation/StudentLayout";
-import { StudentSidebar } from "@/components/navigation/StudentSidebar";
-
-export default function EmpresasLayout({ children }: { children: ReactNode }) {
-  return (
-    <StudentLayout>
-      <div className="flex min-h-screen">
-        <StudentSidebar />
-        <main className="min-w-0 flex-1">{children}</main>
-      </div>
-    </StudentLayout>
-  );
-}
+import type { ReactNode } from "react"; import { AppShell } from "@/components/AppShell"; import { StudentLayout } from "@/components/navigation/StudentLayout"; export default function SectionLayout({ children }: { children: ReactNode }) { return (<StudentLayout><AppShell variant="estudiante" user={{ name: "María Fernanda", role: "Estudiante" }}>{children}</AppShell></StudentLayout>); }

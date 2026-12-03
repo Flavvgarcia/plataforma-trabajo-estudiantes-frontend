@@ -1,8 +1,7 @@
-﻿export default function Page() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold text-[#12122B]">Admin: moderacion</h1>
-      <p className="mt-2 text-sm text-zinc-500">Modulo en construccion</p>
-    </main>
-  );
+import ModerationPanel from "@/components/admin/moderacion/ModerationPanel";
+
+export const metadata = { title: "Moderación · Talented" };
+
+export default function ModeracionPage() {
+  return <ModerationPanel />;
 }

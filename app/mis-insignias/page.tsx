@@ -6,7 +6,7 @@ import { InsigniaActions } from "@/components/mis-insignias/InsigniaActions";
 import { InsigniaEmblem } from "@/components/mis-insignias/InsigniaEmblem";
 import styles from "@/components/mis-insignias/insignia.module.css";
 import { StudentLayout } from "@/components/navigation/StudentLayout";
-import { StudentSidebar } from "@/components/navigation/StudentSidebar";
+
 
 export const metadata: Metadata = {
   title: "Mis insignias | Talented",
@@ -26,7 +26,7 @@ export default function MisInsigniasPage() {
   return (
     <StudentLayout>
       <div className={styles.shell}>
-        <StudentSidebar />
+        
 
         <main className={styles.main}>
           <header className={styles.header}>
