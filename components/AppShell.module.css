@@ -1,0 +1,12 @@
+.shell { display: flex; min-height: 100vh; }
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--content-py) var(--content-px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (max-width: 899px) {
+  .main { padding: var(--mobile-px); gap: 12px; padding-bottom: 80px; }
+}
