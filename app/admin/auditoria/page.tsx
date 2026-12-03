@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { AdminNavigation } from "@/components/admin/auditoria/AdminNavigation";
 import { AuditoriaView } from "@/components/admin/auditoria/AuditoriaView";
 
 const inter = Inter({
@@ -23,9 +22,8 @@ export default function AuditoriaPage() {
   return (
     <div
       lang="es"
-      className={`${inter.className} ${spaceGrotesk.variable} flex min-h-dvh flex-col bg-[#F7F6FC] text-[#12122B] [color-scheme:light] lg:flex-row`}
+      className={`${inter.className} ${spaceGrotesk.variable} text-[#12122B] [color-scheme:light]`}
     >
-      <AdminNavigation />
       <AuditoriaView />
     </div>
   );

@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { actionLabel, categories, reports, type Category, type Outcome, type Report } from "./mockReports";
 import { recordDecision, summary, useModeration } from "./moderationStore";
-import { ModerationNav } from "./ModerationNav";
+
 import { Badge, outline, ReportDetail } from "./ReportDetail";
 import { AuditLog, DecisionForm, Modal } from "./ModerationDialog";
 
@@ -58,9 +58,9 @@ export default function ModerationPanel() {
       onAction={outcome => setOverlay({ kind: "decision", report, outcome, fromMobile: mobile })} />;
   }
 
-  return <div lang="es" className="min-h-dvh bg-[#f7f6fc] font-sans leading-snug text-[#12122B] min-[850px]:grid min-[850px]:grid-cols-[clamp(180px,20.5vw,264px)_minmax(0,1fr)]">
-    <ModerationNav />
-    <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 min-[1050px]:p-7">
+  return <div lang="es" className="font-sans leading-snug text-[#12122B]">
+    
+    <div className="mx-auto w-full max-w-[1600px]">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">Moderación</h1>
           <p className="text-sm text-[#525270]">Reportes pendientes de revisión</p></div>
@@ -107,6 +107,6 @@ export default function ModerationPanel() {
       {overlay?.kind === "detail" && <Modal title={overlay.report.title} onClose={() => setOverlay(null)}>{detail(overlay.report, true)}</Modal>}
       {overlay?.kind === "decision" && <Modal title={actionLabel(overlay.outcome, overlay.report.category)} onClose={cancelDecision}>
         <DecisionForm report={overlay.report} action={overlay.outcome} onConfirm={confirm} onCancel={cancelDecision} /></Modal>}
-    </main>
+    </div>
   </div>;
 }
