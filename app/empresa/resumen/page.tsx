@@ -1,8 +1,5 @@
-﻿export default function Page() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold text-[#12122B]">Empresa: resumen</h1>
-      <p className="mt-2 text-sm text-zinc-500">Modulo en construccion</p>
-    </main>
-  );
+﻿import { EmpresaResumenView } from "@/components/empresa/resumen/EmpresaResumenView";
+
+export default function Page() {
+  return <EmpresaResumenView />;
 }
