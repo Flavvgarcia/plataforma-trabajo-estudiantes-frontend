@@ -1,8 +1,11 @@
-﻿export default function Page() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold text-[#12122B]">Admin: cursos</h1>
-      <p className="mt-2 text-sm text-zinc-500">Modulo en construccion</p>
-    </main>
-  );
+import type { Metadata } from "next";
+import { AdminCursos } from "@/components/admin/cursos/AdminCursos";
+
+export const metadata: Metadata = {
+  title: "Cursos con IA | Talented",
+  description: "Consulta el desempeño de los cursos y revisa sus reportes.",
+};
+
+export default function AdminCursosPage() {
+  return <AdminCursos />;
 }
