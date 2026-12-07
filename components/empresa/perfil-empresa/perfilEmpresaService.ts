@@ -1,82 +1,178 @@
 import {
   ALLOWED_LOGO_TYPES,
-  INITIAL_COMPANY_PROFILE,
+  EMPTY_COMPANY_PROFILE,
   MAX_LOGO_BYTES,
 } from "./mockPerfilEmpresa";
 import type {
   CompanyProfile,
+  CompanyProfileErrorCode,
   CompanyProfileFormValues,
+  FetchCompanyProfileResult,
   LogoUploadResult,
   SaveCompanyProfileResult,
 } from "./types";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-const STORAGE_KEY = "talented.empresa.perfil-empresa.v1";
+const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
+const PROFILE_PROXY_URL = "/empresa/perfil-empresa/perfil-api";
+const LOGO_PROXY_URL = "/empresa/perfil-empresa/perfil-api/logo";
 
-function readLocalProfile(): CompanyProfile | null {
+interface BackendCompanyProfile {
+  id: string;
+  nombre: string;
+  sector: string | null;
+  tamano: string | null;
+  ubicacion: string | null;
+  sitio_web: string | null;
+  descripcion: string | null;
+  verificada: boolean;
+  estado: string;
+  tiene_logo: boolean;
+  logo_url: string | null;
+  calificacion: number;
+  total_resenas: number;
+}
+
+interface FastApiValidationItem {
+  msg?: string;
+}
+
+function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<CompanyProfile>;
-    return {
-      ...INITIAL_COMPANY_PROFILE,
-      ...parsed,
-    };
+    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
 }
 
-function writeLocalProfile(profile: CompanyProfile): void {
+export function revokeLogoObjectUrl(url: string | null): void {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-  } catch {
-    // Ignorar errores de cuota/privacidad en modo demo local.
+  if (url && url.startsWith("blob:")) {
+    URL.revokeObjectURL(url);
   }
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("No se pudo leer la imagen."));
-      }
+async function extractErrorMessage(
+  response: Response,
+  fallback: string,
+): Promise<string> {
+  try {
+    const data = (await response.json()) as {
+      detail?: string | FastApiValidationItem[];
     };
-    reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
-    reader.readAsDataURL(file);
-  });
+    if (typeof data.detail === "string" && data.detail.trim()) {
+      return data.detail.trim();
+    }
+    if (Array.isArray(data.detail) && data.detail.length > 0) {
+      const messages = data.detail
+        .map((item) => item.msg?.replace(/^Value error,\s*/i, "").trim())
+        .filter((msg): msg is string => Boolean(msg));
+      if (messages.length > 0) {
+        return messages.join(" ");
+      }
+    }
+  } catch {
+    // Respuesta sin JSON válido.
+  }
+  return fallback;
 }
 
-export async function fetchCompanyProfile(): Promise<CompanyProfile> {
-  const localFallback = readLocalProfile() ?? INITIAL_COMPANY_PROFILE;
+function classifyErrorCode(status: number): CompanyProfileErrorCode {
+  if (status === 401) return "UNAUTHENTICATED";
+  if (status === 403) return "FORBIDDEN";
+  if (status === 422) return "VALIDATION_ERROR";
+  if (status === 503) return "MISSING_API_URL";
+  if (status === 502) return "NETWORK_ERROR";
+  return "UNKNOWN_ERROR";
+}
 
-  if (!API_BASE_URL) {
-    return localFallback;
+function mapBackendProfile(
+  data: BackendCompanyProfile,
+  logoUrl: string | null,
+): CompanyProfile {
+  return {
+    id: data.id,
+    name: data.nombre ?? "",
+    sector: data.sector ?? "",
+    size: data.tamano ?? "",
+    city: data.ubicacion ?? "",
+    website: data.sitio_web ?? "",
+    description: data.descripcion ?? "",
+    logoUrl,
+    verified: Boolean(data.verificada),
+    rating: Number.isFinite(data.calificacion) ? data.calificacion : 0,
+    reviewsCount: Number.isFinite(data.total_resenas) ? data.total_resenas : 0,
+  };
+}
+
+async function fetchLogoBlobUrl(token: string): Promise<string | null> {
+  try {
+    const response = await fetch(LOGO_PROXY_URL, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchCompanyProfile(): Promise<FetchCompanyProfileResult> {
+  const token = getAccessToken();
+  if (!token) {
+    return {
+      ok: false,
+      profile: EMPTY_COMPANY_PROFILE,
+      errorCode: "UNAUTHENTICATED",
+      message:
+        "Inicia sesión con una cuenta de empresa para ver y editar el perfil.",
+    };
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/empresa/perfil`, {
+    const response = await fetch(PROFILE_PROXY_URL, {
       method: "GET",
-      headers: { Accept: "application/json" },
-      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
     });
 
     if (!response.ok) {
-      return localFallback;
+      const code = classifyErrorCode(response.status);
+      const fallback =
+        code === "FORBIDDEN"
+          ? "Tu cuenta actual no tiene permisos de empresa. Inicia sesión con una cuenta de empresa."
+          : "No se pudo cargar el perfil de la empresa.";
+      return {
+        ok: false,
+        profile: EMPTY_COMPANY_PROFILE,
+        errorCode: code,
+        message: await extractErrorMessage(response, fallback),
+      };
     }
 
-    const data = (await response.json()) as Partial<CompanyProfile>;
+    const data = (await response.json()) as BackendCompanyProfile;
+    const logoUrl = data.tiene_logo ? await fetchLogoBlobUrl(token) : null;
+
     return {
-      ...INITIAL_COMPANY_PROFILE,
-      ...data,
+      ok: true,
+      profile: mapBackendProfile(data, logoUrl),
     };
   } catch {
-    return localFallback;
+    return {
+      ok: false,
+      profile: EMPTY_COMPANY_PROFILE,
+      errorCode: "NETWORK_ERROR",
+      message:
+        "No se pudo conectar con el servidor de Talented. Verifica que el backend esté activo.",
+    };
   }
 }
 
@@ -84,64 +180,71 @@ export async function saveCompanyProfile(
   current: CompanyProfile,
   values: CompanyProfileFormValues,
 ): Promise<SaveCompanyProfileResult> {
-  const updated: CompanyProfile = {
-    ...current,
-    name: values.name.trim(),
-    sector: values.sector.trim(),
-    size: values.size.trim(),
-    city: values.city.trim(),
-    website: values.website.trim(),
-    description: values.description.trim(),
-    logoUrl: values.logoUrl,
-  };
-
-  if (!API_BASE_URL) {
-    writeLocalProfile(updated);
+  const token = getAccessToken();
+  if (!token) {
     return {
-      ok: true,
+      ok: false,
       synced: false,
-      profile: updated,
-      message: "Cambios guardados correctamente.",
+      profile: current,
+      errorCode: "UNAUTHENTICATED",
+      message: "Tu sesión expiró. Inicia sesión con una cuenta de empresa.",
     };
   }
 
+  const payload = {
+    nombre: values.name.trim(),
+    sector: values.sector.trim() || null,
+    tamano: values.size.trim() || null,
+    ubicacion: values.city.trim() || null,
+    sitio_web: values.website.trim() || null,
+    descripcion: values.description.trim() || null,
+  };
+
   try {
-    const response = await fetch(`${API_BASE_URL}/empresa/perfil`, {
-      method: "PUT",
+    const response = await fetch(PROFILE_PROXY_URL, {
+      method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        Authorization: `Bearer ${token}`,
       },
-      credentials: "include",
-      body: JSON.stringify(updated),
+      body: JSON.stringify(payload),
     });
 
     if (!response.ok) {
-      writeLocalProfile(updated);
+      const code = classifyErrorCode(response.status);
       return {
-        ok: true,
+        ok: false,
         synced: false,
-        profile: updated,
-        message: "Cambios guardados localmente.",
+        profile: current,
+        errorCode: code,
+        message: await extractErrorMessage(
+          response,
+          "No se pudieron guardar los cambios en el servidor.",
+        ),
       };
     }
 
-    const serverData = (await response.json()) as Partial<CompanyProfile>;
-    const merged: CompanyProfile = { ...updated, ...serverData };
-    writeLocalProfile(merged);
+    const serverData = (await response.json()) as BackendCompanyProfile;
+    const mapped = mapBackendProfile(
+      serverData,
+      serverData.tiene_logo ? values.logoUrl : null,
+    );
+
     return {
       ok: true,
       synced: true,
-      profile: merged,
+      profile: mapped,
       message: "Cambios guardados correctamente.",
     };
   } catch {
-    writeLocalProfile(updated);
     return {
-      ok: true,
+      ok: false,
       synced: false,
-      profile: updated,
-      message: "Cambios guardados localmente.",
+      profile: current,
+      errorCode: "NETWORK_ERROR",
+      message:
+        "No se pudo conectar con el servidor de Talented. Verifica que el backend esté activo.",
     };
   }
 }
@@ -161,33 +264,91 @@ export async function uploadCompanyLogo(file: File): Promise<LogoUploadResult> {
     };
   }
 
-  if (API_BASE_URL) {
-    try {
-      const formData = new FormData();
-      formData.append("logo", file);
-      const response = await fetch(`${API_BASE_URL}/empresa/perfil/logo`, {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      });
-      if (response.ok) {
-        const data = (await response.json()) as { logoUrl?: string };
-        if (data.logoUrl) {
-          return { ok: true, logoUrl: data.logoUrl };
-        }
-      }
-    } catch {
-      // Fallback a previsualización local cuando el backend no está activo.
-    }
+  const token = getAccessToken();
+  if (!token) {
+    return {
+      ok: false,
+      error: "Inicia sesión con una cuenta de empresa para actualizar el logo.",
+    };
   }
 
   try {
-    const dataUrl = await fileToDataUrl(file);
-    return { ok: true, logoUrl: dataUrl };
+    const formData = new FormData();
+    formData.append("archivo", file, file.name);
+
+    const response = await fetch(LOGO_PROXY_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: await extractErrorMessage(
+          response,
+          "No se pudo subir el logo al servidor.",
+        ),
+      };
+    }
+
+    const data = (await response.json()) as BackendCompanyProfile;
+    const logoUrl = data.tiene_logo ? await fetchLogoBlobUrl(token) : null;
+    return {
+      ok: true,
+      logoUrl,
+      profile: mapBackendProfile(data, logoUrl),
+    };
   } catch {
     return {
       ok: false,
-      error: "No se pudo cargar la imagen seleccionada. Intenta con otra.",
+      error:
+        "No se pudo conectar con el servidor de Talented para subir el logo.",
+    };
+  }
+}
+
+export async function deleteCompanyLogo(): Promise<LogoUploadResult> {
+  const token = getAccessToken();
+  if (!token) {
+    return {
+      ok: false,
+      error: "Inicia sesión con una cuenta de empresa para quitar el logo.",
+    };
+  }
+
+  try {
+    const response = await fetch(LOGO_PROXY_URL, {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        error: await extractErrorMessage(
+          response,
+          "No se pudo eliminar el logo en el servidor.",
+        ),
+      };
+    }
+
+    const data = (await response.json()) as BackendCompanyProfile;
+    return {
+      ok: true,
+      logoUrl: null,
+      profile: mapBackendProfile(data, null),
+    };
+  } catch {
+    return {
+      ok: false,
+      error:
+        "No se pudo conectar con el servidor de Talented para eliminar el logo.",
     };
   }
 }

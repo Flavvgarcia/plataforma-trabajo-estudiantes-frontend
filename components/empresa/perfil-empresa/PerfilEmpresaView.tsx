@@ -1,27 +1,34 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { CompanyAvatar } from "./CompanyAvatar";
 import {
   COMPANY_SIZE_SUGGESTIONS,
-  INITIAL_COMPANY_PROFILE,
+  EMPTY_COMPANY_PROFILE,
   SECTOR_SUGGESTIONS,
 } from "./mockPerfilEmpresa";
 import {
+  deleteCompanyLogo,
   fetchCompanyProfile,
+  revokeLogoObjectUrl,
   saveCompanyProfile,
   uploadCompanyLogo,
 } from "./perfilEmpresaService";
 import { StudentPreviewCard } from "./StudentPreviewCard";
-import type { CompanyProfile, CompanyProfileFormValues } from "./types";
+import type {
+  CompanyProfile,
+  CompanyProfileErrorCode,
+  CompanyProfileFormValues,
+} from "./types";
 
 const FIELD_INPUT_CLASS =
-  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20";
+  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6FC] disabled:text-[#6B6A8A]";
 
 const FIELD_TEXTAREA_CLASS =
-  "w-full h-auto min-h-[100px] max-h-[260px] [field-sizing:content] resize-y rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] py-3 text-[15px] leading-[1.45] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2]";
+  "w-full h-auto min-h-[100px] max-h-[260px] [field-sizing:content] resize-y rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] py-3 text-[15px] leading-[1.45] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] disabled:cursor-not-allowed disabled:bg-[#F7F6FC] disabled:text-[#6B6A8A]";
 
 const FIELD_ERROR_CLASS =
   "mt-1.5 hidden items-start gap-1.5 text-[13px] leading-[1.35] text-[#B42318] group-has-[input:user-invalid]:flex group-has-[textarea:user-invalid]:flex";
@@ -42,32 +49,65 @@ export function PerfilEmpresaView() {
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const announcerRef = useRef<HTMLDivElement>(null);
+  const activeLogoUrlRef = useRef<string | null>(null);
 
   const sectorListId = useId();
   const sizeListId = useId();
 
   const [savedProfile, setSavedProfile] = useState<CompanyProfile>(
-    INITIAL_COMPANY_PROFILE,
+    EMPTY_COMPANY_PROFILE,
   );
   const [form, setForm] = useState<CompanyProfileFormValues>(() =>
-    toFormValues(INITIAL_COMPANY_PROFILE),
+    toFormValues(EMPTY_COMPANY_PROFILE),
   );
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<{
+    message: string;
+    code?: CompanyProfileErrorCode;
+  } | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [isUpdatingLogo, setIsUpdatingLogo] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     tone: "ok" | "error";
     text: string;
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
+  const replaceActiveLogoUrl = (nextUrl: string | null) => {
+    const previousUrl = activeLogoUrlRef.current;
+    if (previousUrl && previousUrl !== nextUrl) {
+      revokeLogoObjectUrl(previousUrl);
+    }
+    activeLogoUrlRef.current = nextUrl;
+  };
+
   useEffect(() => {
     let active = true;
-    void fetchCompanyProfile().then((loaded) => {
-      if (!active) return;
-      setSavedProfile(loaded);
-      setForm(toFormValues(loaded));
+    void fetchCompanyProfile().then((result) => {
+      if (!active) {
+        revokeLogoObjectUrl(result.profile.logoUrl);
+        return;
+      }
+
+      if (result.ok) {
+        replaceActiveLogoUrl(result.profile.logoUrl);
+        setSavedProfile(result.profile);
+        setForm(toFormValues(result.profile));
+        setLoadError(null);
+      } else {
+        setLoadError({
+          message:
+            result.message ?? "No se pudo cargar el perfil de la empresa.",
+          code: result.errorCode,
+        });
+      }
+      setIsLoading(false);
     });
+
     return () => {
       active = false;
+      revokeLogoObjectUrl(activeLogoUrlRef.current);
+      activeLogoUrlRef.current = null;
     };
   }, []);
 
@@ -131,6 +171,10 @@ export function PerfilEmpresaView() {
     };
   }, []);
 
+  const authBlocked =
+    loadError?.code === "UNAUTHENTICATED" || loadError?.code === "FORBIDDEN";
+  const controlsDisabled = isLoading || authBlocked || isSaving;
+
   const updateField = <K extends keyof CompanyProfileFormValues>(
     key: K,
     value: CompanyProfileFormValues[K],
@@ -147,18 +191,52 @@ export function PerfilEmpresaView() {
     if (!file) return;
 
     setLogoError(null);
-    const result = await uploadCompanyLogo(file);
-    if (!result.ok || !result.logoUrl) {
-      setLogoError(result.error ?? "No se pudo actualizar el logo.");
-      return;
-    }
+    setStatusMessage(null);
+    setIsUpdatingLogo(true);
+    try {
+      const result = await uploadCompanyLogo(file);
+      if (!result.ok || !result.logoUrl) {
+        setLogoError(result.error ?? "No se pudo actualizar el logo.");
+        return;
+      }
 
-    updateField("logoUrl", result.logoUrl);
+      replaceActiveLogoUrl(result.logoUrl);
+      setSavedProfile((prev) => ({
+        ...(result.profile ?? prev),
+        logoUrl: result.logoUrl ?? null,
+      }));
+      setForm((prev) => ({ ...prev, logoUrl: result.logoUrl ?? null }));
+      const message = "Logo actualizado correctamente.";
+      setStatusMessage({ tone: "ok", text: message });
+      if (announcerRef.current) announcerRef.current.textContent = message;
+    } finally {
+      setIsUpdatingLogo(false);
+    }
   };
 
-  const handleRemoveLogo = () => {
+  const handleRemoveLogo = async () => {
     setLogoError(null);
-    updateField("logoUrl", null);
+    setStatusMessage(null);
+    setIsUpdatingLogo(true);
+    try {
+      const result = await deleteCompanyLogo();
+      if (!result.ok) {
+        setLogoError(result.error ?? "No se pudo quitar el logo.");
+        return;
+      }
+
+      replaceActiveLogoUrl(null);
+      setSavedProfile((prev) => ({
+        ...(result.profile ?? prev),
+        logoUrl: null,
+      }));
+      setForm((prev) => ({ ...prev, logoUrl: null }));
+      const message = "Logo eliminado correctamente.";
+      setStatusMessage({ tone: "ok", text: message });
+      if (announcerRef.current) announcerRef.current.textContent = message;
+    } finally {
+      setIsUpdatingLogo(false);
+    }
   };
 
   const handleCancel = () => {
@@ -190,6 +268,7 @@ export function PerfilEmpresaView() {
       if (result.ok) {
         setSavedProfile(result.profile);
         setForm(toFormValues(result.profile));
+        setLoadError(null);
         const message = result.message ?? "Cambios guardados correctamente.";
         setStatusMessage({ tone: "ok", text: message });
         if (announcerRef.current) {
@@ -217,6 +296,41 @@ export function PerfilEmpresaView() {
         </p>
       </header>
 
+      {isLoading ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-4 rounded-[10px] border border-[#E4E3F1] bg-white px-4 py-3 text-[13px] text-[#4A4A68]"
+        >
+          Cargando perfil de la empresa...
+        </div>
+      ) : null}
+
+      {loadError ? (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-[#B42318] bg-[#FEF3F2] px-4 py-3 text-[13px] leading-[1.45] text-[#7A271A]"
+        >
+          <AlertCircle
+            aria-hidden="true"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[#B42318]"
+          />
+          <div>
+            <p className="font-medium">{loadError.message}</p>
+            {authBlocked ? (
+              <p className="mt-1">
+                <Link
+                  href="/login"
+                  className="font-bold text-[#3730A3] underline"
+                >
+                  Ir a iniciar sesión como empresa
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_338px] lg:items-start">
         <Card className="!gap-5 !p-5 sm:!p-6">
           <div className="flex flex-wrap items-center gap-4">
@@ -240,6 +354,7 @@ export function PerfilEmpresaView() {
                   type="file"
                   accept="image/png,image/jpeg"
                   onChange={handleLogoSelected}
+                  disabled={controlsDisabled || isUpdatingLogo}
                   className="sr-only"
                   aria-label="Seleccionar logo de la empresa en formato PNG o JPG"
                 />
@@ -247,17 +362,19 @@ export function PerfilEmpresaView() {
                   type="button"
                   variant="secondary"
                   size="sm"
+                  disabled={controlsDisabled || isUpdatingLogo}
                   onClick={() => fileInputRef.current?.click()}
                   className="!min-h-[38px] !rounded-[10px] !px-3.5"
                 >
-                  Cambiar logo
+                  {isUpdatingLogo ? "Actualizando..." : "Cambiar logo"}
                 </Button>
 
                 {form.logoUrl ? (
                   <button
                     type="button"
+                    disabled={controlsDisabled || isUpdatingLogo}
                     onClick={handleRemoveLogo}
-                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-[#B42318] transition-colors hover:bg-[#FEF3F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B42318]"
+                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-[10px] px-2.5 text-[13px] font-semibold text-[#B42318] transition-colors hover:bg-[#FEF3F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B42318] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                     Quitar
@@ -301,7 +418,10 @@ export function PerfilEmpresaView() {
                 placeholder="Ej. Nova Software"
                 autoComplete="organization"
                 enterKeyHint="next"
+                minLength={2}
+                maxLength={200}
                 required
+                disabled={controlsDisabled}
                 aria-invalid="false"
                 data-error="company-name-error"
                 className={FIELD_INPUT_CLASS}
@@ -311,7 +431,7 @@ export function PerfilEmpresaView() {
                   aria-hidden="true"
                   className="mt-0.5 h-4 w-4 shrink-0"
                 />
-                <span>Ingresa el nombre de la empresa.</span>
+                <span>Ingresa el nombre de la empresa (mínimo 2 caracteres).</span>
               </div>
             </div>
 
@@ -332,7 +452,9 @@ export function PerfilEmpresaView() {
                   onChange={(e) => updateField("sector", e.target.value)}
                   placeholder="Ej. Software"
                   enterKeyHint="next"
+                  maxLength={120}
                   required
+                  disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-sector-error"
                   className={FIELD_INPUT_CLASS}
@@ -367,7 +489,9 @@ export function PerfilEmpresaView() {
                   onChange={(e) => updateField("size", e.target.value)}
                   placeholder="Ej. 50–200 personas"
                   enterKeyHint="next"
+                  maxLength={80}
                   required
+                  disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-size-error"
                   className={FIELD_INPUT_CLASS}
@@ -404,7 +528,9 @@ export function PerfilEmpresaView() {
                   placeholder="Ej. Morelia, Mich."
                   autoComplete="address-level2"
                   enterKeyHint="next"
+                  maxLength={200}
                   required
+                  disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-city-error"
                   className={FIELD_INPUT_CLASS}
@@ -435,6 +561,7 @@ export function PerfilEmpresaView() {
                   autoComplete="url"
                   spellCheck={false}
                   enterKeyHint="next"
+                  disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-website-error"
                   className={FIELD_INPUT_CLASS}
@@ -465,7 +592,8 @@ export function PerfilEmpresaView() {
                 value={form.description}
                 onChange={(e) => updateField("description", e.target.value)}
                 placeholder="Cuéntales a los estudiantes quién eres"
-                maxLength={800}
+                maxLength={2000}
+                disabled={controlsDisabled}
                 aria-invalid="false"
                 className={FIELD_TEXTAREA_CLASS}
               />
@@ -502,7 +630,7 @@ export function PerfilEmpresaView() {
                 variant="primary"
                 size="lg"
                 fullWidth
-                disabled={isSaving}
+                disabled={controlsDisabled}
                 className="hover:!bg-[#2E2785]"
               >
                 {isSaving ? "Guardando..." : "Guardar cambios"}
@@ -512,7 +640,7 @@ export function PerfilEmpresaView() {
                 variant="secondary"
                 size="lg"
                 fullWidth
-                disabled={isSaving}
+                disabled={controlsDisabled}
                 onClick={handleCancel}
                 className="hover:!bg-[#EEEDFC]"
               >
