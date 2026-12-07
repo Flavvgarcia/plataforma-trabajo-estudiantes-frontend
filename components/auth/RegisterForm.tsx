@@ -3,9 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { HOME_ROUTE, submitRegister, type UserRole } from "./authService";
+import {
+  AuthServiceError,
+  submitRegister,
+  type AuthErrorCode,
+  type UserRole,
+} from "./authService";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { PasswordInput } from "./PasswordInput";
+import privacyStyles from "./privacyCheckbox.module.css";
 import { RoleSelector } from "./RoleSelector";
 import {
   AUTH_ERROR_CLASS,
@@ -14,6 +20,7 @@ import {
 } from "./useAccessibleValidation";
 
 const PASSWORD_PATTERN = "(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\\W_]).{8,}";
+const NEON_AUTH_URL = (process.env.NEXT_PUBLIC_NEON_AUTH_URL ?? "").trim();
 
 export function RegisterForm() {
   const router = useRouter();
@@ -23,14 +30,28 @@ export function RegisterForm() {
   const [role, setRole] = useState<UserRole>("estudiante");
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [career, setCareer] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedPrivacyNotice, setAcceptedPrivacyNotice] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<{
+    message: string;
+    code?: AuthErrorCode;
+  } | null>(null);
 
   useAccessibleValidation(formRef, announcerRef);
 
   const handleGoogleClick = () => {
-    router.push(HOME_ROUTE);
+    if (NEON_AUTH_URL) {
+      window.location.assign(NEON_AUTH_URL);
+      return;
+    }
+    setApiError({
+      message:
+        "El registro con Google requiere configurar Neon Auth. Mientras tanto, crea tu cuenta con correo.",
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -42,16 +63,28 @@ export function RegisterForm() {
       return;
     }
 
+    setApiError(null);
     setIsSubmitting(true);
     try {
-      await submitRegister({
+      const result = await submitRegister({
         role,
         fullName: fullName.trim(),
         companyName: role === "empresa" ? companyName.trim() : undefined,
+        institution: role === "estudiante" ? institution.trim() : undefined,
+        career: role === "estudiante" ? career.trim() : undefined,
         email: email.trim(),
         password,
+        acceptedPrivacyNotice,
       });
-      router.push(HOME_ROUTE);
+      router.push(result.redirectTo);
+    } catch (error) {
+      if (error instanceof AuthServiceError) {
+        setApiError({ message: error.message, code: error.code });
+      } else {
+        setApiError({
+          message: "No se pudo crear tu cuenta. Inténtalo nuevamente.",
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -59,7 +92,13 @@ export function RegisterForm() {
 
   return (
     <div className="w-full">
-      <RoleSelector role={role} onChange={setRole} />
+      <RoleSelector
+        role={role}
+        onChange={(nextRole) => {
+          setRole(nextRole);
+          setApiError(null);
+        }}
+      />
 
       <GoogleAuthButton
         label="Continuar con Google"
@@ -89,10 +128,15 @@ export function RegisterForm() {
               name="company-name"
               type="text"
               value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
+              onChange={(e) => {
+                setCompanyName(e.target.value);
+                if (apiError) setApiError(null);
+              }}
               placeholder="Ej. Innovación Digital S.A."
               autoComplete="organization"
               enterKeyHint="next"
+              minLength={2}
+              maxLength={200}
               required
               aria-invalid="false"
               data-error="register-company-error"
@@ -106,7 +150,7 @@ export function RegisterForm() {
               >
                 !
               </span>
-              <span>Ingresa el nombre de tu empresa.</span>
+              <span>Ingresa el nombre de tu empresa (mínimo 2 caracteres).</span>
             </div>
           </div>
         ) : null}
@@ -123,7 +167,10 @@ export function RegisterForm() {
             name="full-name"
             type="text"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
+            onChange={(e) => {
+              setFullName(e.target.value);
+              if (apiError) setApiError(null);
+            }}
             placeholder={
               role === "empresa"
                 ? "Ej. Carlos Mendoza"
@@ -131,6 +178,8 @@ export function RegisterForm() {
             }
             autoComplete="name"
             enterKeyHint="next"
+            minLength={2}
+            maxLength={200}
             required
             aria-invalid="false"
             data-error="register-name-error"
@@ -144,6 +193,87 @@ export function RegisterForm() {
           </div>
         </div>
 
+        {role === "estudiante" ? (
+          <>
+            <div className="group flex flex-col">
+              <label
+                htmlFor="institution"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+              >
+                Institución educativa
+              </label>
+              <input
+                id="institution"
+                name="institution"
+                type="text"
+                value={institution}
+                onChange={(e) => {
+                  setInstitution(e.target.value);
+                  if (apiError) setApiError(null);
+                }}
+                placeholder="Ej. Instituto Tecnológico de Morelia"
+                autoComplete="organization"
+                enterKeyHint="next"
+                minLength={2}
+                maxLength={200}
+                required
+                aria-invalid="false"
+                data-error="register-institution-error"
+                className={AUTH_INPUT_CLASS}
+              />
+              <div id="register-institution-error" className={AUTH_ERROR_CLASS}>
+                <span
+                  role="img"
+                  aria-label="Error"
+                  className="shrink-0 font-bold"
+                >
+                  !
+                </span>
+                <span>
+                  Ingresa tu institución educativa (mínimo 2 caracteres).
+                </span>
+              </div>
+            </div>
+
+            <div className="group flex flex-col">
+              <label
+                htmlFor="career"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+              >
+                Carrera
+              </label>
+              <input
+                id="career"
+                name="career"
+                type="text"
+                value={career}
+                onChange={(e) => {
+                  setCareer(e.target.value);
+                  if (apiError) setApiError(null);
+                }}
+                placeholder="Ej. Ingeniería en Sistemas Computacionales"
+                enterKeyHint="next"
+                minLength={2}
+                maxLength={200}
+                required
+                aria-invalid="false"
+                data-error="register-career-error"
+                className={AUTH_INPUT_CLASS}
+              />
+              <div id="register-career-error" className={AUTH_ERROR_CLASS}>
+                <span
+                  role="img"
+                  aria-label="Error"
+                  className="shrink-0 font-bold"
+                >
+                  !
+                </span>
+                <span>Ingresa tu carrera (mínimo 2 caracteres).</span>
+              </div>
+            </div>
+          </>
+        ) : null}
+
         <div className="group flex flex-col">
           <label
             htmlFor="email"
@@ -156,7 +286,10 @@ export function RegisterForm() {
             name="email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (apiError) setApiError(null);
+            }}
             placeholder={
               role === "empresa" ? "contacto@empresa.com" : "nombre@correo.com"
             }
@@ -187,7 +320,10 @@ export function RegisterForm() {
           errorId="register-password-error"
           errorMessage="La contraseña no cumple con todos los requisitos indicados arriba."
           value={password}
-          onChange={setPassword}
+          onChange={(value) => {
+            setPassword(value);
+            if (apiError) setApiError(null);
+          }}
           minLength={8}
           pattern={PASSWORD_PATTERN}
           describedBy="register-password-rules"
@@ -203,6 +339,57 @@ export function RegisterForm() {
             </ul>
           }
         />
+
+        <div className="group flex flex-col">
+          <label htmlFor="privacy-consent" className={privacyStyles.label}>
+            <input
+              id="privacy-consent"
+              name="privacy-consent"
+              type="checkbox"
+              checked={acceptedPrivacyNotice}
+              onChange={(e) => {
+                setAcceptedPrivacyNotice(e.target.checked);
+                if (apiError) setApiError(null);
+              }}
+              required
+              aria-invalid="false"
+              data-error="register-privacy-error"
+              className={privacyStyles.checkbox}
+            />
+            <span className={privacyStyles.text}>
+              Acepto el{" "}
+              <strong className="font-semibold text-[#12122B]">
+                aviso de privacidad
+              </strong>{" "}
+              de Talented para crear mi cuenta.
+            </span>
+          </label>
+          <div id="register-privacy-error" className={AUTH_ERROR_CLASS}>
+            <span role="img" aria-label="Error" className="shrink-0 font-bold">
+              !
+            </span>
+            <span>Debes aceptar el aviso de privacidad para registrarte.</span>
+          </div>
+        </div>
+
+        {apiError ? (
+          <div
+            role="alert"
+            className="rounded-[10px] border border-[#B42318] bg-[#FEF3F2] px-3.5 py-2.5 text-[13px] leading-[1.45] text-[#7A271A]"
+          >
+            <p className="font-medium">{apiError.message}</p>
+            {apiError.code === "ALREADY_REGISTERED" ? (
+              <p className="mt-1">
+                <Link
+                  href="/login"
+                  className="font-bold text-[#3730A3] underline"
+                >
+                  Ir a iniciar sesión
+                </Link>
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         <button
           type="submit"

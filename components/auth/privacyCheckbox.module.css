@@ -1,0 +1,79 @@
+.label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #4a4a68;
+}
+
+.checkbox {
+  margin-top: 2px;
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #3730a3;
+}
+
+.checkbox:focus-visible {
+  outline: 2px solid #3730a3;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Progressive enhancement fallback for browsers without CSS accent-color */
+@supports not (accent-color: #3730a3) {
+  .label {
+    padding-left: 28px;
+  }
+
+  .checkbox {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .text::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #6b6a8a;
+    background: #ffffff;
+    border-radius: 4px;
+    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .checkbox:focus-visible + .text::before {
+    outline: 2px solid #3730a3;
+    outline-offset: 2px;
+  }
+
+  .checkbox:checked + .text::before {
+    background-color: #3730a3;
+    border-color: #3730a3;
+  }
+
+  .checkbox:checked + .text::after {
+    content: "✓";
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 18px;
+  }
+}

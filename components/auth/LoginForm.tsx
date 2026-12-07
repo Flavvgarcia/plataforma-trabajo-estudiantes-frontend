@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { HOME_ROUTE, submitLogin, type UserRole } from "./authService";
+import {
+  AuthServiceError,
+  submitLogin,
+  type AuthErrorCode,
+  type UserRole,
+} from "./authService";
 import { ForgotPasswordDialog } from "./ForgotPasswordDialog";
 import { GoogleAuthButton } from "./GoogleAuthButton";
 import { PasswordInput } from "./PasswordInput";
@@ -13,6 +18,8 @@ import {
   AUTH_INPUT_CLASS,
   useAccessibleValidation,
 } from "./useAccessibleValidation";
+
+const NEON_AUTH_URL = (process.env.NEXT_PUBLIC_NEON_AUTH_URL ?? "").trim();
 
 export function LoginForm() {
   const router = useRouter();
@@ -24,11 +31,22 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
+  const [apiError, setApiError] = useState<{
+    message: string;
+    code?: AuthErrorCode;
+  } | null>(null);
 
   useAccessibleValidation(formRef, announcerRef);
 
   const handleGoogleClick = () => {
-    router.push(HOME_ROUTE);
+    if (NEON_AUTH_URL) {
+      window.location.assign(NEON_AUTH_URL);
+      return;
+    }
+    setApiError({
+      message:
+        "El acceso con Google requiere configurar Neon Auth. Mientras tanto, inicia sesión con tu correo.",
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -40,14 +58,23 @@ export function LoginForm() {
       return;
     }
 
+    setApiError(null);
     setIsSubmitting(true);
     try {
-      await submitLogin({
+      const result = await submitLogin({
         role,
         email: email.trim(),
         password,
       });
-      router.push(HOME_ROUTE);
+      router.push(result.redirectTo);
+    } catch (error) {
+      if (error instanceof AuthServiceError) {
+        setApiError({ message: error.message, code: error.code });
+      } else {
+        setApiError({
+          message: "No se pudo iniciar sesión. Inténtalo nuevamente.",
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -56,7 +83,13 @@ export function LoginForm() {
   return (
     <>
       <div className="w-full">
-        <RoleSelector role={role} onChange={setRole} />
+        <RoleSelector
+          role={role}
+          onChange={(nextRole) => {
+            setRole(nextRole);
+            setApiError(null);
+          }}
+        />
 
         <GoogleAuthButton
           label="Continuar con Google"
@@ -85,7 +118,10 @@ export function LoginForm() {
               name="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (apiError) setApiError(null);
+              }}
               placeholder="nombre@correo.com"
               autoComplete="username"
               spellCheck={false}
@@ -118,7 +154,10 @@ export function LoginForm() {
             errorId="login-password-error"
             errorMessage="Ingresa tu contraseña para iniciar sesión."
             value={password}
-            onChange={setPassword}
+            onChange={(value) => {
+              setPassword(value);
+              if (apiError) setApiError(null);
+            }}
             enterKeyHint="done"
           />
 
@@ -131,6 +170,25 @@ export function LoginForm() {
               ¿Olvidaste tu contraseña?
             </button>
           </div>
+
+          {apiError ? (
+            <div
+              role="alert"
+              className="rounded-[10px] border border-[#B42318] bg-[#FEF3F2] px-3.5 py-2.5 text-[13px] leading-[1.45] text-[#7A271A]"
+            >
+              <p className="font-medium">{apiError.message}</p>
+              {apiError.code === "NOT_REGISTERED" ? (
+                <p className="mt-1">
+                  <Link
+                    href="/registro"
+                    className="font-bold text-[#3730A3] underline"
+                  >
+                    Ir a crear cuenta
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <button
             type="submit"
