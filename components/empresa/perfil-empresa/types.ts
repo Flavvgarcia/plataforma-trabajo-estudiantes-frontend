@@ -15,15 +15,32 @@ export interface CompanyProfile extends CompanyProfileFormValues {
   reviewsCount: number;
 }
 
+export type CompanyProfileErrorCode =
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "MISSING_API_URL"
+  | "NETWORK_ERROR"
+  | "VALIDATION_ERROR"
+  | "UNKNOWN_ERROR";
+
+export interface FetchCompanyProfileResult {
+  ok: boolean;
+  profile: CompanyProfile;
+  errorCode?: CompanyProfileErrorCode;
+  message?: string;
+}
+
 export interface SaveCompanyProfileResult {
   ok: boolean;
   synced: boolean;
   profile: CompanyProfile;
+  errorCode?: CompanyProfileErrorCode;
   message?: string;
 }
 
 export interface LogoUploadResult {
   ok: boolean;
-  logoUrl?: string;
+  logoUrl?: string | null;
+  profile?: CompanyProfile;
   error?: string;
 }
