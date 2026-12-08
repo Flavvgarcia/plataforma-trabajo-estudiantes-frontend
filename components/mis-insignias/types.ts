@@ -13,4 +13,6 @@ export interface Insignia {
   resultadoMinimo: number;
   visibilidad: "publica" | "privada";
   vacanteId: string;
+  codigoVerificacion?: string;
+  contenidoCubierto?: string | null;
 }
