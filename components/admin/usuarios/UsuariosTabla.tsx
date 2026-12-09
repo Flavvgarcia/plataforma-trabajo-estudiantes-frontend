@@ -3,6 +3,7 @@ import type { UsuarioAdmin } from "./types";
 
 interface Props {
   usuarios: UsuarioAdmin[];
+  cargando?: boolean;
   seleccionadoId: string | null;
   onSeleccionar: (id: string) => void;
   desde: number;
@@ -18,6 +19,7 @@ const nf = new Intl.NumberFormat("es-MX");
 
 export function UsuariosTabla({
   usuarios,
+  cargando = false,
   seleccionadoId,
   onSeleccionar,
   desde,
@@ -29,7 +31,7 @@ export function UsuariosTabla({
   puedeSiguiente,
 }: Props) {
   return (
-    <section className="min-w-0 rounded-2xl border border-[#E4E3F1] bg-white p-4 sm:p-5">
+    <section className={`min-w-0 transition-opacity ${cargando && usuarios.length > 0 ? "opacity-60" : ""} rounded-2xl border border-[#E4E3F1] bg-white p-4 sm:p-5`}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-left text-[14px]">
           <thead>
@@ -41,11 +43,11 @@ export function UsuariosTabla({
               <th scope="col" className="px-2 py-3">Estado</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody aria-busy={cargando}>
             {usuarios.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-3 py-10 text-center text-[#4A4A68]">
-                  No hay usuarios que coincidan con la búsqueda.
+                  {cargando ? "Cargando usuarios…" : "No hay usuarios que coincidan con la búsqueda."}
                 </td>
               </tr>
             )}
@@ -76,16 +78,20 @@ export function UsuariosTabla({
                   <td className="px-2 py-3 text-[#12122B]">{ETIQUETA_ROL[u.rol]}</td>
                   <td className="whitespace-nowrap px-2 py-3 text-[#12122B]">{fechaCorta(u.creado_en)}</td>
                   <td className="px-2 py-3">
-                    <div
-                      role="progressbar"
-                      aria-valuenow={u.perfil_completo}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`Perfil completo al ${u.perfil_completo}%`}
-                      className="h-2 w-20 xl:w-24 overflow-hidden rounded-full bg-[#E4E3F1]"
-                    >
-                      <div className="h-full rounded-full bg-[#3730A3]" style={{ width: `${u.perfil_completo}%` }} />
-                    </div>
+                    {u.perfil_completo === null ? (
+                      <span className="text-[#8A8AA3]" aria-label="No aplica">—</span>
+                    ) : (
+                      <div
+                        role="progressbar"
+                        aria-valuenow={u.perfil_completo}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Perfil completo al ${u.perfil_completo}%`}
+                        className="h-2 w-20 xl:w-24 overflow-hidden rounded-full bg-[#E4E3F1]"
+                      >
+                        <div className="h-full rounded-full bg-[#3730A3]" style={{ width: `${u.perfil_completo}%` }} />
+                      </div>
+                    )}
                   </td>
                   <td className="px-2 py-3">
                     <span className={`inline-flex rounded-full px-3 py-1 text-[13px] font-semibold ${estado.className}`}>
@@ -101,7 +107,7 @@ export function UsuariosTabla({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-[#4A4A68]">
-          {total === 0 ? "Sin resultados" : `Mostrando ${desde}–${hasta} de ${nf.format(total)}`}
+          {cargando && total === 0 ? "Cargando…" : total === 0 ? "Sin resultados" : `Mostrando ${desde}–${hasta} de ${nf.format(total)}`}
         </p>
         <div className="flex gap-2">
           <button
