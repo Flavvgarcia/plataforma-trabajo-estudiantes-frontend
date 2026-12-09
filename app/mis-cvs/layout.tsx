@@ -1,1 +1,7 @@
-import type { ReactNode } from "react"; import { AppShell } from "@/components/AppShell"; import { StudentLayout } from "@/components/navigation/StudentLayout"; export default function SectionLayout({ children }: { children: ReactNode }) { return (<StudentLayout><AppShell variant="estudiante" user={{ name: "María Fernanda", role: "Estudiante" }}>{children}</AppShell></StudentLayout>); }
+import type { ReactNode } from "react";
+import { AppShell } from "@/components/AppShell";
+import { StudentLayout } from "@/components/navigation/StudentLayout";
+
+export default function MisCvsLayout({ children }: { children: ReactNode }) {
+  return <StudentLayout><AppShell variant="estudiante">{children}</AppShell></StudentLayout>;
+}
