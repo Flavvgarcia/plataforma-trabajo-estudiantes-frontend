@@ -16,6 +16,12 @@ type SidebarProps = {
   onLogout?: () => void;
 };
 
+const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
+  estudiante: "/inicio",
+  empresa: "/empresa/inicio",
+  admin: "/admin/inicio",
+};
+
 function isActive(pathname: string, item: NavItem) {
   if (item.exact) return pathname === item.href;
   return pathname === item.href || pathname.startsWith(item.href + "/");
@@ -24,6 +30,7 @@ function isActive(pathname: string, item: NavItem) {
 export function Sidebar({ variant, items, user, onLogout }: SidebarProps) {
   const pathname = usePathname();
   const nav = items ?? navByVariant[variant];
+  const homeHref = HOME_BY_VARIANT[variant] ?? "/inicio";
   const initials =
     user?.initials ??
     user?.name.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase();
@@ -31,7 +38,14 @@ export function Sidebar({ variant, items, user, onLogout }: SidebarProps) {
   return (
     <aside className={s.aside} aria-label="Menú principal">
       <div className={s.brand}>
-        <Logo size={36} />
+        <Link
+          href={homeHref}
+          className={s.brandLink}
+          aria-label="Ir al inicio de Talented"
+          title="Ir al inicio"
+        >
+          <Logo size={36} />
+        </Link>
       </div>
       {variant === "empresa" && <span className={s.tag}>Empresa</span>}
       {variant === "admin" && <span className={s.section}>ADMINISTRACIÓN</span>}
