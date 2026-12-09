@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   clearStoredSession,
   fetchCurrentAccount,
@@ -40,6 +41,12 @@ type Props = {
   children: ReactNode;
 };
 
+const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
+  estudiante: "/inicio",
+  empresa: "/empresa/resumen",
+  admin: "/admin/dashboard",
+};
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
@@ -59,6 +66,7 @@ function formatSubtitle(rol?: string, correo?: string | null): string {
 /** Menú lateral en escritorio (≥ 900 px) y barra inferior en móvil (solo estudiante). */
 export function AppShell({ variant = "estudiante", user, children }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
   const [studentUser, setStudentUser] = useState<SidebarUser | undefined>(
     undefined,
   );
@@ -139,6 +147,17 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
   const resolvedUser =
     variant === "estudiante" ? (studentUser ?? fallbackUser) : fallbackUser;
 
+  const homeRoute = HOME_BY_VARIANT[variant] ?? "/inicio";
+  const showBackButton = Boolean(pathname && pathname !== homeRoute);
+
+  function handleGoBack() {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push(homeRoute);
+  }
+
   function handleLogout() {
     clearStoredSession();
     router.push("/login");
@@ -150,7 +169,21 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
       style={{ fontFamily: "var(--font-body), Arial, Helvetica, sans-serif" }}
     >
       <Sidebar variant={variant} user={resolvedUser} onLogout={handleLogout} />
-      <main className={s.main}>{children}</main>
+      <main className={s.main}>
+        {showBackButton ? (
+          <div className="mx-auto w-full max-w-[1140px] px-4 pt-3 lg:px-7 lg:pt-4">
+            <button
+              type="button"
+              onClick={handleGoBack}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#4A4A68] transition-colors hover:border-[#3730A3]/35 hover:bg-[#EEEDFC] hover:text-[#12122B]"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              <span>Regresar</span>
+            </button>
+          </div>
+        ) : null}
+        {children}
+      </main>
       {variant === "estudiante" && <BottomNav />}
     </div>
   );
