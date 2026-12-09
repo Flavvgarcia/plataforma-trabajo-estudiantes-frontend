@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
-import { ETIQUETA_ROL, fechaAcceso, fechaLarga } from "./formato";
+import { ETIQUETA_REGISTRO, ETIQUETA_ROL, SIN_DATO, fechaAcceso, fechaLarga } from "./formato";
 import type { UsuarioAdmin } from "./types";
 
 interface Props {
   usuario: UsuarioAdmin | null;
   ahora: Date | null;
+  /** Deshabilita las acciones mientras hay una petición en curso. */
+  ocupado?: boolean;
   onVerPerfilCompleto: (usuario: UsuarioAdmin) => void;
   onRestablecerContrasena: (usuario: UsuarioAdmin) => void;
   onCambiarSuspension: (usuario: UsuarioAdmin) => void;
 }
 
-export function DetalleUsuario({ usuario, ahora, onVerPerfilCompleto, onRestablecerContrasena, onCambiarSuspension }: Props) {
+export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCompleto, onRestablecerContrasena, onCambiarSuspension }: Props) {
   return (
     <aside
       aria-label="Detalle del usuario"
@@ -30,14 +32,20 @@ export function DetalleUsuario({ usuario, ahora, onVerPerfilCompleto, onRestable
           <dl className="mt-4 space-y-3 text-[14px]">
             <Dato label="Tipo" valor={ETIQUETA_ROL[usuario.rol]} />
             <Dato label="Registro" valor={fechaLarga(usuario.creado_en)} />
+            {usuario.tipo_registro && <Dato label="Registro con" valor={ETIQUETA_REGISTRO[usuario.tipo_registro]} />}
             <Dato label="Último acceso" valor={fechaAcceso(usuario.ultimo_acceso, ahora)} />
             {usuario.rol === "estudiante" && (
               <>
-                <Dato label="CV analizado" valor={usuario.cv_analizado ? "Sí" : "No"} />
-                <Dato label="Insignias" valor={usuario.insignias} />
+                <Dato label="Perfil completo" valor={usuario.perfil_completo === null ? SIN_DATO : `${usuario.perfil_completo}%`} />
+                <Dato
+                  label="CV analizado"
+                  valor={usuario.cv_analizado === undefined ? SIN_DATO : usuario.cv_analizado ? "Sí" : "No"}
+                />
+                <Dato label="Insignias" valor={usuario.insignias ?? SIN_DATO} />
               </>
             )}
-            <Dato label="Reportes" valor={usuario.reportes} />
+            {usuario.rol === "reclutador" && usuario.empresa && <Dato label="Empresa" valor={usuario.empresa} />}
+            <Dato label="Reportes" valor={usuario.reportes ?? SIN_DATO} />
           </dl>
 
           <div className="mt-5 flex flex-col gap-3">
@@ -59,7 +67,8 @@ export function DetalleUsuario({ usuario, ahora, onVerPerfilCompleto, onRestable
               <button
                 type="button"
                 onClick={() => onCambiarSuspension(usuario)}
-                className="h-11 rounded-xl border-2 border-[#1F7A3E] text-[15px] font-semibold text-[#1F7A3E] hover:bg-[#E7F6EC]"
+                disabled={ocupado}
+                className="h-11 rounded-xl border-2 border-[#1F7A3E] disabled:cursor-not-allowed disabled:opacity-40 text-[15px] font-semibold text-[#1F7A3E] hover:bg-[#E7F6EC]"
               >
                 Reactivar cuenta
               </button>
@@ -67,7 +76,7 @@ export function DetalleUsuario({ usuario, ahora, onVerPerfilCompleto, onRestable
               <button
                 type="button"
                 onClick={() => onCambiarSuspension(usuario)}
-                disabled={usuario.estado === "pendiente_borrado"}
+                disabled={ocupado || usuario.estado === "pendiente_borrado"}
                 className="h-11 rounded-xl border-2 border-[#B42318] text-[15px] font-semibold text-[#B42318] hover:bg-[#FDECEC] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Suspender cuenta
