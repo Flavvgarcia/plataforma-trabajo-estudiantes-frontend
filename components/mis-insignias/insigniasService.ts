@@ -1,44 +1,23 @@
-import { insignia as fallbackInsignia } from "./data";
+import { getStoredAccessToken } from "@/components/auth/authService";
 import type { Insignia } from "./types";
 
-const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
 const INSIGNIAS_PROXY_URL = "/mis-insignias/insignias-api";
 
-export interface BackendInsignia {
+interface BackendInsignia {
   id: string;
-  habilidad_id: string;
   habilidad: string;
   categoria: string;
   curso: string | null;
-  curso_id_externo: string | null;
   nivel_acreditado: number | null;
   resultado: number;
-  contenido_cubierto: string | null;
   codigo_verificacion: string;
   publica: boolean;
   emitida_en: string;
 }
 
-export interface FetchInsigniasResult {
-  source: "api" | "fallback";
-  items: Insignia[];
-}
-
-export interface UpdateVisibilityResult {
-  ok: boolean;
-  synced: boolean;
-  insignia?: Insignia;
-  error?: string;
-}
-
-function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
+export type InsigniasResult<T> =
+  | { status: "success"; data: T }
+  | { status: "session-required" | "forbidden" | "error"; message: string };
 
 function buildSiglas(nombreHabilidad: string): string {
   const known: Record<string, string> = {
@@ -52,144 +31,132 @@ function buildSiglas(nombreHabilidad: string): string {
     git: "GIT",
   };
   const normalized = nombreHabilidad.trim().toLowerCase();
-  if (known[normalized]) return known[normalized];
+  if (Object.hasOwn(known, normalized)) return known[normalized];
 
-  const words = nombreHabilidad
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = normalized.split(/\s+/);
   if (words.length >= 2) {
     return `${words[0][0]}${words[1][0]}`.toUpperCase();
   }
-  return nombreHabilidad.slice(0, 3).toUpperCase();
+  return normalized.slice(0, 3).toUpperCase();
 }
 
-function formatNivel(
-  nivelAcreditado: number | null,
-  categoria: string,
-): string {
-  if (!nivelAcreditado) return "básico";
-  if (categoria === "idioma") {
-    const mcer = ["A1", "A2", "B1", "B2", "C1", "C2"];
-    return mcer[nivelAcreditado - 1] ?? `nivel ${nivelAcreditado}`;
+function formatNivel(nivel: number | null, categoria: string): string | null {
+  if (!nivel) return null;
+  const niveles =
+    categoria === "idioma"
+      ? ["A1", "A2", "B1", "B2", "C1", "C2"]
+      : ["básico", "intermedio", "avanzado", "profesional", "experto"];
+  return niveles[nivel - 1] ?? null;
+}
+
+function mapBackendInsignia(value: unknown): Insignia {
+  if (!value || typeof value !== "object") {
+    throw new Error("Insignia inválida");
   }
-  const niveles: Record<number, string> = {
-    1: "básico",
-    2: "intermedio",
-    3: "avanzado",
-    4: "profesional",
-    5: "experto",
-  };
-  return niveles[nivelAcreditado] ?? `nivel ${nivelAcreditado}`;
-}
 
-export function mapBackendInsignia(raw: BackendInsignia): Insignia {
+  const raw = value as Partial<BackendInsignia>;
+  if (
+    typeof raw.id !== "string" || !raw.id ||
+    typeof raw.habilidad !== "string" || !raw.habilidad.trim() ||
+    typeof raw.resultado !== "number" || !Number.isFinite(raw.resultado) ||
+    typeof raw.publica !== "boolean" ||
+    typeof raw.emitida_en !== "string" || !Number.isFinite(Date.parse(raw.emitida_en))
+  ) {
+    throw new Error("Insignia inválida");
+  }
+
+  const habilidad = raw.habilidad.trim();
+  const curso = typeof raw.curso === "string" ? raw.curso.trim() : "";
   return {
     id: raw.id,
-    titulo: raw.curso?.trim() || `Dominio de ${raw.habilidad}`,
-    habilidad: {
-      id: raw.habilidad_id,
-      nombre: raw.habilidad,
-      siglas: buildSiglas(raw.habilidad),
-    },
+    titulo: curso || `Dominio de ${habilidad}`,
+    habilidad: { nombre: habilidad, siglas: buildSiglas(habilidad) },
     emisor: "Talented",
-    nivel: formatNivel(raw.nivel_acreditado, raw.categoria),
+    nivel: formatNivel(raw.nivel_acreditado ?? null, raw.categoria ?? ""),
     fechaObtencion: raw.emitida_en,
-    resultado: Math.round(raw.resultado),
-    resultadoMinimo: 80,
+    resultado: raw.resultado,
     visibilidad: raw.publica ? "publica" : "privada",
-    vacanteId: fallbackInsignia.vacanteId,
-    codigoVerificacion: raw.codigo_verificacion,
-    contenidoCubierto: raw.contenido_cubierto,
+    codigoVerificacion:
+      typeof raw.codigo_verificacion === "string" ? raw.codigo_verificacion : undefined,
   };
 }
 
-export async function fetchMisInsignias(): Promise<FetchInsigniasResult> {
-  const token = getAccessToken();
+async function requestInsignias<T>(
+  path: string,
+  init: RequestInit,
+  parse: (data: unknown) => T,
+  fallbackError: string,
+): Promise<InsigniasResult<T>> {
+  const token = getStoredAccessToken();
   if (!token) {
-    return { source: "fallback", items: [fallbackInsignia] };
+    return { status: "session-required", message: "Inicia sesión para consultar tus insignias." };
+  }
+
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  headers.set("Authorization", `Bearer ${token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${INSIGNIAS_PROXY_URL}${path}`, {
+      ...init,
+      headers,
+      cache: "no-store",
+    });
+  } catch {
+    return { status: "error", message: "No se pudo conectar con el servicio de insignias." };
+  }
+
+  if (response.status === 401) {
+    return { status: "session-required", message: "Tu sesión expiró. Vuelve a iniciar sesión." };
+  }
+  if (response.status === 403) {
+    return { status: "forbidden", message: "Inicia sesión con una cuenta de estudiante activa." };
+  }
+  if (response.status >= 500) {
+    return { status: "error", message: "El servicio de insignias no está disponible. Intenta de nuevo." };
+  }
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    const detail = typeof payload?.detail === "string" ? payload.detail.trim() : "";
+    return { status: "error", message: detail || fallbackError };
   }
 
   try {
-    const response = await fetch(INSIGNIAS_PROXY_URL, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      return { source: "fallback", items: [fallbackInsignia] };
-    }
-
-    const data = (await response.json()) as BackendInsignia[];
-    if (!Array.isArray(data)) {
-      return { source: "fallback", items: [fallbackInsignia] };
-    }
-
-    return {
-      source: "api",
-      items: data.map(mapBackendInsignia),
-    };
+    return { status: "success", data: parse(await response.json()) };
   } catch {
-    return { source: "fallback", items: [fallbackInsignia] };
+    return { status: "error", message: "El servicio de insignias devolvió una respuesta inválida." };
   }
 }
 
-export async function updateInsigniaVisibility(
+export function fetchMisInsignias(signal?: AbortSignal): Promise<InsigniasResult<Insignia[]>> {
+  return requestInsignias(
+    "",
+    { signal },
+    (data) => {
+      if (!Array.isArray(data)) throw new Error("Lista de insignias inválida");
+      return data.map(mapBackendInsignia);
+    },
+    "No pudimos consultar tus insignias.",
+  );
+}
+
+export function updateInsigniaVisibility(
   insigniaId: string,
   publica: boolean,
-): Promise<UpdateVisibilityResult> {
-  const token = getAccessToken();
-  if (!token || insigniaId === fallbackInsignia.id) {
-    return { ok: true, synced: false };
-  }
-
-  try {
-    const response = await fetch(
-      `${INSIGNIAS_PROXY_URL}/${encodeURIComponent(insigniaId)}`,
-      {
-        method: "PATCH",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ publica }),
-      },
-    );
-
-    if (!response.ok) {
-      if (response.status >= 500) {
-        return {
-          ok: false,
-          synced: false,
-          error: "El servicio no está disponible en este momento. Intenta más tarde.",
-        };
-      }
-      let detail = "No pudimos actualizar la visibilidad de tu insignia.";
-      try {
-        const err = (await response.json()) as { detail?: string };
-        if (err.detail) detail = err.detail;
-      } catch {
-        // Usar mensaje por defecto.
-      }
-      return { ok: false, synced: false, error: detail };
-    }
-
-    const updated = (await response.json()) as BackendInsignia;
-    return {
-      ok: true,
-      synced: true,
-      insignia: mapBackendInsignia(updated),
-    };
-  } catch {
-    return {
-      ok: false,
-      synced: false,
-      error: "No se pudo conectar con el servidor.",
-    };
-  }
+): Promise<InsigniasResult<Insignia>> {
+  return requestInsignias(
+    `/${encodeURIComponent(insigniaId)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ publica }),
+    },
+    (data) => {
+      const insignia = mapBackendInsignia(data);
+      if (insignia.id !== insigniaId) throw new Error("La insignia no coincide");
+      return insignia;
+    },
+    "No pudimos actualizar la visibilidad de tu insignia.",
+  );
 }

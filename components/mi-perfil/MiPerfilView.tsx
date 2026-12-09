@@ -3,8 +3,6 @@
 import { Award, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { insignia } from "@/components/mis-insignias/data";
-import { ProfileBadge } from "@/components/mis-insignias/ProfileBadge";
 import { AiAnalysisCard, type CvAnalysisStatus } from "./AiAnalysisCard";
 import { AiNoticeBanner } from "./AiNoticeBanner";
 import {
@@ -791,9 +789,7 @@ export function MiPerfilView() {
                   ))}
                 </div>
               </section>
-            ) : (
-              <ProfileBadge insignia={insignia} />
-            )}
+            ) : null}
           </div>
 
           {/* Mobile Save Footer (< lg) */}

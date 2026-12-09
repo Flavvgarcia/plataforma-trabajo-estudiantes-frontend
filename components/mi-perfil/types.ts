@@ -78,6 +78,8 @@ export interface InsigniaBackendItem {
   resultado?: number;
   publica?: boolean;
   emitida_en?: string;
+  habilidad?: string | null;
+  curso?: string | null;
   habilidad_nombre?: string;
   curso_titulo?: string;
   [key: string]: unknown;

@@ -141,24 +141,11 @@
   text-align: left;
   font-size: 13px;
   line-height: 17px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.visibility:hover:not(:disabled) {
-  border-color: var(--primary);
-  background: #faf9fe;
-}
-
-.visibility:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.visibility span:not(.visibilityIcon) {
-  display: block;
+.visibility p {
+  margin: 0;
   color: var(--muted);
-  font-weight: 700;
 }
 
 .visibilityIcon {
@@ -194,9 +181,15 @@
   cursor: pointer;
 }
 
-.primary:hover {
+.primary:hover:not(:disabled) {
   border-color: #2e2785;
   background: #2e2785;
+}
+
+.primary:disabled,
+.selectorItem:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .secondary {
@@ -211,7 +204,6 @@
 .back:focus-visible,
 .primary:focus-visible,
 .secondary:focus-visible,
-.visibility:focus-visible,
 .selectorItem:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
@@ -236,7 +228,7 @@
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.selectorItem:hover {
+.selectorItem:hover:not(:disabled) {
   border-color: var(--primary);
   color: var(--primary);
 }
@@ -271,15 +263,6 @@
   color: var(--muted);
   font-size: 14px;
   line-height: 20px;
-}
-
-.status {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 .error {

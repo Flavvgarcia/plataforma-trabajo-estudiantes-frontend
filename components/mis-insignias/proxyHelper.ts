@@ -9,17 +9,18 @@ export async function forwardInsigniasRequest(
   backendPath: string,
   method: "GET" | "PATCH",
 ): Promise<NextResponse> {
+  const authorization = request.headers.get("authorization");
+  const responseHeaders = { "Cache-Control": "no-store" };
   const baseUrl = getBackendBaseUrl();
   if (!baseUrl) {
     console.error("[mis-insignias] Falta configurar NEXT_PUBLIC_API_URL en .env.local");
     return NextResponse.json(
       { detail: "El servicio de insignias no está disponible en este momento." },
-      { status: 503 },
+      { status: 503, headers: responseHeaders },
     );
   }
 
   const headers = new Headers({ Accept: "application/json" });
-  const authorization = request.headers.get("authorization");
   if (authorization) {
     headers.set("Authorization", authorization);
   }
@@ -44,12 +45,12 @@ export async function forwardInsigniasRequest(
 
     return new NextResponse(text, {
       status: upstream.status,
-      headers: { "Content-Type": contentType },
+      headers: { ...responseHeaders, "Content-Type": contentType },
     });
   } catch {
     return NextResponse.json(
       { detail: "No pudimos conectarnos con el servicio. Intenta más tarde." },
-      { status: 502 },
+      { status: 502, headers: responseHeaders },
     );
   }
 }
