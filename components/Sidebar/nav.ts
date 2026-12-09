@@ -20,6 +20,7 @@ export const estudianteNav: NavItem[] = [
 ];
 
 export const empresaNav: NavItem[] = [
+  { href: "/empresa/inicio", label: "Inicio", icon: "resumen" },
   { href: "/empresa/resumen", label: "Resumen", icon: "resumen" },
   { href: "/empresa/vacantes", label: "Vacantes", icon: "vacantes" },
   { href: "/empresa/candidatos", label: "Candidatos", icon: "candidatos" },
@@ -28,6 +29,7 @@ export const empresaNav: NavItem[] = [
 ];
 
 export const adminNav: NavItem[] = [
+  { href: "/admin/inicio", label: "Inicio", icon: "resumen" },
   { href: "/admin/dashboard", label: "Dashboard", icon: "resumen" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "candidatos" },
   { href: "/admin/moderacion", label: "Moderación", icon: "moderacion" },

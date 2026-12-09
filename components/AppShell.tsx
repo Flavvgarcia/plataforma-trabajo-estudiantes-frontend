@@ -43,8 +43,8 @@ type Props = {
 
 const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
   estudiante: "/inicio",
-  empresa: "/empresa/resumen",
-  admin: "/admin/dashboard",
+  empresa: "/empresa/inicio",
+  admin: "/admin/inicio",
 };
 
 function getInitials(name: string): string {

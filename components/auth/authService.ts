@@ -105,9 +105,9 @@ export const AUTH_API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
 export function getHomeRouteForRole(role: BackendRole): string {
   switch (role) {
     case "reclutador":
-      return "/empresa/resumen";
+      return "/empresa/inicio";
     case "administrador":
-      return "/admin/dashboard";
+      return "/admin/inicio";
     case "estudiante":
     default:
       return "/inicio";
