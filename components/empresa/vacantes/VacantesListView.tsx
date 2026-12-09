@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useState } from 'react';
+import { listarEmpresaVacantes } from './empresaVacantesService';
 import {
   ESTADO_META,
   formatUbicacionCorta,
   formatVacanteDate,
-  loadEmpresaVacantes,
   MOCK_VACANTES,
   type EmpresaVacante,
   type EstadoVacante,
@@ -40,7 +40,13 @@ export function VacantesListView() {
   const searchId = useId();
 
   useEffect(() => {
-    setVacantes(loadEmpresaVacantes());
+    let active = true;
+    listarEmpresaVacantes().then((data) => {
+      if (active) setVacantes(data);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filtered = useMemo(() => {
