@@ -1,8 +1,6 @@
-﻿export default function Page() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold text-[#12122B]">Empresa: resenas</h1>
-      <p className="mt-2 text-sm text-zinc-500">Modulo en construccion</p>
-    </main>
-  );
+﻿import ResenasEmpresaView from "@/components/empresa/resenas/ResenasEmpresaView";
+
+// Los datos se piden en el navegador: la API necesita el token de la empresa con sesión iniciada.
+export default function EmpresaResenasPage() {
+  return <ResenasEmpresaView />;
 }

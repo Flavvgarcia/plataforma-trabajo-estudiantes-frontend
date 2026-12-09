@@ -1,0 +1,277 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1080px;
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.backLink {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-field);
+  color: var(--color-tinta);
+  text-decoration: none;
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-tinta);
+  line-height: 1.2;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.privacyBanner {
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-indigo);
+  background: var(--color-tinte);
+  color: var(--color-indigo);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.sectionCard {
+  padding: 20px;
+  gap: 14px;
+}
+
+.cardTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-tinta);
+}
+
+.traits {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.traitItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.traitRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--color-tinta);
+}
+
+.traitScore {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bodyText {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-pizarra);
+}
+
+.shareList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shareItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shareInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.companyName {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-tinta);
+}
+
+.sharedStatus {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-verde);
+}
+
+.disclaimer {
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--color-tinte);
+  color: var(--color-pizarra);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consentCard {
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border: 1.5px solid var(--color-indigo);
+  background: var(--color-superficie);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-min);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-tinta);
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-indigo);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.consentOk {
+  padding: 10px 12px;
+  border-radius: var(--radius-field);
+  background: var(--color-match-bg);
+  border: 1px solid var(--color-verde);
+  color: #14532d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dialog {
+  max-width: 440px;
+  width: calc(100% - 32px);
+  padding: 24px;
+  border: 1.5px solid var(--color-indigo);
+  border-radius: var(--radius-card);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  margin: auto;
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(18, 18, 43, 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dialogTitle {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-tinta);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-tinta);
+}
+
+.input {
+  min-height: var(--touch-min);
+  padding: 0 12px;
+  border: 1px solid var(--color-borde-campo);
+  border-radius: var(--radius-field);
+  font: 400 15px var(--font-body), sans-serif;
+  color: var(--color-tinta);
+  background: var(--color-superficie);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-indigo);
+  outline-offset: 2px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 899px) {
+  .backLink {
+    display: inline-flex;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .optional {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .col {
+    gap: 12px;
+  }
+
+  .sectionCard,
+  .consentCard {
+    padding: 16px;
+  }
+}

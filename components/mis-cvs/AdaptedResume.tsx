@@ -1,73 +1,147 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import profile from "./perfil-demo.json";
+import { useEffect, useRef, useState } from "react";
 import ResumeCard from "./ResumeCard";
 import ResumeDownloads from "./ResumeDownloads";
-import ReviewDialog, { type DialogRequest } from "./ReviewDialog";
-import StudentSidebar from "./StudentSidebar";
-import { saveReview, useReview } from "./resumeStore";
+import { joinFields, type Resume, type ResumeSummary } from "./resume";
+import { approveResume, createResume, listResumes, readResume, readVacancyTitle, ResumeError } from "./resumeApi";
 
-export default function AdaptedResume() {
-  const review = useReview();
-  const [dialog, setDialog] = useState<DialogRequest | null>(null);
-  const [notice, setNotice] = useState("");
-  const report = review.reports.find(item => item.revision === review.revision);
+const primary = "min-h-12 rounded-xl bg-[#3930aa] px-4 text-sm font-bold text-white enabled:hover:bg-[#292179] disabled:opacity-60";
+const secondary = "min-h-12 rounded-xl border-2 border-[#3930aa] bg-white px-4 text-sm font-bold text-[#3930aa] enabled:hover:bg-[#eeedfc] disabled:opacity-50";
 
-  function openDialog(mode: DialogRequest["mode"]) {
-    setDialog({ mode, focus: review.focus, revision: review.revision, previous: report });
+function describeError(error: unknown) {
+  return error instanceof ResumeError ? error : new ResumeError("No se pudo conectar. Comprueba tu conexión e inténtalo de nuevo.", 0);
+}
+
+function versionLabel(cv: ResumeSummary) {
+  return `${cv.vacante || "CV general"} · v${cv.version} · ${cv.estado === "aprobado" ? "Aprobado" : "Borrador"}`;
+}
+
+export default function AdaptedResume({ vacancyId }: { vacancyId: string | null }) {
+  const [history, setHistory] = useState<ResumeSummary[]>([]);
+  const [vacancyTitle, setVacancyTitle] = useState("");
+  const [cv, setCv] = useState<Resume | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ResumeError | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const lock = useRef(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const list = await listResumes(controller.signal);
+        const versions = vacancyId ? list.filter(item => item.vacante_id === vacancyId) : list;
+        const latest = versions[0] ? await readResume(versions[0].id, controller.signal) : null;
+        const title = vacancyId && !latest ? await readVacancyTitle(vacancyId, controller.signal) : "";
+        if (controller.signal.aborted) return;
+        setVacancyTitle(title);
+        setHistory(versions);
+        setCv(latest);
+        setLoaded(true);
+      } catch (cause) {
+        if (!controller.signal.aborted) setError(describeError(cause));
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [attempt, vacancyId]);
+
+  async function run(operation: () => Promise<void>) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    try { await operation(); }
+    catch (cause) { setError(describeError(cause)); }
+    finally { lock.current = false; setBusy(false); }
   }
 
-  function approve() {
-    const warning = saveReview(review.revision, current => ({ ...current, approved: true }));
-    setNotice(warning || "Versión aprobada. Ya puedes descargar el CV.");
+  function generate(target: string | null) {
+    return run(async () => {
+      const created = await createResume(target);
+      setHistory(items => [created, ...items]);
+      setCv(created);
+    });
   }
 
+  function approve(current: Resume) {
+    return run(async () => {
+      const approved = await approveResume(current.id);
+      setCv(approved);
+      setHistory(items => items.map(item => item.id === approved.id ? approved : item));
+    });
+  }
+
+  function reload() {
+    setError(null);
+    setLoaded(false);
+    setAttempt(value => value + 1);
+  }
+
+  const accessError = error?.status === 401 || error?.status === 403;
+  const target = cv?.contenido.vacante;
   return (
-    <div lang="es" className="min-h-dvh bg-[#f7f6fc] font-sans leading-[1.4] text-[#171633] min-[901px]:grid min-[901px]:grid-cols-[clamp(200px,19.5vw,254px)_minmax(0,1fr)]">
-      <StudentSidebar />
-      <main className="mx-auto w-full max-w-[640px] px-4 pt-5 pb-12 min-[901px]:mx-0 min-[901px]:max-w-[1500px] min-[901px]:p-[clamp(18px,2.2vw,32px)]">
-        <header className="mb-4">
-          <h1 className="hidden text-[28px] leading-tight font-bold min-[901px]:block">CV adaptado</h1>
-          <p className="mt-1 hidden text-sm text-[#535373] min-[901px]:block">{profile.empresa} · Versión {review.revision}</p>
-          <h1 className="mb-4 flex items-center gap-5 text-lg font-bold min-[901px]:hidden">
-            <Link href="/vacantes" aria-label="Volver a Vacantes" className="grid min-h-10 min-w-8 place-items-center">←</Link>
-            CV para {profile.empresa}
-          </h1>
-          <div className="flex items-center gap-2 rounded-xl border border-[#e2e1f1] bg-white px-3 py-2.5 text-sm text-[#535373] min-[901px]:hidden">
-            <b className="rounded-full bg-[#eeedfc] px-2 py-1 text-xs text-[#3730a3]">Paso 7 de 9</b>
-            CV adaptado · v{review.revision}
-            <div aria-hidden="true" className="ml-auto h-2 w-14 rounded-full bg-[#e4e3f2]">
-              <div className="h-full w-7/9 rounded-full bg-[#3930aa]" />
+    <div className="mx-auto w-full max-w-[640px] px-4 pt-5 pb-12 text-[#171633] min-[901px]:mx-0 min-[901px]:max-w-[1500px] min-[901px]:p-[clamp(18px,2.2vw,32px)]">
+      <header className="mb-4">
+        <h1 className="text-2xl font-bold min-[901px]:text-[28px]">{target ? "CV adaptado" : "Mis CVs"}</h1>
+        {cv && !accessError && <p className="mt-1 text-sm text-[#535373]">{joinFields(target?.titulo || "CV general", target?.empresa, `Versión ${cv.version}`, cv.estado === "aprobado" ? "Aprobado" : "Borrador")}</p>}
+      </header>
+
+      {error && <div role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
+        {error.message}{" "}
+        {accessError
+          ? <Link href="/login" className="font-bold underline">Ir al inicio de sesión</Link>
+          : vacancyId && error.status === 404
+            ? <Link href="/vacantes" className="font-bold underline">Volver a Vacantes</Link>
+            : <button className="font-bold underline" onClick={reload} disabled={busy}>Actualizar historial</button>}
+      </div>}
+      {!loaded && !error && <p role="status">Cargando tus CV…</p>}
+
+      {loaded && !accessError && <>
+        {cv ? (
+          <>
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              {history.length > 1 && <label className="grid max-w-full gap-1 text-sm font-semibold">
+                Versiones guardadas
+                <select value={cv.id} disabled={busy}
+                  onChange={event => {
+                    const id = event.currentTarget.value;
+                    void run(async () => setCv(await readResume(id)));
+                  }}
+                  className="min-h-11 max-w-full rounded-lg border border-[#aaa8c5] bg-white px-3">
+                  {history.map(item => <option key={item.id} value={item.id}>{versionLabel(item)}</option>)}
+                </select>
+              </label>}
+              {!vacancyId && cv.vacante_id && <button className={secondary} disabled={busy} onClick={() => generate(null)}>Generar CV general</button>}
             </div>
-          </div>
-        </header>
-        <div className="grid items-start gap-3 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[901px]:grid-rows-[auto_1fr] min-[901px]:gap-x-4">
-          <aside aria-label="Aviso sobre contenido generado por IA" className="rounded-xl border border-[#ea8b37] bg-[#fff4df] p-3 text-sm text-[#663700] min-[901px]:col-start-2">
-            <strong>Adaptación de muestra.</strong> Se reorganizan los datos del perfil para esta vacante. Revísalos antes de aprobar.{" "}
-            <button onClick={() => openDialog("report")} className="font-bold text-[#3930aa] hover:underline">
-              {report ? "Ver o editar reporte" : "Reportar error"}
+            <div className="grid items-start gap-3 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[901px]:grid-rows-[auto_1fr] min-[901px]:gap-x-4">
+              <aside className="rounded-xl border border-[#ea8b37] bg-[#fff4df] p-3 text-sm text-[#663700] min-[901px]:col-start-2">
+                <strong>Generado desde tu perfil.</strong> Revisa los datos antes de aprobar.{" "}
+                <Link href="/mi-perfil" className="font-bold text-[#3930aa] underline">Ver mi perfil</Link>
+              </aside>
+              <ResumeCard cv={cv} />
+              <div role="group" aria-label="Acciones del CV" aria-busy={busy} className="grid gap-3 min-[901px]:col-start-2 min-[901px]:row-start-2">
+                <button disabled={busy || cv.estado !== "borrador"} onClick={() => approve(cv)} className={primary}>
+                  {cv.estado === "aprobado" ? "✓ CV aprobado" : "Aprobar"}
+                </button>
+                <button disabled={busy} onClick={() => generate(cv.vacante_id)} className={secondary}>Generar nueva versión</button>
+                <ResumeDownloads cv={cv} busy={busy} onDownload={run} />
+              </div>
+            </div>
+          </>
+        ) : (
+          <section className="grid justify-items-start gap-3 rounded-xl border border-[#e2e1f1] bg-white p-6">
+            <h2 className="text-lg font-bold">{vacancyId ? vacancyTitle : "Todavía no tienes CV guardados"}</h2>
+            {vacancyId && <p className="text-sm text-[#535373]">Todavía no tienes un CV para esta vacante.</p>}
+            <button className={primary} disabled={busy} onClick={() => generate(vacancyId)}>
+              {vacancyId ? "Generar CV para esta vacante" : "Generar CV general"}
             </button>
-          </aside>
-          <ResumeCard focus={review.focus} />
-          <div role="group" aria-label="Acciones del CV" className="grid gap-3 min-[901px]:col-start-2 min-[901px]:row-start-2">
-            <button disabled={review.approved} onClick={approve}
-              className="min-h-12 rounded-xl bg-[#3930aa] px-3 text-sm font-bold text-white enabled:hover:bg-[#292179] disabled:bg-[#e4f2eb] disabled:text-[#235838]">
-              {review.approved ? "✓ CV aprobado" : "Aprobar"}
-            </button>
-            <button onClick={() => openDialog("regenerate")} className="min-h-12 rounded-xl border-2 border-[#3930aa] bg-white px-2 text-sm font-bold text-[#3930aa] hover:bg-[#eeedfc]">
-              Rechazar / Regenerar
-            </button>
-            <ResumeDownloads focus={review.focus} revision={review.revision} approved={review.approved} />
-            <p className="text-sm text-[#535373]">
-              {review.approved ? "Aprobado en este navegador. Puedes descargar esta versión." : "Aprueba esta versión para descargarla en PDF o Word."}
-            </p>
-            <p role="status" className="text-sm font-medium text-[#3930aa] empty:hidden">{notice}</p>
-          </div>
-        </div>
-      </main>
-      {dialog && <ReviewDialog request={dialog} onClose={() => setDialog(null)} onSaved={setNotice} />}
+          </section>
+        )}
+      </>}
     </div>
   );
 }

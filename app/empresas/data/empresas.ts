@@ -172,6 +172,14 @@ export const resenas: Resena[] = [
     verificada: false,
   },
   {
+    id: "resena-16",
+    empresaId: "nova-software",
+    autor: "Anónimo",
+    rating: 3,
+    comentario: "Crecimiento lento, pero horarios justos.",
+    verificada: true,
+  },
+  {
     id: "resena-4",
     empresaId: "technova",
     autor: "Anónimo",

@@ -1,8 +1,10 @@
-﻿export default function Page() {
-  return (
-    <main className="p-8">
-      <h1 className="text-2xl font-bold text-[#12122B]">Admin: dashboard</h1>
-      <p className="mt-2 text-sm text-zinc-500">Modulo en construccion</p>
-    </main>
-  );
+﻿import type { Metadata } from "next";
+import { AdminDashboardView } from "@/components/admin/dashboard/AdminDashboardView";
+
+export const metadata: Metadata = {
+  title: "Resumen · Administración · Talented",
+};
+
+export default function AdminDashboardPage() {
+  return <AdminDashboardView />;
 }
