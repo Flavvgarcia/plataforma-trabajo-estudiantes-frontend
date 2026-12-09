@@ -3,7 +3,7 @@ import { AdminCursos } from "@/components/admin/cursos/AdminCursos";
 
 export const metadata: Metadata = {
   title: "Cursos con IA | Talented",
-  description: "Consulta el desempeño de los cursos y revisa sus reportes.",
+  description: "Consulta el catálogo de cursos, sus resultados y su disponibilidad.",
 };
 
 export default function AdminCursosPage() {

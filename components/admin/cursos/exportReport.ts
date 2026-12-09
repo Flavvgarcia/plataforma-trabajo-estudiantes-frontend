@@ -1,21 +1,25 @@
-import { courseStatuses, type CourseSummary } from "./data";
+import { courseStatuses, type Course } from "./data";
 
-export function exportCourseReport(courses: readonly CourseSummary[]) {
+function csvCell(value: string | number) {
+  const text = String(value);
+  const escaped = typeof value === "string" && /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text) ? "'" + text : text;
+  return '"' + escaped.replaceAll('"', '""') + '"';
+}
+
+export function exportCourseReport(courses: readonly Course[]) {
   const rows = [
-    ["Curso", "Inscritos", "Aprobación (%)", "Reportes abiertos", "Estado"],
+    ["Curso", "Habilidad", "Insignias emitidas", "Calificación promedio (%)", "Lecciones", "Estado"],
     ...courses.map((course) => [
-      course.name,
-      course.enrolled,
-      course.approval,
-      course.pendingReports,
-      courseStatuses[course.status],
+      course.titulo,
+      course.habilidad,
+      course.insignias_emitidas,
+      course.resultado_promedio ?? "",
+      course.num_lecciones,
+      courseStatuses[course.estado],
     ]),
   ];
 
-  const csv = rows.map((row) => row.map((cell) => {
-    return '"' + String(cell).replaceAll('"', '""') + '"';
-  }).join(",")).join("\r\n");
-
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;

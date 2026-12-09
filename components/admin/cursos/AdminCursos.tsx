@@ -1,145 +1,173 @@
 "use client";
 
-import { useState } from "react";
-import { AiNotice, Button, Chip, ProgressBar } from "@/components/ui";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Button, Chip, ProgressBar } from "@/components/ui";
+import { CourseDialog } from "./CourseDialog";
 import {
   courseStatuses,
-  courses,
-  dashboardTotals,
-  getCourseSummary,
-  type CourseSummary,
+  filterCourses,
+  formatScore,
+  numberFormat,
+  summarizeCourses,
+  type Course,
+  type CourseStatus,
 } from "./data";
-import { CourseDialog, type DialogView } from "./CourseDialog";
 import { exportCourseReport } from "./exportReport";
-import { useCourseReports } from "./reportStore";
+import { CoursesError, listCourses } from "./cursosService";
 import styles from "./cursos.module.css";
 
-const numberFormat = new Intl.NumberFormat("es-MX");
-
-function CourseStatus({ status }: { status: CourseSummary["status"] }) {
-  return <Chip tone={status === "publicado" ? "ok" : "gap"}>{courseStatuses[status]}</Chip>;
-}
+type LoadState =
+  | { kind: "loading" }
+  | { kind: "ready"; courses: Course[] }
+  | { kind: "error"; message: string; status?: number };
 
 export function AdminCursos() {
-  const reports = useCourseReports();
-  const [view, setView] = useState<DialogView | null>(null);
-  const openReports = reports.filter((report) => !report.resolved);
-  const summaries = courses.map((course) => getCourseSummary(course, reports));
-  const average = Math.round(courses.reduce((total, course) => total + course.approval, 0) / courses.length);
-  const metrics = [
-    { label: "Cursos generados", value: numberFormat.format(dashboardTotals.generated) },
-    { label: "Aprobación promedio", value: average + " %", tone: styles.approved },
-    { label: "Errores reportados", value: numberFormat.format(openReports.length), tone: styles.warning },
-    { label: "Carga de 1.ª lección", value: dashboardTotals.firstLessonSeconds + " s" },
-  ];
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const [retry, setRetry] = useState(0);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<CourseStatus | "">("");
+  const [courseId, setCourseId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listCourses(controller.signal).then(
+      (courses) => {
+        if (!controller.signal.aborted) setState({ kind: "ready", courses });
+      },
+      (failure: unknown) => {
+        if (controller.signal.aborted) return;
+        const error = failure instanceof CoursesError ? failure : undefined;
+        setState({
+          kind: "error",
+          message: error?.message ?? "No se pudieron cargar los cursos. Inténtalo de nuevo.",
+          status: error?.status,
+        });
+      },
+    );
+    return () => controller.abort();
+  }, [retry]);
+
+  function applyCourse(updated: Course) {
+    setState((current) => current.kind === "ready"
+      ? { kind: "ready", courses: current.courses.map((course) => course.id === updated.id ? updated : course) }
+      : current);
+  }
+
+  const filtered = state.kind === "ready" ? filterCourses(state.courses, query, status) : [];
+  const selected = state.kind === "ready" ? state.courses.find((course) => course.id === courseId) : undefined;
+  const totals = state.kind === "ready" ? summarizeCourses(state.courses) : null;
 
   return (
     <div className={styles.page} lang="es">
       <header className={styles.header}>
         <div>
           <h1>Cursos con IA</h1>
-          <p>Minicursos generados y su desempeño</p>
+          <p>Consulta los cursos registrados, sus resultados y su disponibilidad.</p>
         </div>
-        <Button size="sm" onClick={() => exportCourseReport(summaries)}>Exportar reporte</Button>
+        <Button size="sm" disabled={!filtered.length} onClick={() => exportCourseReport(filtered)}>
+          Exportar reporte
+        </Button>
       </header>
 
-      <dl className={styles.metrics} aria-label="Indicadores de cursos">
-        {metrics.map(({ label, value, tone }) => (
-          <div className={styles.metric} key={label}>
-            <dt>{label}</dt>
-            <dd className={tone}>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {state.kind === "loading" && <p role="status" className={styles.panel}>Cargando cursos…</p>}
 
-      <div className={styles.columns}>
-        <section className={styles.panel} aria-labelledby="courses-title">
-          <header className={styles.panelHeader}>
-            <h2 id="courses-title">Cursos por habilidad</h2>
-            <Button size="sm" onClick={() => setView({ kind: "catalog" })}>Ver todos los cursos</Button>
-          </header>
-          <div className={styles.tableScroll} role="region" aria-label="Tabla de cursos" tabIndex={0}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Curso</th>
-                  <th scope="col">Inscritos</th>
-                  <th scope="col">Aprobación</th>
-                  <th scope="col">Reportes</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                {summaries.slice(0, 5).map((course) => (
-                  <tr key={course.id}>
-                    <th scope="row">{course.name}</th>
-                    <td>{numberFormat.format(course.enrolled)}</td>
-                    <td>
-                      <div className={styles.approval}>
-                        <div className={styles.bar}><ProgressBar value={course.approval} label={`Aprobación de ${course.name}`} /></div>
-                        <span>{course.approval}&nbsp;%</span>
-                      </div>
-                    </td>
-                    <td>{course.pendingReports}</td>
-                    <td><CourseStatus status={course.status} /></td>
-                    <td>
-                      <Button size="sm" aria-label={`Ver curso ${course.name}`} onClick={() => setView({ kind: "course", id: course.id })}>
-                        Ver curso
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {state.kind === "error" && (
+        <section className={styles.panel} aria-label="Error al cargar cursos">
+          <p role="alert">{state.message}</p>
+          <div className={styles.actions}>
+            {state.status === 401 || state.status === 403 ? (
+              <Link className={styles.textLink} href="/login">Ir al inicio de sesión</Link>
+            ) : (
+              <Button size="sm" onClick={() => {
+                setState({ kind: "loading" });
+                setRetry((value) => value + 1);
+              }}>
+                Reintentar
+              </Button>
+            )}
           </div>
         </section>
-
-        <div className={styles.reportColumn}>
-          <section className={styles.panel} aria-labelledby="reports-title">
-            <header className={styles.panelHeader}>
-              <h2 id="reports-title">Errores reportados</h2>
-              <button type="button" className={styles.textButton} onClick={() => setView({ kind: "reports" })}>Historial</button>
-            </header>
-            <div className={styles.reportList}>
-              {openReports.length === 0 && <p className={styles.empty}>No hay reportes pendientes.</p>}
-              {openReports.slice(0, 2).map((report) => {
-                const course = courses.find(({ id }) => id === report.courseId);
-                return (
-                  <article key={report.id} className={styles.reportCard}>
-                    <h3>{report.title}</h3>
-                    <p>{course?.name}{report.lesson && ` · Lección ${report.lesson}`}</p>
-                    <div className={styles.actions}>
-                      <Button size="sm" aria-label={`Revisar ${report.title}`} onClick={() => setView({ kind: "report", id: report.id })}>Revisar</Button>
-                      {report.regenerationNote ? (
-                        <Chip tone="gap">Regeneración solicitada</Chip>
-                      ) : (
-                        <Button size="sm" className={styles.regenerate} aria-label={`Regenerar con IA: ${report.title}`} onClick={() => setView({ kind: "regenerate", id: report.id })}>
-                          Regenerar con IA
-                        </Button>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <AiNotice onReport={() => setView({ kind: "create" })}>
-            Los cursos regenerados mantienen el aviso de contenido generado por IA.
-          </AiNotice>
-        </div>
-      </div>
-
-      {view && (
-        <CourseDialog
-          view={view}
-          reports={reports}
-          courses={summaries}
-          onChange={setView}
-          onClose={() => setView(null)}
-        />
       )}
+
+      {state.kind === "ready" && totals && (
+        <>
+          <dl className={styles.metrics} aria-label="Indicadores de cursos">
+            <div className={styles.metric}><dt>Cursos registrados</dt><dd>{numberFormat.format(state.courses.length)}</dd></div>
+            <div className={styles.metric}><dt>Cursos activos</dt><dd>{numberFormat.format(totals.active)}</dd></div>
+            <div className={styles.metric}><dt>Insignias emitidas</dt><dd>{numberFormat.format(totals.badges)}</dd></div>
+            <div className={styles.metric}><dt>Calificación media de insignias</dt><dd>{totals.average === null ? "—" : formatScore(totals.average)}</dd></div>
+          </dl>
+
+          <section className={styles.panel} aria-labelledby="courses-title">
+            <h2 id="courses-title">Cursos por habilidad</h2>
+            {state.courses.length === 0 ? (
+              <p className={styles.empty}>Todavía no hay cursos registrados.</p>
+            ) : (
+              <>
+                <div className={styles.filters}>
+                  <label>Buscar curso o habilidad
+                    <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+                  </label>
+                  <label>Estado
+                    <select value={status} onChange={(event) => setStatus(event.target.value as CourseStatus | "")}>
+                      <option value="">Todos</option>
+                      <option value="activo">Activo</option>
+                      <option value="retirado">Retirado</option>
+                    </select>
+                  </label>
+                </div>
+
+                {filtered.length === 0 ? (
+                  <p className={styles.empty} role="status">No se encontraron cursos con estos filtros.</p>
+                ) : (
+                  <div className={styles.tableScroll} role="region" aria-label="Tabla de cursos" tabIndex={0}>
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Curso</th>
+                          <th scope="col">Habilidad</th>
+                          <th scope="col">Insignias emitidas</th>
+                          <th scope="col">Calificación promedio</th>
+                          <th scope="col">Estado</th>
+                          <th scope="col">Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filtered.map((course) => (
+                          <tr key={course.id}>
+                            <th scope="row">{course.titulo}</th>
+                            <td>{course.habilidad}</td>
+                            <td>{numberFormat.format(course.insignias_emitidas)}</td>
+                            <td>
+                              <div className={styles.approval}>
+                                {course.resultado_promedio !== null && (
+                                  <div className={styles.bar}>
+                                    <ProgressBar value={course.resultado_promedio} label={"Calificación de " + course.titulo} />
+                                  </div>
+                                )}
+                                <span>{formatScore(course.resultado_promedio)}</span>
+                              </div>
+                            </td>
+                            <td><Chip tone={course.estado === "activo" ? "ok" : "gap"}>{courseStatuses[course.estado]}</Chip></td>
+                            <td>
+                              <Button size="sm" aria-label={"Ver curso " + course.titulo} onClick={() => setCourseId(course.id)}>
+                                Ver curso
+                              </Button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </>
+      )}
+
+      {selected && <CourseDialog course={selected} onUpdate={applyCourse} onClose={() => setCourseId(null)} />}
     </div>
   );
 }
