@@ -33,9 +33,11 @@ async function forwardProfileRequest(
     const raw = (await request.json()) as Record<string, unknown>;
     body = JSON.stringify({
       nombre: raw.nombre ?? "",
-      sitio_web: raw.sitio_web ?? null,
-      ubicacion: raw.ubicacion ?? null,
-      descripcion: raw.descripcion ?? null,
+      sector: raw.sector || null,
+      tamano: raw.tamano || null,
+      ubicacion: raw.ubicacion || null,
+      sitio_web: raw.sitio_web || null,
+      descripcion: raw.descripcion || null,
     });
   }
 

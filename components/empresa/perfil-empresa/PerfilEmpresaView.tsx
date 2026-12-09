@@ -2,14 +2,10 @@
 
 import { AlertCircle, CheckCircle2, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { CompanyAvatar } from "./CompanyAvatar";
-import {
-  COMPANY_SIZE_SUGGESTIONS,
-  EMPTY_COMPANY_PROFILE,
-  SECTOR_SUGGESTIONS,
-} from "./mockPerfilEmpresa";
+import { EMPTY_COMPANY_PROFILE } from "./mockPerfilEmpresa";
 import {
   deleteCompanyLogo,
   fetchCompanyProfile,
@@ -31,7 +27,29 @@ const FIELD_TEXTAREA_CLASS =
   "w-full h-auto min-h-[100px] max-h-[260px] [field-sizing:content] resize-y rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] py-3 text-[15px] leading-[1.45] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] disabled:cursor-not-allowed disabled:bg-[#F7F6FC] disabled:text-[#6B6A8A]";
 
 const FIELD_ERROR_CLASS =
-  "mt-1.5 hidden items-start gap-1.5 text-[13px] leading-[1.35] text-[#B42318] group-has-[input:user-invalid]:flex group-has-[textarea:user-invalid]:flex";
+  "mt-1.5 hidden items-start gap-1.5 text-[13px] leading-[1.35] text-[#B42318] group-has-[input:user-invalid]:flex group-has-[select:user-invalid]:flex group-has-[textarea:user-invalid]:flex";
+
+const SECTOR_OPTIONS = [
+  { value: "tecnologia", label: "Tecnología" },
+  { value: "manufactura", label: "Manufactura" },
+  { value: "servicios", label: "Servicios" },
+  { value: "comercio", label: "Comercio" },
+  { value: "salud", label: "Salud" },
+  { value: "educacion", label: "Educación" },
+  { value: "gobierno", label: "Gobierno" },
+  { value: "construccion", label: "Construcción" },
+  { value: "agroindustria", label: "Agroindustria" },
+  { value: "energia", label: "Energía" },
+  { value: "finanzas", label: "Finanzas" },
+  { value: "otro", label: "Otro" },
+] as const;
+
+const COMPANY_SIZE_OPTIONS = [
+  { value: "micro", label: "Micro (1–10 personas)" },
+  { value: "pequena", label: "Pequeña (11–50 personas)" },
+  { value: "mediana", label: "Mediana (51–250 personas)" },
+  { value: "grande", label: "Grande (más de 250 personas)" },
+] as const;
 
 function toFormValues(profile: CompanyProfile): CompanyProfileFormValues {
   return {
@@ -50,9 +68,6 @@ export function PerfilEmpresaView() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const announcerRef = useRef<HTMLDivElement>(null);
   const activeLogoUrlRef = useRef<string | null>(null);
-
-  const sectorListId = useId();
-  const sizeListId = useId();
 
   const [savedProfile, setSavedProfile] = useState<CompanyProfile>(
     EMPTY_COMPANY_PROFILE,
@@ -111,13 +126,12 @@ export function PerfilEmpresaView() {
     };
   }, []);
 
-  // Sincroniza aria-invalid y aria-describedby con :user-invalid sin anunciar errores prematuros.
   useEffect(() => {
     const formEl = formRef.current;
     if (!formEl) return;
 
     const linkError = (
-      el: HTMLInputElement | HTMLTextAreaElement,
+      el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
       shown: boolean,
     ) => {
       const errorId = el.dataset.error;
@@ -134,6 +148,7 @@ export function PerfilEmpresaView() {
       if (
         !(
           target instanceof HTMLInputElement ||
+          target instanceof HTMLSelectElement ||
           target instanceof HTMLTextAreaElement
         )
       ) {
@@ -148,9 +163,9 @@ export function PerfilEmpresaView() {
     };
 
     formEl
-      .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        "input, textarea",
-      )
+      .querySelectorAll<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >("input, select, textarea")
       .forEach((el) => {
         el.setAttribute("aria-invalid", "false");
         linkError(el, false);
@@ -194,7 +209,7 @@ export function PerfilEmpresaView() {
     setStatusMessage(null);
     setIsUpdatingLogo(true);
     try {
-      const result = await uploadCompanyLogo(file);
+      const result = await uploadCompanyLogo(file, savedProfile.id);
       if (!result.ok || !result.logoUrl) {
         setLogoError(result.error ?? "No se pudo actualizar el logo.");
         return;
@@ -244,9 +259,9 @@ export function PerfilEmpresaView() {
     setLogoError(null);
     setStatusMessage(null);
     formRef.current
-      ?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-        "input, textarea",
-      )
+      ?.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >("input, select, textarea")
       .forEach((el) => {
         el.setAttribute("aria-invalid", "false");
       });
@@ -284,6 +299,10 @@ export function PerfilEmpresaView() {
       setIsSaving(false);
     }
   };
+
+  const sectorLabel =
+    SECTOR_OPTIONS.find((item) => item.value === form.sector)?.label ??
+    form.sector;
 
   return (
     <div className="mx-auto w-full max-w-[1000px]">
@@ -352,7 +371,7 @@ export function PerfilEmpresaView() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/png,image/jpeg"
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={handleLogoSelected}
                   disabled={controlsDisabled || isUpdatingLogo}
                   className="sr-only"
@@ -443,33 +462,30 @@ export function PerfilEmpresaView() {
                 >
                   Sector
                 </label>
-                <input
+                <select
                   id="company-sector"
                   name="sector"
-                  type="text"
-                  list={sectorListId}
                   value={form.sector}
                   onChange={(e) => updateField("sector", e.target.value)}
-                  placeholder="Ej. Software"
-                  enterKeyHint="next"
-                  maxLength={120}
                   required
                   disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-sector-error"
                   className={FIELD_INPUT_CLASS}
-                />
-                <datalist id={sectorListId}>
-                  {SECTOR_SUGGESTIONS.map((option) => (
-                    <option key={option} value={option} />
+                >
+                  <option value="">Selecciona un sector</option>
+                  {SECTOR_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
                   ))}
-                </datalist>
+                </select>
                 <div id="company-sector-error" className={FIELD_ERROR_CLASS}>
                   <AlertCircle
                     aria-hidden="true"
                     className="mt-0.5 h-4 w-4 shrink-0"
                   />
-                  <span>Indica el sector al que pertenece tu empresa.</span>
+                  <span>Selecciona el sector al que pertenece tu empresa.</span>
                 </div>
               </div>
 
@@ -480,33 +496,30 @@ export function PerfilEmpresaView() {
                 >
                   Tamaño
                 </label>
-                <input
+                <select
                   id="company-size"
                   name="size"
-                  type="text"
-                  list={sizeListId}
                   value={form.size}
                   onChange={(e) => updateField("size", e.target.value)}
-                  placeholder="Ej. 50–200 personas"
-                  enterKeyHint="next"
-                  maxLength={80}
                   required
                   disabled={controlsDisabled}
                   aria-invalid="false"
                   data-error="company-size-error"
                   className={FIELD_INPUT_CLASS}
-                />
-                <datalist id={sizeListId}>
-                  {COMPANY_SIZE_SUGGESTIONS.map((option) => (
-                    <option key={option} value={option} />
+                >
+                  <option value="">Selecciona un tamaño</option>
+                  {COMPANY_SIZE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
                   ))}
-                </datalist>
+                </select>
                 <div id="company-size-error" className={FIELD_ERROR_CLASS}>
                   <AlertCircle
                     aria-hidden="true"
                     className="mt-0.5 h-4 w-4 shrink-0"
                   />
-                  <span>Indica el tamaño aproximado de tu equipo.</span>
+                  <span>Selecciona el tamaño de tu empresa.</span>
                 </div>
               </div>
             </div>
@@ -652,7 +665,7 @@ export function PerfilEmpresaView() {
 
         <StudentPreviewCard
           name={form.name}
-          sector={form.sector}
+          sector={sectorLabel}
           city={form.city}
           logoUrl={form.logoUrl}
           rating={savedProfile.rating}

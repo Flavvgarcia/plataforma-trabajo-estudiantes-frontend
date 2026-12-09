@@ -28,16 +28,27 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const baseUrl = getBackendBaseUrl();
   if (!baseUrl) return missingUrlResponse();
 
+  const empresaId = request.nextUrl.searchParams.get("empresaId")?.trim();
+  if (!empresaId) {
+    return NextResponse.json(
+      { detail: "Falta el identificador de la empresa." },
+      { status: 400 },
+    );
+  }
+
   const headers = new Headers();
   const authorization = request.headers.get("authorization");
   if (authorization) headers.set("Authorization", authorization);
 
   try {
-    const upstream = await fetch(`${baseUrl}/empresa/perfil/logo`, {
-      method: "GET",
-      headers,
-      cache: "no-store",
-    });
+    const upstream = await fetch(
+      `${baseUrl}/empresas/${encodeURIComponent(empresaId)}/logo`,
+      {
+        method: "GET",
+        headers,
+        cache: "no-store",
+      },
+    );
 
     if (!upstream.ok) {
       const text = await upstream.text();
@@ -54,7 +65,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return new NextResponse(bytes, {
       status: upstream.status,
       headers: {
-        "Content-Type": upstream.headers.get("content-type") ?? "image/png",
+        "Content-Type": upstream.headers.get("content-type") ?? "image/webp",
         "Cache-Control": "no-store",
       },
     });
@@ -84,12 +95,16 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const outgoingFormData = new FormData();
     outgoingFormData.append("archivo", archivo, archivo.name);
 
-    const upstream = await fetch(`${baseUrl}/empresa/perfil/logo`, {
-      method: "POST",
+    const upstream = await fetch(`${baseUrl}/empresa/logo`, {
+      method: "PUT",
       headers,
       body: outgoingFormData,
       cache: "no-store",
     });
+
+    if (upstream.status === 204) {
+      return new NextResponse(null, { status: 204 });
+    }
 
     const text = await upstream.text();
     return new NextResponse(text, {
@@ -113,11 +128,15 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
   if (authorization) headers.set("Authorization", authorization);
 
   try {
-    const upstream = await fetch(`${baseUrl}/empresa/perfil/logo`, {
+    const upstream = await fetch(`${baseUrl}/empresa/logo`, {
       method: "DELETE",
       headers,
       cache: "no-store",
     });
+
+    if (upstream.status === 204) {
+      return new NextResponse(null, { status: 204 });
+    }
 
     const text = await upstream.text();
     return new NextResponse(text, {

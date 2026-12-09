@@ -1,8 +1,4 @@
-import {
-  ALLOWED_LOGO_TYPES,
-  EMPTY_COMPANY_PROFILE,
-  MAX_LOGO_BYTES,
-} from "./mockPerfilEmpresa";
+import { EMPTY_COMPANY_PROFILE } from "./mockPerfilEmpresa";
 import type {
   CompanyProfile,
   CompanyProfileErrorCode,
@@ -15,12 +11,14 @@ import type {
 const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
 const PROFILE_PROXY_URL = "/empresa/perfil-empresa/perfil-api";
 const LOGO_PROXY_URL = "/empresa/perfil-empresa/perfil-api/logo";
+const ALLOWED_LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 interface BackendCompanyProfile {
   id: string;
   nombre: string;
-  sector: string | null;
-  tamano: string | null;
+  sector?: string | null;
+  tamano?: string | null;
   ubicacion: string | null;
   sitio_web: string | null;
   descripcion: string | null;
@@ -105,9 +103,14 @@ function mapBackendProfile(
   };
 }
 
-async function fetchLogoBlobUrl(token: string): Promise<string | null> {
+async function fetchLogoBlobUrl(
+  token: string,
+  empresaId: string,
+): Promise<string | null> {
+  if (!empresaId) return null;
   try {
-    const response = await fetch(LOGO_PROXY_URL, {
+    const url = `${LOGO_PROXY_URL}?empresaId=${encodeURIComponent(empresaId)}&t=${Date.now()}`;
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -159,7 +162,9 @@ export async function fetchCompanyProfile(): Promise<FetchCompanyProfileResult> 
     }
 
     const data = (await response.json()) as BackendCompanyProfile;
-    const logoUrl = data.tiene_logo ? await fetchLogoBlobUrl(token) : null;
+    const logoUrl = data.tiene_logo
+      ? await fetchLogoBlobUrl(token, data.id)
+      : null;
 
     return {
       ok: true,
@@ -249,7 +254,10 @@ export async function saveCompanyProfile(
   }
 }
 
-export async function uploadCompanyLogo(file: File): Promise<LogoUploadResult> {
+export async function uploadCompanyLogo(
+  file: File,
+  empresaId?: string,
+): Promise<LogoUploadResult> {
   if (!ALLOWED_LOGO_TYPES.has(file.type)) {
     return {
       ok: false,
@@ -294,12 +302,21 @@ export async function uploadCompanyLogo(file: File): Promise<LogoUploadResult> {
       };
     }
 
-    const data = (await response.json()) as BackendCompanyProfile;
-    const logoUrl = data.tiene_logo ? await fetchLogoBlobUrl(token) : null;
+    let data: BackendCompanyProfile | null = null;
+    if (response.status !== 204) {
+      try {
+        data = (await response.json()) as BackendCompanyProfile;
+      } catch {
+        data = null;
+      }
+    }
+
+    const targetId = data?.id || empresaId || "";
+    const logoUrl = await fetchLogoBlobUrl(token, targetId);
     return {
       ok: true,
       logoUrl,
-      profile: mapBackendProfile(data, logoUrl),
+      profile: data ? mapBackendProfile(data, logoUrl) : undefined,
     };
   } catch {
     return {
@@ -335,6 +352,13 @@ export async function deleteCompanyLogo(): Promise<LogoUploadResult> {
           response,
           "No se pudo eliminar el logo en el servidor.",
         ),
+      };
+    }
+
+    if (response.status === 204) {
+      return {
+        ok: true,
+        logoUrl: null,
       };
     }
 
