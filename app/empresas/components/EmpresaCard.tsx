@@ -1,9 +1,11 @@
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin } from "lucide-react";
 import Link from "next/link";
 import Stars from "./Stars";
-import type { Empresa } from "../data/empresas";
+import type { EmpresaVista } from "../data/types";
 
-export default function EmpresaCard({ empresa }: { empresa: Empresa }) {
+export default function EmpresaCard({ empresa }: { empresa: EmpresaVista }) {
+  const lugar = [empresa.sector, empresa.ubicacion].filter(Boolean).join(" · ");
+
   return (
     <Link
       href={`/empresas/${empresa.id}`}
@@ -11,25 +13,44 @@ export default function EmpresaCard({ empresa }: { empresa: Empresa }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] group-hover:text-[#3730A3]">
+          <h2 className="flex items-center gap-1.5 text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] group-hover:text-[#3730A3]">
             {empresa.nombre}
+            {empresa.verificada && (
+              <BadgeCheck size={18} className="shrink-0 text-[#15803D]" aria-label="Empresa verificada" />
+            )}
           </h2>
-          <p className="mt-1 flex items-center gap-1 text-[13px] text-[#4A4A68]">
-            <MapPin size={14} aria-hidden="true" className="shrink-0" />
-            {empresa.sector} · {empresa.ubicacion}
-          </p>
+          {lugar && (
+            <p className="mt-1 flex items-center gap-1 text-[13px] text-[#4A4A68]">
+              <MapPin size={14} aria-hidden="true" className="shrink-0" />
+              {lugar}
+            </p>
+          )}
         </div>
-        <span className="text-2xl leading-none font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-          {empresa.rating.toFixed(1)}
-        </span>
+        {empresa.calificacion !== null && (
+          <span className="text-2xl leading-none font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+            {empresa.calificacion.toFixed(1)}
+          </span>
+        )}
       </div>
 
       <div className="mt-4 flex items-center gap-2">
-        <Stars rating={empresa.rating} size={16} />
-        <span className="text-[13px] text-[#4A4A68]">
-          {empresa.totalResenas} reseñas
-        </span>
+        {empresa.calificacion !== null ? (
+          <>
+            <Stars rating={empresa.calificacion} size={16} />
+            <span className="text-[13px] text-[#4A4A68]">
+              {empresa.totalResenas === 1 ? "1 reseña" : `${empresa.totalResenas} reseñas`}
+            </span>
+          </>
+        ) : (
+          <span className="text-[13px] text-[#4A4A68]">Sin reseñas todavía</span>
+        )}
       </div>
+
+      {empresa.vacantesVigentes !== undefined && empresa.vacantesVigentes > 0 && (
+        <p className="mt-2 text-[13px] text-[#4A4A68]">
+          {empresa.vacantesVigentes === 1 ? "1 vacante vigente" : `${empresa.vacantesVigentes} vacantes vigentes`}
+        </p>
+      )}
 
       <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold text-[#3730A3] group-hover:underline">
         Ver reseñas
