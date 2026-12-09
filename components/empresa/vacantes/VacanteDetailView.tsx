@@ -4,12 +4,14 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
+  cambiarEstadoEmpresaVacante,
+  obtenerDetalleEmpresaVacante,
+} from './empresaVacantesService';
+import {
   ESTADO_META,
   formatSalaryRange,
   formatVacanteDate,
-  loadEmpresaVacantes,
   MODALIDAD_LABELS,
-  MOCK_VACANTES,
   saveEmpresaVacantes,
   TIPO_LABELS,
   type EmpresaVacante,
@@ -21,25 +23,45 @@ interface VacanteDetailViewProps {
 }
 
 export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
-  const [vacantes, setVacantes] = useState<EmpresaVacante[]>(MOCK_VACANTES);
+  const [vacante, setVacante] = useState<EmpresaVacante | null>(null);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    setVacantes(loadEmpresaVacantes());
-  }, []);
+    let active = true;
+    obtenerDetalleEmpresaVacante(vacanteId).then((data) => {
+      if (!active) return;
+      setVacante(data);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [vacanteId]);
 
-  const vacante = vacantes.find((v) => v.id === vacanteId);
-
-  const updateEstado = (nuevoEstado: EstadoVacante, mensaje: string) => {
-    setVacantes((prev) => {
-      const next = prev.map((v) =>
-        v.id === vacanteId ? { ...v, estado: nuevoEstado } : v
-      );
-      saveEmpresaVacantes(next);
+  const updateEstado = async (nuevoEstado: EstadoVacante, mensaje: string) => {
+    const res = await cambiarEstadoEmpresaVacante(vacanteId, nuevoEstado);
+    if (res.ok && res.vacante) {
+      setVacante(res.vacante);
+      setFeedback(mensaje);
+      return;
+    }
+    setVacante((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, estado: nuevoEstado };
+      saveEmpresaVacantes([next]);
       return next;
     });
-    setFeedback(mensaje);
+    setFeedback(res.error ?? mensaje);
   };
+
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-6xl py-4">
+        <div className="h-8 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" />
+      </div>
+    );
+  }
 
   if (!vacante) {
     return (

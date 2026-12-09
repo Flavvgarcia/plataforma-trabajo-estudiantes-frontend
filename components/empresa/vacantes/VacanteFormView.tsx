@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
 import {
+  cambiarEstadoEmpresaVacante,
+  guardarEmpresaVacante,
+  obtenerDetalleEmpresaVacante,
+} from './empresaVacantesService';
+import {
   EMPRESA_PROFILE,
   loadEmpresaVacantes,
   MODALIDAD_LABELS,
@@ -58,21 +63,26 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
 
   useEffect(() => {
     if (mode !== 'edit' || !vacanteId) return;
-    const all = loadEmpresaVacantes();
-    const existing = all.find((v) => v.id === vacanteId);
-    if (!existing) {
-      setNotFound(true);
-      return;
-    }
-    setTitulo(existing.tituloDetalle);
-    setUbicacion(existing.ubicacion);
-    setFechaCierre(existing.fechaCierre);
-    setModalidad(existing.modalidad);
-    setTipo(existing.tipo);
-    setSueldoMin(String(existing.sueldoMin));
-    setSueldoMax(String(existing.sueldoMax));
-    setDescripcion(existing.descripcion);
-    setHabilidades(existing.habilidades);
+    let active = true;
+    obtenerDetalleEmpresaVacante(vacanteId).then((existing) => {
+      if (!active) return;
+      if (!existing) {
+        setNotFound(true);
+        return;
+      }
+      setTitulo(existing.tituloDetalle);
+      setUbicacion(existing.ubicacion);
+      setFechaCierre(existing.fechaCierre);
+      setModalidad(existing.modalidad);
+      setTipo(existing.tipo);
+      setSueldoMin(String(existing.sueldoMin));
+      setSueldoMax(String(existing.sueldoMax));
+      setDescripcion(existing.descripcion);
+      setHabilidades(existing.habilidades);
+    });
+    return () => {
+      active = false;
+    };
   }, [mode, vacanteId]);
 
   const handleAddSkill = () => {
@@ -92,7 +102,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
     setHabilidades((prev) => prev.filter((item) => item !== skill));
   };
 
-  const handleSave = (targetEstado: EstadoVacante) => {
+  const handleSave = async (targetEstado: EstadoVacante) => {
     const cleanTitle = titulo.trim();
     const cleanLocation =
       modalidad === 'remoto' ? 'Remoto' : ubicacion.trim() || 'Morelia, Mich.';
@@ -108,6 +118,28 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
       return;
     }
     setError(null);
+
+    const apiResult = await guardarEmpresaVacante(
+      mode,
+      {
+        titulo: cleanTitle,
+        ubicacion: cleanLocation,
+        modalidad,
+        tipo,
+        fechaCierre,
+        descripcion: descripcion.trim(),
+        habilidades,
+      },
+      vacanteId
+    );
+
+    if (apiResult.ok && apiResult.vacante) {
+      if (targetEstado === 'pausada' || targetEstado === 'cerrada') {
+        await cambiarEstadoEmpresaVacante(apiResult.vacante.id, targetEstado);
+      }
+      router.push(`/empresa/vacantes/${apiResult.vacante.id}`);
+      return;
+    }
 
     const all = loadEmpresaVacantes();
 
