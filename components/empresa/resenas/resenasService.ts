@@ -1,3 +1,4 @@
+import { getStoredAccessToken } from "@/components/auth/authService";
 import { getEmpresaById, getResenasByEmpresa } from "@/app/empresas/data/empresas";
 import { EMPRESA_ACTUAL_ID } from "@/app/empresa/data/sesion";
 import type {
@@ -22,11 +23,12 @@ import type {
  *
  * Responder reseñas todavía no existe en el backend (la respuesta solo se guarda en pantalla).
  *
- * La URL base sale de NEXT_PUBLIC_API_URL (.env.local). Sin URL, sin conexión o con 404 se usan
- * los datos de ejemplo. El token se lee de localStorage (`talented.token`) mientras no hay login.
+ * Las peticiones pasan por la ruta puente /empresa/resenas/resenas-api (evita CORS), que reenvía al
+ * backend configurado en NEXT_PUBLIC_API_URL. Si el backend no responde (502/503) o el endpoint no
+ * existe (404) se usan los datos de ejemplo. El token es el de la sesión (getStoredAccessToken).
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const API_URL = "/empresa/resenas/resenas-api";
 const TOKEN_STORAGE_KEY = "talented.token";
 
 export const DETALLE_MIN = 10;
@@ -54,7 +56,7 @@ export class ApiError extends Error {
 function obtenerToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    return getStoredAccessToken() ?? window.localStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -92,7 +94,7 @@ async function apiFetch<T>(ruta: string, init: RequestInit = {}): Promise<T> {
 }
 
 function debeUsarDemo(error: unknown) {
-  return error instanceof ApiError && (error.status === 0 || error.status === 404);
+  return error instanceof ApiError && [0, 404, 502, 503].includes(error.status);
 }
 
 // ----- Conversión -----
