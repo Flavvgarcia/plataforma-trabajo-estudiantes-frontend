@@ -22,6 +22,7 @@ export function VacanteDetailClient({ vacante }: VacanteDetailClientProps) {
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const cvHref = { pathname: '/mis-cvs', query: { vacante_id: vacante.id } };
   const openGapsCount = gaps.filter((g) => g.estado === 'abierto').length;
   const ubicacionTexto =
     vacante.modalidad === 'remoto' ? 'Remoto' : vacante.ciudad;
@@ -185,7 +186,7 @@ export function VacanteDetailClient({ vacante }: VacanteDetailClientProps) {
                   Tomar curso rápido con IA
                 </Link>
                 <Link
-                  href="/mis-cvs"
+                  href={cvHref}
                   className="flex min-h-11 w-full items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 py-2 text-center text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
                 >
                   Generar CV adaptado para esta vacante
@@ -211,7 +212,7 @@ export function VacanteDetailClient({ vacante }: VacanteDetailClientProps) {
                 Tomar curso rápido con IA
               </Link>
               <Link
-                href="/mis-cvs"
+                href={cvHref}
                 className="flex min-h-12 w-full items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 py-2 text-center text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
               >
                 Generar CV adaptado para esta vacante

@@ -3,13 +3,22 @@
 import { useEffect, useState } from "react";
 
 interface AiNoticeBannerProps {
-  onReportError: (details: string) => Promise<void>;
+  hasExtractedData: boolean;
+  datosRevisados: boolean;
+  isConfirmingReview: boolean;
+  disabled?: boolean;
+  onConfirmReviewed: () => Promise<void>;
 }
 
-export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
+export function AiNoticeBanner({
+  hasExtractedData,
+  datosRevisados,
+  isConfirmingReview,
+  disabled = false,
+  onConfirmReviewed,
+}: AiNoticeBannerProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [details, setDetails] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [reported, setReported] = useState(false);
 
   useEffect(() => {
@@ -23,12 +32,9 @@ export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isModalOpen]);
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!details.trim()) return;
-    setIsSubmitting(true);
-    await onReportError(details.trim());
-    setIsSubmitting(false);
     setDetails("");
     setIsModalOpen(false);
     setReported(true);
@@ -37,20 +43,42 @@ export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
   return (
     <>
       <div className="bg-[#DCD9FA] border border-[#3730A3] rounded-xl px-4 py-3 text-[13px] leading-snug">
-        <strong className="font-bold text-[#3730A3]">Generado por IA.</strong>{" "}
+        <strong className="font-bold text-[#3730A3]">
+          Extraído de tu CV.
+        </strong>{" "}
         <span className="text-[#4A4A68]">
-          Revisa y corrige los datos que extrajo de tu CV.
-        </span>{" "}
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="font-bold text-[#3730A3] hover:underline cursor-pointer lg:block lg:mt-0.5"
-        >
-          Reportar error
-        </button>
+          Revisa y corrige los datos que detectamos automáticamente.
+        </span>
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          {datosRevisados ? (
+            <span className="text-[12px] font-bold text-[#15803D]">
+              Datos marcados como revisados ✓
+            </span>
+          ) : hasExtractedData ? (
+            <button
+              type="button"
+              disabled={disabled || isConfirmingReview}
+              onClick={() => void onConfirmReviewed()}
+              className="min-h-[32px] rounded-lg bg-[#3730A3] px-3 text-[12px] font-bold text-white hover:bg-[#2E2785] disabled:opacity-60 cursor-pointer"
+            >
+              {isConfirmingReview ? "Confirmando…" : "Marcar como revisado"}
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => setIsModalOpen(true)}
+            className="font-bold text-[#3730A3] hover:underline cursor-pointer"
+          >
+            Reportar error
+          </button>
+        </div>
+
         {reported ? (
-          <p className="mt-1 text-[12px] font-medium text-[#15803D]">
-            Reporte enviado para revisión.
+          <p className="mt-1.5 text-[12px] font-medium text-[#15803D]">
+            Reporte registrado localmente (el módulo de moderación en el servidor
+            está pendiente).
           </p>
         ) : null}
       </div>
@@ -68,11 +96,11 @@ export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
               className="text-[18px] font-bold text-[#12122B]"
               style={{ fontFamily: "var(--font-talented-grotesk), sans-serif" }}
             >
-              Reportar error de la IA
+              Reportar error de extracción
             </h3>
             <p className="mt-1 text-[13px] text-[#4A4A68]">
-              Cuéntanos qué dato extrajo mal la IA para corregirlo y mejorar el
-              modelo.
+              Cuéntanos qué dato se detectó mal para tenerlo en cuenta y
+              mejorar el extractor.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -85,6 +113,7 @@ export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
                 </label>
                 <textarea
                   id="ai-error-details"
+                  name="details"
                   rows={3}
                   required
                   value={details}
@@ -104,10 +133,10 @@ export function AiNoticeBanner({ onReportError }: AiNoticeBannerProps) {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || !details.trim()}
+                  disabled={!details.trim()}
                   className="min-h-[44px] px-5 rounded-xl bg-[#3730A3] text-white text-[14px] font-bold hover:bg-[#2E2785] disabled:opacity-60 cursor-pointer"
                 >
-                  {isSubmitting ? "Enviando…" : "Confirmar"}
+                  Confirmar
                 </button>
               </div>
             </form>

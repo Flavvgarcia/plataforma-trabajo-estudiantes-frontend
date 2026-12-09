@@ -1,17 +1,17 @@
 import type { CompanyProfile } from "./types";
 
-export const INITIAL_COMPANY_PROFILE: CompanyProfile = {
-  id: "emp-nova-software",
-  name: "Nova Software",
-  sector: "Software",
-  size: "50–200 personas",
-  city: "Morelia, Mich.",
-  website: "https://nova.mx",
+export const EMPTY_COMPANY_PROFILE: CompanyProfile = {
+  id: "",
+  name: "",
+  sector: "",
+  size: "",
+  city: "",
+  website: "",
   description: "",
   logoUrl: null,
-  verified: true,
-  rating: 4.2,
-  reviewsCount: 12,
+  verified: false,
+  rating: 0,
+  reviewsCount: 0,
 };
 
 export const SECTOR_SUGGESTIONS: readonly string[] = [

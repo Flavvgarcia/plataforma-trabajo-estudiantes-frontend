@@ -1,4 +1,4 @@
-import type { EstadoUsuario, RolUsuario } from "./types";
+import type { EstadoUsuario, RolUsuario, TipoRegistro } from "./types";
 
 // Zona fija para que el servidor y el navegador formateen igual (evita errores de hidratación).
 const ZONA = "America/Mexico_City";
@@ -51,6 +51,15 @@ export const ETIQUETA_ROL: Record<RolUsuario, string> = {
   estudiante: "Estudiante",
   reclutador: "Empresa",
   administrador: "Administrador",
+};
+
+/** Se muestra cuando el backend todavía no envía el dato. */
+export const SIN_DATO = "—";
+
+export const ETIQUETA_REGISTRO: Record<TipoRegistro, string> = {
+  google: "Google",
+  correo: "Correo",
+  sin_dato: SIN_DATO,
 };
 
 export const ESTILO_ESTADO: Record<EstadoUsuario, { label: string; className: string }> = {
