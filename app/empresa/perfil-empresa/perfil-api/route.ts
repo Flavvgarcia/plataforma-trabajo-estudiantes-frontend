@@ -25,15 +25,23 @@ async function forwardProfileRequest(
     headers.set("Authorization", authorization);
   }
 
+  const upstreamMethod = method === "PATCH" ? "PUT" : "GET";
   let body: string | undefined;
+
   if (method === "PATCH") {
     headers.set("Content-Type", "application/json");
-    body = await request.text();
+    const raw = (await request.json()) as Record<string, unknown>;
+    body = JSON.stringify({
+      nombre: raw.nombre ?? "",
+      sitio_web: raw.sitio_web ?? null,
+      ubicacion: raw.ubicacion ?? null,
+      descripcion: raw.descripcion ?? null,
+    });
   }
 
   try {
     const upstream = await fetch(`${baseUrl}/empresa/perfil`, {
-      method,
+      method: upstreamMethod,
       headers,
       body,
       cache: "no-store",

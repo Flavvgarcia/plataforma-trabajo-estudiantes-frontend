@@ -1,5 +1,15 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { useRouter } from "next/navigation";
+import {
+  clearStoredSession,
+  fetchCurrentAccount,
+  fetchIdentity,
+  getStoredAccessToken,
+  getStoredSession,
+} from "@/components/auth/authService";
 import { BottomNav } from "./BottomNav";
 import { Sidebar, type SidebarVariant } from "./Sidebar";
 import s from "./AppShell.module.css";
@@ -18,20 +28,128 @@ const inter = Inter({
   display: "swap",
 });
 
+type SidebarUser = {
+  name: string;
+  role: string;
+  initials?: string;
+};
+
 type Props = {
-  variant: SidebarVariant;
-  user?: { name: string; role: string };
+  variant?: SidebarVariant;
+  user?: SidebarUser;
   children: ReactNode;
 };
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return name.trim().slice(0, 2).toUpperCase() || "ES";
+}
+
+function formatSubtitle(rol?: string, correo?: string | null): string {
+  if (correo && correo.trim()) return correo.trim();
+  if (rol === "estudiante") return "Estudiante";
+  if (rol === "reclutador") return "Empresa";
+  if (rol === "administrador") return "Administrador";
+  return "Estudiante";
+}
+
 /** Menú lateral en escritorio (≥ 900 px) y barra inferior en móvil (solo estudiante). */
-export function AppShell({ variant, user, children }: Props) {
+export function AppShell({ variant = "estudiante", user, children }: Props) {
+  const router = useRouter();
+  const [studentUser, setStudentUser] = useState<SidebarUser | undefined>(
+    undefined,
+  );
+
+  useEffect(() => {
+    if (variant !== "estudiante") return;
+
+    let active = true;
+
+    const stored = getStoredSession();
+    if (stored?.cuenta) {
+      const displayName =
+        stored.cuenta.nombre?.trim() ||
+        stored.cuenta.correo.split("@")[0] ||
+        "Estudiante";
+
+      setStudentUser({
+        name: displayName,
+        role: formatSubtitle(stored.cuenta.rol, stored.cuenta.correo),
+        initials: getInitials(displayName),
+      });
+    }
+
+    const token = stored?.accessToken || getStoredAccessToken();
+    if (!token) return;
+
+    async function syncAccount(accessToken: string) {
+      try {
+        const account = await fetchCurrentAccount(accessToken);
+        if (!active) return;
+
+        const displayName =
+          account.nombre?.trim() ||
+          account.correo.split("@")[0] ||
+          "Estudiante";
+
+        setStudentUser({
+          name: displayName,
+          role: formatSubtitle(account.rol, account.correo),
+          initials: getInitials(displayName),
+        });
+      } catch {
+        try {
+          const identity = await fetchIdentity(accessToken);
+          if (!active) return;
+
+          const rawName =
+            identity.cuenta?.nombre ?? identity.token.nombre ?? "";
+          const rawEmail =
+            identity.cuenta?.correo ?? identity.token.correo ?? "";
+          const displayName =
+            rawName.trim() ||
+            (rawEmail ? rawEmail.split("@")[0] : "") ||
+            "Estudiante";
+
+          setStudentUser({
+            name: displayName,
+            role: formatSubtitle(identity.cuenta?.rol, rawEmail),
+            initials: getInitials(displayName),
+          });
+        } catch {
+          // Conservar datos de localStorage si falla la red
+        }
+      }
+    }
+
+    syncAccount(token);
+
+    return () => {
+      active = false;
+    };
+  }, [variant]);
+
+  const fallbackUser = user
+    ? { ...user, initials: user.initials ?? getInitials(user.name) }
+    : undefined;
+
+  const resolvedUser =
+    variant === "estudiante" ? (studentUser ?? fallbackUser) : fallbackUser;
+
+  function handleLogout() {
+    clearStoredSession();
+    router.push("/login");
+  }
+
   return (
     <div
       className={`${spaceGrotesk.variable} ${inter.variable} ${s.shell}`}
       style={{ fontFamily: "var(--font-body), Arial, Helvetica, sans-serif" }}
     >
-      <Sidebar variant={variant} user={user} />
+      <Sidebar variant={variant} user={resolvedUser} onLogout={handleLogout} />
       <main className={s.main}>{children}</main>
       {variant === "estudiante" && <BottomNav />}
     </div>
