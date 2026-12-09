@@ -1,3 +1,4 @@
+import { getStoredAccessToken } from "@/components/auth/authService";
 import { mockResumenUsuarios, mockUsuarios } from "./mockUsuarios";
 import type {
   EstadoUsuario,
@@ -22,7 +23,7 @@ import type {
  * conectado, el token se lee de localStorage (`talented.token`).
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+const API_URL = "/admin/usuarios/usuarios-api";
 const TOKEN_STORAGE_KEY = "talented.token";
 
 export type Origen = "api" | "demo";
@@ -51,7 +52,7 @@ export interface ConsultaUsuarios {
 function obtenerToken(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+    return getStoredAccessToken() ?? window.localStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
@@ -159,7 +160,7 @@ export async function listarUsuarios(
 ): Promise<ListaUsuarios & { origen: Origen }> {
   if (!API_URL) return { ...listarDemo(consulta), origen: "demo" };
   try {
-    const datos = await apiFetch<ListaUsuariosApi>(`/admin/usuarios?${parametros(consulta)}`, { signal });
+    const datos = await apiFetch<ListaUsuariosApi>(`/usuarios?${parametros(consulta)}`, { signal });
     return {
       ...datos,
       // El backend también lista administradores; esta vista solo muestra estudiantes y empresas.
@@ -193,7 +194,7 @@ export async function obtenerResumenUsuarios(signal?: AbortSignal): Promise<Resu
   });
   if (!API_URL) return demo();
   try {
-    const { usuarios } = await apiFetch<MetricasApi>("/admin/metricas", { signal });
+    const { usuarios } = await apiFetch<MetricasApi>("/metricas", { signal });
     const estudiantes = usuarios.por_rol.estudiante ?? 0;
     const empresas = usuarios.por_rol.reclutador ?? 0;
     return {
@@ -220,7 +221,7 @@ export async function cambiarEstadoUsuario(
     if (!actualizado) throw new Error("Usuario no encontrado");
     return actualizado;
   }
-  const actualizado = await apiFetch<UsuarioApi>(`/admin/usuarios/${id}/estado`, {
+  const actualizado = await apiFetch<UsuarioApi>(`/usuarios/${id}/estado`, {
     method: "PATCH",
     body: JSON.stringify({ estado, motivo: motivo.trim() }),
   });
