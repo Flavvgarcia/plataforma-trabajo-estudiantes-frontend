@@ -13,7 +13,12 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  cambiarEstadoAdminVacante,
+  listarAdminVacantes,
+  obtenerAdminVacanteDetalle,
+} from "./adminVacantesService";
 import {
   ESTADO_META,
   MOCK_ADMIN_VACANTES,
@@ -33,12 +38,49 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 export function AdminVacanteView() {
   const [vacantes, setVacantes] = useState<AdminVacante[]>(MOCK_ADMIN_VACANTES);
+  const [fromApi, setFromApi] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
   const [selectedId, setSelectedId] = useState(MOCK_ADMIN_VACANTES[0].id);
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    listarAdminVacantes().then(({ vacantes: data, fromApi: live }) => {
+      if (!active) return;
+      setVacantes(data);
+      setFromApi(live);
+      if (data.length > 0) setSelectedId(data[0].id);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!fromApi || !selectedId) return;
+    let active = true;
+    obtenerAdminVacanteDetalle(selectedId).then((detail) => {
+      if (!active || !detail) return;
+      setVacantes((prev) =>
+        prev.map((v) =>
+          v.id === selectedId
+            ? {
+                ...v,
+                descripcion: detail.descripcion,
+                habilidades: detail.habilidades,
+                empresaVerificada: detail.empresaVerificada,
+              }
+            : v
+        )
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [fromApi, selectedId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,7 +116,7 @@ export function AdminVacanteView() {
     },
   ];
 
-  function applyAction(
+  async function applyAction(
     targetId: string,
     nuevoEstado: AdminVacanteEstado,
     accion: string,
@@ -84,6 +126,18 @@ export function AdminVacanteView() {
     if (requireNote && !cleanNote) {
       setError("Agrega un motivo breve antes de retirar o pedir corrección.");
       return;
+    }
+
+    if (fromApi) {
+      const res = await cambiarEstadoAdminVacante(
+        targetId,
+        nuevoEstado,
+        cleanNote || accion
+      );
+      if (!res.ok) {
+        setError(res.error ?? "No se pudo actualizar la vacante.");
+        return;
+      }
     }
 
     const fecha = new Intl.DateTimeFormat("es-MX", {
