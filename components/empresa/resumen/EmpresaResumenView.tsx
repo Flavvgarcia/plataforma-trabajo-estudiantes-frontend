@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
+import { getStoredAccessToken } from "@/components/auth/authService";
 import { Card, Chip, ProgressBar } from "@/components/ui";
 import { candidates } from "@/components/empresa/candidatos/data";
 import {
@@ -38,13 +42,132 @@ const MAX_VACANTE_COUNT = Math.max(
 );
 
 export function EmpresaResumenView() {
+  const [companyName, setCompanyName] = useState(EMPRESA_PROFILE.nombre);
+  const [activeVacanciesCount, setActiveVacanciesCount] = useState(4);
+  const [rating, setRating] = useState<string>("4.2");
+  const [expiringVacancies, setExpiringVacancies] =
+    useState(EXPIRING_VACANTES);
+  const [recentReview, setRecentReview] = useState<{
+    stars: number;
+    comment: string;
+    unanswered: boolean;
+  }>({
+    stars: 5,
+    comment: "Proceso claro, respondieron en 3 días.",
+    unanswered: true,
+  });
+
+  useEffect(() => {
+    const token = getStoredAccessToken();
+    if (!token) return;
+
+    const headers = { Authorization: `Bearer ${token}` };
+    let active = true;
+
+    async function loadSummary() {
+      try {
+        const [perfilRes, vacantesRes] = await Promise.all([
+          fetch("/empresa/resumen/resumen-api/empresa/perfil", {
+            headers,
+            cache: "no-store",
+          }),
+          fetch("/empresa/resumen/resumen-api/empresa/vacantes", {
+            headers,
+            cache: "no-store",
+          }),
+        ]);
+
+        let empresaId: string | null = null;
+        if (perfilRes.ok && active) {
+          const perfil = (await perfilRes.json()) as {
+            id?: string;
+            nombre?: string;
+          };
+          if (perfil.nombre) setCompanyName(perfil.nombre);
+          empresaId = perfil.id ?? null;
+        }
+
+        if (vacantesRes.ok && active) {
+          const vacantes = (await vacantesRes.json()) as Array<{
+            id: string;
+            titulo: string;
+            estado: string;
+            vence_en: string | null;
+          }>;
+          const vigentes = vacantes.filter((v) => v.estado === "vigente");
+          setActiveVacanciesCount(vigentes.length);
+
+          const proximas = vigentes
+            .filter((v) => Boolean(v.vence_en))
+            .sort((a, b) =>
+              (a.vence_en ?? "").localeCompare(b.vence_en ?? "")
+            )
+            .slice(0, 3)
+            .map((v) => ({
+              id: v.id,
+              title: v.titulo,
+              dueLabel: `Vence el ${new Date(v.vence_en as string).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}`,
+            }));
+          if (proximas.length > 0) setExpiringVacancies(proximas);
+        }
+
+        if (empresaId && active) {
+          const [empRes, resenasRes] = await Promise.all([
+            fetch(`/empresa/resumen/resumen-api/empresas/${empresaId}`, {
+              headers,
+              cache: "no-store",
+            }),
+            fetch(
+              `/empresa/resumen/resumen-api/empresas/${empresaId}/resenas?por_pagina=1`,
+              { headers, cache: "no-store" }
+            ),
+          ]);
+          if (empRes.ok && active) {
+            const emp = (await empRes.json()) as {
+              calificacion?: number | null;
+            };
+            if (typeof emp.calificacion === "number") {
+              setRating(emp.calificacion.toFixed(1));
+            }
+          }
+          if (resenasRes.ok && active) {
+            const data = (await resenasRes.json()) as {
+              resenas?: Array<{
+                promedio?: number;
+                comentario?: string | null;
+                aclaracion?: string | null;
+              }>;
+            };
+            const first = data.resenas?.[0];
+            if (first) {
+              setRecentReview({
+                stars: Math.max(1, Math.min(5, Math.round(first.promedio ?? 5))),
+                comment:
+                  first.comentario ??
+                  "Sin comentario escrito en esta reseña.",
+                unanswered: !first.aclaracion,
+              });
+            }
+          }
+        }
+      } catch {
+        // Mantiene los valores por defecto si el backend no responde
+      }
+    }
+
+    loadSummary();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className={s.page}>
       <header className={s.header}>
         <div>
           <h1 className={s.title}>Resumen</h1>
           <p className={s.subtitle}>
-            {EMPRESA_PROFILE.nombre} · últimos 30 días
+            {companyName} · últimos 30 días
           </p>
         </div>
         <Link
@@ -59,7 +182,7 @@ export function EmpresaResumenView() {
         <Card className={s.kpiCard}>
           <span className={s.kpiLabel}>Vacantes activas</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue}>4</span>
+            <span className={s.kpiValue}>{activeVacanciesCount}</span>
             <div className={s.sparkline} aria-hidden="true">
               {SPARK_VACANTES.map((h, i) => (
                 <span key={i} className={s.sparkBar} style={{ height: `${h}%` }} />
@@ -96,8 +219,8 @@ export function EmpresaResumenView() {
         <Card className={s.kpiCard}>
           <span className={s.kpiLabel}>Calificación</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue} aria-label="4.2 de 5 estrellas">
-              4.2
+            <span className={s.kpiValue} aria-label={`${rating} de 5 estrellas`}>
+              {rating}
               <Star size={24} fill="currentColor" aria-hidden="true" />
             </span>
           </div>
@@ -240,7 +363,7 @@ export function EmpresaResumenView() {
             </Link>
           </div>
           <ul className={s.expiringList}>
-            {EXPIRING_VACANTES.map((item) => (
+            {expiringVacancies.map((item) => (
               <li key={item.id} className={s.expiringItem}>
                 <div>
                   <div className={s.expiringTitle}>{item.title}</div>
@@ -260,12 +383,17 @@ export function EmpresaResumenView() {
         <Card className={s.sectionCard}>
           <div className={s.cardHeader}>
             <h2 className={s.cardTitle}>Reseña reciente</h2>
-            <Chip tone="gap">Sin responder</Chip>
+            <Chip tone={recentReview.unanswered ? "gap" : "ok"}>
+              {recentReview.unanswered ? "Sin responder" : "Respondida"}
+            </Chip>
           </div>
-          <div className={s.stars} aria-label="5 de 5 estrellas">
-            ★★★★★
+          <div
+            className={s.stars}
+            aria-label={`${recentReview.stars} de 5 estrellas`}
+          >
+            {"★".repeat(recentReview.stars)}
           </div>
-          <p className={s.reviewText}>Proceso claro, respondieron en 3 días.</p>
+          <p className={s.reviewText}>{recentReview.comment}</p>
           <div className={s.reviewFooter}>
             <Link
               href="/empresa/resenas"
