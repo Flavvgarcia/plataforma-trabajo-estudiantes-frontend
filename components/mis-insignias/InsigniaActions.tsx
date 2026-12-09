@@ -2,65 +2,59 @@
 
 import { Check, LockKeyhole } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import styles from "./insignia.module.css";
-import { addProfileBadge, useProfileBadge } from "./badgeStorage";
-import type { Insignia } from "./types";
 
-export function InsigniaActions({ insignia }: { insignia: Insignia }) {
-  const added = useProfileBadge(insignia.id);
-  const [saveError, setSaveError] = useState(false);
-  const isPublic = insignia.visibilidad === "publica";
+interface InsigniaActionsProps {
+  isPublic: boolean;
+  saving: boolean;
+  saveError: string | null;
+  onVisibilityChange: (isPublic: boolean) => void;
+}
 
-  function handleAdd() {
-    try {
-      addProfileBadge(insignia.id);
-      setSaveError(false);
-    } catch {
-      setSaveError(true);
-    }
-  }
-
+export function InsigniaActions({
+  isPublic,
+  saving,
+  saveError,
+  onVisibilityChange,
+}: InsigniaActionsProps) {
   return (
     <div className={styles.actions}>
       <p className={styles.notice}>
-        <strong>Importante:</strong> esta insignia NO es una certificación
-        acreditada. Indica que aprobaste un curso de {insignia.emisor} generado
-        con IA.
+        <strong>Importante:</strong> Esta insignia indica que aprobaste un curso
+        de Talented generado con IA y no equivale a una certificación acreditada.
       </p>
 
-      <div className={styles.visibility}>
-        <p>
-          <strong>{isPublic ? "Visible para empresas" : "Solo visible para ti"}</strong>
-          <span>{isPublic ? "Público" : "Privado"}</span>
-        </p>
+      <div className={styles.visibility} aria-live="polite">
+        <div>
+          <strong>{isPublic ? "Insignia pública" : "Insignia privada"}</strong>
+          <p>
+            {isPublic
+              ? "Cualquiera con el código puede verificarla."
+              : "La verificación pública está desactivada."}
+          </p>
+        </div>
         <span aria-hidden="true" className={styles.visibilityIcon}>
           {isPublic ? <Check size={16} strokeWidth={3} /> : <LockKeyhole size={14} />}
         </span>
       </div>
 
-      {added ? (
-        <Link href="/mi-perfil#insignias" className={styles.primary}>
-          <Check size={18} aria-hidden="true" />
-          Añadida a mi perfil
-        </Link>
-      ) : (
-        <button type="button" onClick={handleAdd} className={styles.primary}>
-          Añadir a mi perfil
-        </button>
-      )}
+      <button
+        type="button"
+        className={styles.primary}
+        disabled={saving}
+        onClick={() => onVisibilityChange(!isPublic)}
+      >
+        {saving ? "Guardando…" : isPublic ? "Hacer privada" : "Hacer pública"}
+      </button>
 
-      <p className={styles.status} role="status">
-        {added ? "La insignia está guardada en tu perfil." : null}
-      </p>
       {saveError ? (
         <p className={styles.error} role="alert">
-          No pudimos guardar la insignia en este navegador.
+          {saveError}
         </p>
       ) : null}
 
-      <Link href={`/vacantes/${insignia.vacanteId}`} className={styles.secondary}>
-        Volver a la vacante
+      <Link href="/mi-perfil#insignias" className={styles.secondary}>
+        Ver en mi perfil
       </Link>
     </div>
   );

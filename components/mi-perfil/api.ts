@@ -94,7 +94,13 @@ function normalizeProfile(raw: Partial<StudentProfile>): StudentProfile {
     experiencias: Array.isArray(raw.experiencias) ? raw.experiencias : [],
     habilidades: Array.isArray(raw.habilidades) ? raw.habilidades : [],
     idiomas: Array.isArray(raw.idiomas) ? raw.idiomas : [],
-    insignias: Array.isArray(raw.insignias) ? raw.insignias : [],
+    insignias: Array.isArray(raw.insignias)
+      ? raw.insignias.map((insignia) => ({
+          ...insignia,
+          habilidad_nombre: insignia.habilidad ?? insignia.habilidad_nombre,
+          curso_titulo: insignia.curso ?? insignia.curso_titulo,
+        }))
+      : [],
   };
 }
 
