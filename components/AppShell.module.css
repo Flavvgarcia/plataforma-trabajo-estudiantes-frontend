@@ -1,4 +1,8 @@
-.shell { display: flex; min-height: 100vh; }
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
 .main {
   flex: 1;
   min-width: 0;
@@ -7,6 +11,142 @@
   flex-direction: column;
   gap: 16px;
 }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  animation: shellFadeSlide 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid #E4E3F1;
+  background: #FFFFFF;
+  color: #4A4A68;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.backBtn:hover {
+  transform: translateX(-2px);
+  border-color: rgba(55, 48, 163, 0.35);
+  background: #EEEDFC;
+  color: #12122B;
+  box-shadow: 0 4px 12px rgba(18, 18, 43, 0.06);
+}
+
+.backBtn:active {
+  transform: translateX(-1px) scale(0.98);
+}
+
+.rolePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.roleDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  animation: rolePulse 2.4s ease-in-out infinite;
+}
+
+.role_estudiante {
+  background: #EEEDFC;
+  border-color: #DCD9FA;
+  color: #3730A3;
+}
+.role_estudiante .roleDot {
+  background: #4F46E5;
+}
+
+.role_empresa {
+  background: #EBF5FF;
+  border-color: #CBE4FF;
+  color: #1D4ED8;
+}
+.role_empresa .roleDot {
+  background: #2563EB;
+}
+
+.role_admin {
+  background: #F3E8FF;
+  border-color: #E2C9FF;
+  color: #6B21A8;
+}
+.role_admin .roleDot {
+  background: #7E22CE;
+}
+
+.stage {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  animation: shellFadeSlide 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes shellFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rolePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+}
+
 @media (max-width: 899px) {
-  .main { padding: var(--mobile-px); gap: 12px; padding-bottom: 80px; }
+  .main {
+    padding: var(--mobile-px);
+    gap: 12px;
+    padding-bottom: 80px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar,
+  .stage,
+  .backBtn,
+  .rolePill,
+  .roleDot {
+    animation: none !important;
+    transition: none !important;
+  }
 }

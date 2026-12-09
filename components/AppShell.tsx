@@ -47,6 +47,18 @@ const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
   admin: "/admin/inicio",
 };
 
+const ROLE_LABEL_BY_VARIANT: Record<SidebarVariant, string> = {
+  estudiante: "Estudiante",
+  empresa: "Empresa",
+  admin: "Admin",
+};
+
+const ROLE_CLASS_BY_VARIANT: Record<SidebarVariant, string> = {
+  estudiante: s.role_estudiante,
+  empresa: s.role_empresa,
+  admin: s.role_admin,
+};
+
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
@@ -149,6 +161,8 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
 
   const homeRoute = HOME_BY_VARIANT[variant] ?? "/inicio";
   const showBackButton = Boolean(pathname && pathname !== homeRoute);
+  const roleLabel = ROLE_LABEL_BY_VARIANT[variant] ?? "Estudiante";
+  const roleClass = ROLE_CLASS_BY_VARIANT[variant] ?? s.role_estudiante;
 
   function handleGoBack() {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -170,19 +184,27 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
     >
       <Sidebar variant={variant} user={resolvedUser} onLogout={handleLogout} />
       <main className={s.main}>
-        {showBackButton ? (
-          <div className="mx-auto w-full max-w-[1140px] px-4 pt-3 lg:px-7 lg:pt-4">
+        <div className={s.topbar}>
+          {showBackButton ? (
             <button
               type="button"
               onClick={handleGoBack}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] font-semibold text-[#4A4A68] transition-colors hover:border-[#3730A3]/35 hover:bg-[#EEEDFC] hover:text-[#12122B]"
+              className={s.backBtn}
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               <span>Regresar</span>
             </button>
-          </div>
-        ) : null}
-        {children}
+          ) : (
+            <span />
+          )}
+          <span className={`${s.rolePill} ${roleClass}`}>
+            <span aria-hidden="true" className={s.roleDot} />
+            <span>{roleLabel}</span>
+          </span>
+        </div>
+        <div key={pathname} className={s.stage}>
+          {children}
+        </div>
       </main>
       {variant === "estudiante" && <BottomNav />}
     </div>
