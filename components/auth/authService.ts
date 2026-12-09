@@ -90,7 +90,7 @@ interface FastApiValidationItem {
   loc?: Array<string | number>;
 }
 
-export const HOME_ROUTE = "/vacantes";
+export const HOME_ROUTE = "/inicio";
 export const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
 export const SESSION_STORAGE_KEY = "talented_session";
 
@@ -110,7 +110,7 @@ export function getHomeRouteForRole(role: BackendRole): string {
       return "/admin/dashboard";
     case "estudiante":
     default:
-      return "/vacantes";
+      return "/inicio";
   }
 }
 

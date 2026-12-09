@@ -5,6 +5,7 @@ import {
   Award,
   BookOpen,
   BriefcaseBusiness,
+  Home,
   Compass,
   File,
   Newspaper,
@@ -24,6 +25,7 @@ import {
 import { INITIAL_PROFILE } from "@/components/mi-perfil/types";
 
 const navigation = [
+  { href: "/inicio", label: "Inicio", Icon: Home },
   { href: "/vacantes", label: "Vacantes", Icon: BriefcaseBusiness },
   { href: "/mis-cursos", label: "Mis cursos", Icon: BookOpen },
   { href: "/mis-insignias", label: "Mis insignias", Icon: Award },
@@ -125,7 +127,7 @@ export function StudentSidebar({ profile }: { profile?: SidebarProfile }) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col overflow-y-auto border-r border-[#E4E3F1] bg-white px-3.5 py-5 text-[#12122B] [font-family:var(--font-talented-inter),Arial,sans-serif] lg:flex">
       <Link
-        href="/vacantes"
+        href="/inicio"
         className="mb-5 flex w-fit items-center gap-2.5 rounded-xl px-2 text-[22px] font-bold tracking-tight [font-family:var(--font-talented-grotesk),Arial,sans-serif] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
       >
         <Image src={talentedLogo} alt="" width={36} height={36} />
