@@ -1,6 +1,11 @@
 export type SeverityLevel = "danger" | "warning" | "info";
 
-export type VacancyStatus = "Activa" | "Vencida" | "Reportada";
+export type VacancyStatus =
+  | "Activa"
+  | "Vencida"
+  | "Reportada"
+  | "Pausada"
+  | "Retirada";
 
 export interface KpiMetric {
   id: string;
@@ -8,6 +13,7 @@ export interface KpiMetric {
   value: string;
   changePercentage: number;
   changePeriod: string;
+  badgeText?: string;
   trend: "up" | "down";
   sparkline: number[];
 }
@@ -69,6 +75,7 @@ export interface AuditItem {
 
 export interface DashboardData {
   kpis: KpiMetric[];
+  weeklyBadgeText?: string;
   weeklyActiveUsers: WeeklyActiveUsers[];
   studentFunnel: StudentFunnelStep[];
   vacanciesByModality: VacancyModality[];

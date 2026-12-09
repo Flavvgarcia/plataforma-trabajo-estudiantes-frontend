@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Download, Calendar } from "lucide-react";
 import { mockDashboardData } from "./mockDashboard";
+import type { DashboardData } from "./types";
 
 function escapeCsvCell(value: string | number): string {
   const text = String(value);
@@ -12,7 +13,13 @@ function escapeCsvCell(value: string | number): string {
   return text;
 }
 
-export function DashboardHeader() {
+interface DashboardHeaderProps {
+  data?: DashboardData;
+}
+
+export function DashboardHeader({
+  data = mockDashboardData,
+}: DashboardHeaderProps) {
   const [selectedRange, setSelectedRange] = useState("Últimos 30 días");
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
@@ -33,50 +40,54 @@ export function DashboardHeader() {
     addRow("Periodo", selectedRange);
     rows.push("");
 
-    addRow("Indicadores clave", "Valor", "Variación");
-    mockDashboardData.kpis.forEach((kpi) => {
-      addRow(kpi.title, kpi.value, `+${kpi.changePercentage}% ${kpi.changePeriod}`);
+    addRow("Indicadores clave", "Valor", "Detalle");
+    data.kpis.forEach((kpi) => {
+      addRow(
+        kpi.title,
+        kpi.value,
+        kpi.badgeText ?? `+${kpi.changePercentage}% ${kpi.changePeriod}`,
+      );
     });
     rows.push("");
 
     addRow("Embudo del estudiante", "Cantidad", "Porcentaje");
-    mockDashboardData.studentFunnel.forEach((step) => {
+    data.studentFunnel.forEach((step) => {
       addRow(step.label, step.count, `${step.percentage}%`);
     });
     rows.push("");
 
     addRow("Vacantes por modalidad", "Porcentaje");
-    mockDashboardData.vacanciesByModality.forEach((item) => {
+    data.vacanciesByModality.forEach((item) => {
       addRow(item.name, `${item.percentage}%`);
     });
     rows.push("");
 
     addRow("Fuente de las vacantes", "Porcentaje");
-    mockDashboardData.vacanciesBySource.forEach((source) => {
+    data.vacanciesBySource.forEach((source) => {
       addRow(source.name, `${source.percentage}%`);
     });
     rows.push("");
 
     addRow("Vacantes recientes", "Empresa", "Estado", "Candidatos", "Vence");
-    mockDashboardData.recentVacancies.forEach((vacancy) => {
+    data.recentVacancies.forEach((vacancy) => {
       addRow(
         vacancy.title,
         vacancy.company,
         vacancy.status,
         vacancy.candidatesCount,
-        vacancy.expirationDate
+        vacancy.expirationDate,
       );
     });
     rows.push("");
 
     addRow("Moderación pendiente", "Detalle");
-    mockDashboardData.moderationItems.forEach((item) => {
+    data.moderationItems.forEach((item) => {
       addRow(item.type, item.detail);
     });
     rows.push("");
 
     addRow("Auditoría reciente", "Acción", "Fecha");
-    mockDashboardData.recentAudit.forEach((item) => {
+    data.recentAudit.forEach((item) => {
       addRow(item.actor, item.action, item.timestamp);
     });
 

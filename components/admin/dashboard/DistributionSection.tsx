@@ -9,17 +9,36 @@ export function DistributionSection({
   modalities,
   sources,
 }: DistributionSectionProps) {
-  // Configuración geométrica para gráfica de dona SVG
   const radius = 46;
-  const circumference = 2 * Math.PI * radius; // ~289
+  const circumference = 2 * Math.PI * radius;
+  const totalPct = modalities.reduce((sum, item) => sum + item.percentage, 0);
 
-  const hibridoLength = circumference * 0.395;
-  const remotoLength = circumference * 0.365;
-  const presencialLength = circumference * 0.195;
+  const activeModalities = modalities.filter((item) => item.percentage > 0);
+  const gapRatio = activeModalities.length > 1 ? 0.015 : 0;
 
-  const hibridoOffset = 0;
-  const remotoOffset = -(circumference * 0.41);
-  const presencialOffset = -(circumference * 0.79);
+  const segments = activeModalities.reduce<
+    Array<{
+      name: string;
+      color: string;
+      dashLength: number;
+      dashOffset: number;
+      nextOffset: number;
+    }>
+  >((acc, item) => {
+    const share = totalPct > 0 ? item.percentage / totalPct : 0;
+    const prevOffset = acc.length > 0 ? acc[acc.length - 1].nextOffset : 0;
+    const dashLength = Math.max(0, circumference * Math.max(0, share - gapRatio));
+    const dashOffset = -(circumference * prevOffset);
+
+    acc.push({
+      name: item.name,
+      color: item.color,
+      dashLength,
+      dashOffset,
+      nextOffset: prevOffset + share,
+    });
+    return acc;
+  }, []);
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -36,44 +55,28 @@ export function DistributionSection({
               className="size-full -rotate-90"
               aria-hidden="true"
             >
-              {/* Segmento Híbrido (41%) */}
               <circle
                 cx="60"
                 cy="60"
                 r={radius}
                 fill="none"
-                stroke="#3730A3"
+                stroke="#EEEDFC"
                 strokeWidth="14"
-                strokeDasharray={`${hibridoLength} ${circumference}`}
-                strokeDashoffset={hibridoOffset}
-                strokeLinecap="round"
               />
-
-              {/* Segmento Remoto (38%) */}
-              <circle
-                cx="60"
-                cy="60"
-                r={radius}
-                fill="none"
-                stroke="#6366F1"
-                strokeWidth="14"
-                strokeDasharray={`${remotoLength} ${circumference}`}
-                strokeDashoffset={remotoOffset}
-                strokeLinecap="round"
-              />
-
-              {/* Segmento Presencial (21%) */}
-              <circle
-                cx="60"
-                cy="60"
-                r={radius}
-                fill="none"
-                stroke="#F59E0B"
-                strokeWidth="14"
-                strokeDasharray={`${presencialLength} ${circumference}`}
-                strokeDashoffset={presencialOffset}
-                strokeLinecap="round"
-              />
+              {segments.map((segment) => (
+                <circle
+                  key={segment.name}
+                  cx="60"
+                  cy="60"
+                  r={radius}
+                  fill="none"
+                  stroke={segment.color}
+                  strokeWidth="14"
+                  strokeDasharray={`${segment.dashLength} ${circumference}`}
+                  strokeDashoffset={segment.dashOffset}
+                  strokeLinecap="round"
+                />
+              ))}
             </svg>
           </div>
 

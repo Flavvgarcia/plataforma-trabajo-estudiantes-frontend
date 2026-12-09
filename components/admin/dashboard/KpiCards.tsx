@@ -39,7 +39,8 @@ export function KpiCards({ metrics }: KpiCardsProps) {
             <span className="inline-flex items-center gap-1 rounded-md bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#059669]">
               <ArrowUpRight size={13} strokeWidth={2.5} />
               <span>
-                {metric.changePercentage} % {metric.changePeriod}
+                {metric.badgeText ??
+                  `${metric.changePercentage} % ${metric.changePeriod}`}
               </span>
             </span>
           </div>
