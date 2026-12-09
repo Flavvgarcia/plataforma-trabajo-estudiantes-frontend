@@ -1,22 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import type { Resena } from "@/app/empresas/data/empresas";
+import ReportarResenaModal from "./ReportarResenaModal";
 import ResenaEmpresaCard from "./ResenaEmpresaCard";
 import ResponderResenaForm from "./ResponderResenaForm";
+import type { CategoriaReporte, ResenaEmpresa } from "./types";
 
 type ResenasEmpresaListaProps = {
-  resenas: Resena[];
+  resenas: ResenaEmpresa[];
   nombreEmpresa: string;
+  /** Ids de reseñas que esta cuenta ya reportó. */
+  reportadasIniciales: string[];
+  onReportar: (resena: ResenaEmpresa, categoria: CategoriaReporte, detalle: string) => Promise<void>;
+  onAviso: (mensaje: string) => void;
 };
 
 export default function ResenasEmpresaLista({
   resenas,
   nombreEmpresa,
+  reportadasIniciales,
+  onReportar,
+  onAviso,
 }: ResenasEmpresaListaProps) {
   const [respondiendoId, setRespondiendoId] = useState<string | null>(null);
+  // TODO(backend): no existe endpoint para responder reseñas; la respuesta solo vive en pantalla.
   const [respuestas, setRespuestas] = useState<Record<string, string>>({});
-  const [reportadas, setReportadas] = useState<Set<string>>(new Set());
+  const [reportadas, setReportadas] = useState<Set<string>>(() => new Set(reportadasIniciales));
+  const [reportando, setReportando] = useState<ResenaEmpresa | null>(null);
 
   if (resenas.length === 0) {
     return (
@@ -25,6 +35,14 @@ export default function ResenasEmpresaLista({
       </p>
     );
   }
+
+  const confirmarReporte = async (categoria: CategoriaReporte, detalle: string) => {
+    if (!reportando) return;
+    await onReportar(reportando, categoria, detalle);
+    setReportadas((prev) => new Set(prev).add(reportando.id));
+    setReportando(null);
+    onAviso("Reporte enviado. Un administrador lo revisará.");
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -37,9 +55,7 @@ export default function ResenasEmpresaLista({
             reportada={reportadas.has(resena.id)}
             respondiendo={respondiendoId === resena.id}
             onResponder={() => setRespondiendoId(resena.id)}
-            onReportar={() =>
-              setReportadas((prev) => new Set(prev).add(resena.id))
-            }
+            onReportar={() => setReportando(resena)}
           />
 
           {respondiendoId === resena.id && (
@@ -53,6 +69,14 @@ export default function ResenasEmpresaLista({
           )}
         </div>
       ))}
+
+      {reportando && (
+        <ReportarResenaModal
+          resena={reportando}
+          onConfirmar={confirmarReporte}
+          onCerrar={() => setReportando(null)}
+        />
+      )}
     </div>
   );
 }

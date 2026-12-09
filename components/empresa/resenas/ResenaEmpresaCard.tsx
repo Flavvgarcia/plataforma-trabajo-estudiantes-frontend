@@ -1,11 +1,18 @@
 import Stars from "@/app/empresas/components/Stars";
-import type { Resena } from "@/app/empresas/data/empresas";
+import type { ResenaEmpresa } from "./types";
+
+const fecha = new Intl.DateTimeFormat("es-MX", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "America/Mexico_City",
+});
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
 
 type ResenaEmpresaCardProps = {
-  resena: Resena;
+  resena: ResenaEmpresa;
   nombreEmpresa: string;
   respuesta?: string;
   reportada: boolean;
@@ -32,7 +39,16 @@ export default function ResenaEmpresaCard({
         )}
       </div>
 
-      <p className="mt-3 text-[15px] text-[#12122B]">{resena.comentario}</p>
+      <p className="mt-2 text-[13px] text-[#4A4A68]">
+        {resena.autor}
+        {resena.creadoEn && ` · ${fecha.format(new Date(resena.creadoEn))}`}
+      </p>
+
+      {resena.comentario ? (
+        <p className="mt-3 text-[15px] text-[#12122B]">{resena.comentario}</p>
+      ) : (
+        <p className="mt-3 text-[15px] italic text-[#4A4A68]">Sin comentario, solo calificación.</p>
+      )}
 
       {respuesta && (
         <div className="mt-4 rounded-xl bg-[#F7F6FC] px-4 py-3">
