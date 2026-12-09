@@ -1,11 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { CircularMatchBadge } from './CircularMatchBadge';
 import { GapSection } from './GapSection';
 import { ReportarGapDrawer } from './ReportarGapDrawer';
+import {
+  fetchVacanteById,
+  marcarBrechaIncorrecta,
+} from './data/vacantesService';
 import {
   MODALIDAD_LABELS,
   type GapItem,
@@ -14,20 +18,84 @@ import {
 } from './data/types';
 
 interface VacanteDetailClientProps {
-  vacante: VacanteConCoincidencia;
+  vacanteId: string;
+  initialVacante?: VacanteConCoincidencia | null;
 }
 
-export function VacanteDetailClient({ vacante }: VacanteDetailClientProps) {
-  const [gaps, setGaps] = useState<GapItem[]>(vacante.coincidencia.gaps);
+export function VacanteDetailClient({
+  vacanteId,
+  initialVacante = null,
+}: VacanteDetailClientProps) {
+  const [vacante, setVacante] = useState<VacanteConCoincidencia | null>(
+    initialVacante
+  );
+  const [loading, setLoading] = useState(!initialVacante);
+  const [gaps, setGaps] = useState<GapItem[]>(
+    initialVacante?.coincidencia.gaps ?? []
+  );
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialVacante) return;
+    let active = true;
+    fetchVacanteById(vacanteId).then((data) => {
+      if (!active) return;
+      setVacante(data);
+      setGaps(data?.coincidencia.gaps ?? []);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [vacanteId, initialVacante]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F7F6FC] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
+          <div className="h-8 w-64 rounded-lg bg-[#E4E3F1]" />
+          <div className="h-40 rounded-2xl border border-[#E4E3F1] bg-white p-5" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="h-24 rounded-xl bg-[#E4E3F1]/70" />
+            <div className="h-24 rounded-xl bg-[#E4E3F1]/70" />
+            <div className="h-24 rounded-xl bg-[#E4E3F1]/70" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!vacante) {
+    return (
+      <div className="min-h-screen bg-[#F7F6FC] px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-[#E4E3F1] bg-white p-8 text-center">
+          <h1 className="text-lg font-bold text-[#12122B]">
+            Vacante no encontrada
+          </h1>
+          <p className="mt-2 text-sm text-[#4A4A68]">
+            Es posible que la vacante haya vencido o ya no esté disponible.
+          </p>
+          <Link
+            href="/vacantes"
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-semibold text-white hover:bg-[#2E2785]"
+          >
+            Volver a vacantes
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const cvHref = { pathname: '/mis-cvs', query: { vacante_id: vacante.id } };
   const openGapsCount = gaps.filter((g) => g.estado === 'abierto').length;
   const ubicacionTexto =
     vacante.modalidad === 'remoto' ? 'Remoto' : vacante.ciudad;
 
-  const handleSubmitReport = (payload: ReporteGapPayload) => {
+  const handleSubmitReport = async (payload: ReporteGapPayload) => {
+    await Promise.all(
+      payload.gapIds.map((gapId) => marcarBrechaIncorrecta(gapId, true))
+    );
     setGaps((prev) =>
       prev.map((gap) =>
         payload.gapIds.includes(gap.id)

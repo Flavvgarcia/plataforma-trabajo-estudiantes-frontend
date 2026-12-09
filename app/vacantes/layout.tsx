@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 
 const spaceGrotesk = Space_Grotesk({
@@ -29,7 +29,9 @@ export default function VacantesLayout({ children }: { children: ReactNode }) {
       className={`${spaceGrotesk.variable} ${inter.variable} min-h-screen bg-[#F7F6FC] text-[#12122B] antialiased [color-scheme:light]`}
       style={{ fontFamily: "var(--font-talented-inter), Inter, sans-serif" }}
     >
-      <AppShell variant="estudiante">{children}</AppShell>
+      <Suspense fallback={null}>
+        <AppShell variant="estudiante">{children}</AppShell>
+      </Suspense>
     </div>
   );
 }

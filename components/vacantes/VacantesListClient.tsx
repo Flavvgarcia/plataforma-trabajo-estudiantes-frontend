@@ -1,7 +1,8 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { VacanteCard } from './VacanteCard';
+import { fetchVacantes } from './data/vacantesService';
 import {
   DesktopVacanteFilters,
   MobileVacanteFilters,
@@ -14,7 +15,7 @@ import {
 } from './data/types';
 
 interface VacantesListClientProps {
-  initialVacantes: VacanteConCoincidencia[];
+  initialVacantes?: VacanteConCoincidencia[];
 }
 
 const INITIAL_FILTERS: VacanteFilterState = {
@@ -39,11 +40,26 @@ function tokenize(value: string): string[] {
 }
 
 export function VacantesListClient({
-  initialVacantes,
+  initialVacantes = [],
 }: VacantesListClientProps) {
+  const [vacantes, setVacantes] =
+    useState<VacanteConCoincidencia[]>(initialVacantes);
+  const [loading, setLoading] = useState(initialVacantes.length === 0);
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<VacanteFilterState>(INITIAL_FILTERS);
   const searchInputId = useId();
+
+  useEffect(() => {
+    let active = true;
+    fetchVacantes().then(({ vacantes: data }) => {
+      if (!active) return;
+      setVacantes(data);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const hasActiveFilters =
     query.trim().length > 0 ||
@@ -60,7 +76,7 @@ export function VacantesListClient({
     const queryTokens = tokenize(query);
     const locTokens = tokenize(filters.ubicacion);
 
-    return initialVacantes
+    return vacantes
       .filter((v) => {
         if (filters.modalidades.length > 0) {
           if (!filters.modalidades.includes(v.modalidad)) return false;
@@ -101,7 +117,7 @@ export function VacantesListClient({
         return true;
       })
       .sort((a, b) => b.coincidencia.porcentaje - a.coincidencia.porcentaje);
-  }, [initialVacantes, query, filters]);
+  }, [vacantes, query, filters]);
 
   return (
     <div className="min-h-screen bg-[#F7F6FC] text-[#12122B]">
@@ -160,7 +176,16 @@ export function VacantesListClient({
                   : `Se encontraron ${filteredVacantes.length} vacantes`}
               </p>
 
-              {filteredVacantes.length > 0 ? (
+              {loading ? (
+                <div className="space-y-3.5" aria-busy="true">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="h-36 animate-pulse rounded-2xl border border-[#E4E3F1] bg-white p-5"
+                    />
+                  ))}
+                </div>
+              ) : filteredVacantes.length > 0 ? (
                 <div className="space-y-3.5">
                   {filteredVacantes.map((vacante) => (
                     <VacanteCard key={vacante.id} vacante={vacante} />
