@@ -9,7 +9,6 @@ import { EMPTY_COMPANY_PROFILE } from "./constantes";
 import {
   deleteCompanyLogo,
   fetchCompanyProfile,
-  revokeLogoObjectUrl,
   saveCompanyProfile,
   uploadCompanyLogo,
 } from "./perfilEmpresaService";
@@ -67,7 +66,6 @@ export function PerfilEmpresaView() {
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const announcerRef = useRef<HTMLDivElement>(null);
-  const activeLogoUrlRef = useRef<string | null>(null);
 
   const [savedProfile, setSavedProfile] = useState<CompanyProfile>(
     EMPTY_COMPANY_PROFILE,
@@ -88,24 +86,12 @@ export function PerfilEmpresaView() {
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
-  const replaceActiveLogoUrl = (nextUrl: string | null) => {
-    const previousUrl = activeLogoUrlRef.current;
-    if (previousUrl && previousUrl !== nextUrl) {
-      revokeLogoObjectUrl(previousUrl);
-    }
-    activeLogoUrlRef.current = nextUrl;
-  };
-
   useEffect(() => {
     let active = true;
     void fetchCompanyProfile().then((result) => {
-      if (!active) {
-        revokeLogoObjectUrl(result.profile.logoUrl);
-        return;
-      }
+      if (!active) return;
 
       if (result.ok) {
-        replaceActiveLogoUrl(result.profile.logoUrl);
         setSavedProfile(result.profile);
         setForm(toFormValues(result.profile));
         setLoadError(null);
@@ -121,8 +107,6 @@ export function PerfilEmpresaView() {
 
     return () => {
       active = false;
-      revokeLogoObjectUrl(activeLogoUrlRef.current);
-      activeLogoUrlRef.current = null;
     };
   }, []);
 
@@ -209,17 +193,13 @@ export function PerfilEmpresaView() {
     setStatusMessage(null);
     setIsUpdatingLogo(true);
     try {
-      const result = await uploadCompanyLogo(file, savedProfile.id);
+      const result = await uploadCompanyLogo(file);
       if (!result.ok || !result.logoUrl) {
         setLogoError(result.error ?? "No se pudo actualizar el logo.");
         return;
       }
 
-      replaceActiveLogoUrl(result.logoUrl);
-      setSavedProfile((prev) => ({
-        ...(result.profile ?? prev),
-        logoUrl: result.logoUrl ?? null,
-      }));
+      setSavedProfile((prev) => ({ ...prev, logoUrl: result.logoUrl ?? null }));
       setForm((prev) => ({ ...prev, logoUrl: result.logoUrl ?? null }));
       const message = "Logo actualizado correctamente.";
       setStatusMessage({ tone: "ok", text: message });
@@ -240,7 +220,6 @@ export function PerfilEmpresaView() {
         return;
       }
 
-      replaceActiveLogoUrl(null);
       setSavedProfile((prev) => ({
         ...(result.profile ?? prev),
         logoUrl: null,
