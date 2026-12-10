@@ -1,10 +1,5 @@
 import { Suspense } from 'react';
-import { MOCK_VACANTES } from '@/components/empresa/vacantes/mockVacantes';
 import { VacanteFormView } from '@/components/empresa/vacantes/VacanteFormView';
-
-export function generateStaticParams() {
-  return MOCK_VACANTES.map((v) => ({ id: v.id }));
-}
 
 async function EditContent({
   params,

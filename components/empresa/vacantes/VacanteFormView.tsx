@@ -4,200 +4,206 @@ import { Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState } from 'react';
+import { apiJson } from '@/lib/api';
 import {
   cambiarEstadoEmpresaVacante,
   guardarEmpresaVacante,
   obtenerDetalleEmpresaVacante,
+  sugerirHabilidades,
 } from './empresaVacantesService';
 import {
-  EMPRESA_PROFILE,
-  loadEmpresaVacantes,
   MODALIDAD_LABELS,
-  saveEmpresaVacantes,
   TIPO_LABELS,
-  type EmpresaVacante,
-  type EstadoVacante,
+  type HabilidadVacante,
   type ModalidadVacante,
   type TipoVacante,
-} from './mockVacantes';
+} from './modelo';
 
 interface VacanteFormViewProps {
   mode: 'create' | 'edit';
   vacanteId?: string;
 }
 
-const MODALIDAD_OPTIONS: ModalidadVacante[] = [
-  'remoto',
-  'hibrido',
-  'presencial',
-];
+const MODALIDAD_OPTIONS: ModalidadVacante[] = ['remoto', 'hibrido', 'presencial'];
+const TIPO_OPTIONS: TipoVacante[] = ['residencia', 'practicas', 'primer_empleo'];
 
-const TIPO_OPTIONS: TipoVacante[] = ['residencia', 'primer_empleo'];
+function enDias(dias: number): string {
+  const fecha = new Date();
+  fecha.setDate(fecha.getDate() + dias);
+  return fecha.toISOString().slice(0, 10);
+}
+
+function enlaceValido(valor: string): boolean {
+  return /^(https?:\/\/\S+|mailto:\S+@\S+)$/i.test(valor.trim());
+}
 
 export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
   const router = useRouter();
   const baseId = useId();
 
-  const [titulo, setTitulo] = useState(
-    mode === 'create' ? 'Desarrollador/a Frontend Jr.' : ''
-  );
-  const [ubicacion, setUbicacion] = useState(
-    mode === 'create' ? 'Morelia, Mich.' : ''
-  );
-  const [fechaCierre, setFechaCierre] = useState('2026-11-30');
+  const [titulo, setTitulo] = useState('');
+  const [ciudad, setCiudad] = useState('');
+  const [estadoMx, setEstadoMx] = useState('');
+  const [fechaCierre, setFechaCierre] = useState(enDias(60));
   const [modalidad, setModalidad] = useState<ModalidadVacante>('hibrido');
-  const [tipo, setTipo] = useState<TipoVacante>('primer_empleo');
-  const [sueldoMin, setSueldoMin] = useState('12000');
-  const [sueldoMax, setSueldoMax] = useState('15000');
+  const [tipo, setTipo] = useState<TipoVacante>('residencia');
   const [descripcion, setDescripcion] = useState('');
-  const [habilidades, setHabilidades] = useState<string[]>([
-    'React',
-    'TypeScript',
-    'JavaScript',
-    'Git',
-  ]);
+  const [enlaceAplicar, setEnlaceAplicar] = useState('');
+  const [carreras, setCarreras] = useState<string[]>([]);
+  const [habilidades, setHabilidades] = useState<HabilidadVacante[]>([]);
   const [addingSkill, setAddingSkill] = useState(false);
   const [newSkill, setNewSkill] = useState('');
+  const [sugerencias, setSugerencias] = useState<Array<{ id: string; nombre: string }>>([]);
+  const [newCarrera, setNewCarrera] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [nombreEmpresa, setNombreEmpresa] = useState('Tu empresa');
+
+  useEffect(() => {
+    let active = true;
+    apiJson<{ nombre?: string }>('/empresa/perfil')
+      .then((perfil) => {
+        if (active && perfil.nombre) setNombreEmpresa(perfil.nombre);
+      })
+      .catch(() => {
+        // La vista previa funciona sin el nombre.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (mode !== 'edit' || !vacanteId) return;
     let active = true;
-    obtenerDetalleEmpresaVacante(vacanteId).then((existing) => {
-      if (!active) return;
-      if (!existing) {
-        setNotFound(true);
-        return;
-      }
-      setTitulo(existing.tituloDetalle);
-      setUbicacion(existing.ubicacion);
-      setFechaCierre(existing.fechaCierre);
-      setModalidad(existing.modalidad);
-      setTipo(existing.tipo);
-      setSueldoMin(String(existing.sueldoMin));
-      setSueldoMax(String(existing.sueldoMax));
-      setDescripcion(existing.descripcion);
-      setHabilidades(existing.habilidades);
-    });
+    obtenerDetalleEmpresaVacante(vacanteId)
+      .then((existing) => {
+        if (!active) return;
+        if (!existing) {
+          setNotFound(true);
+          return;
+        }
+        setTitulo(existing.titulo);
+        setCiudad(existing.ciudad);
+        setEstadoMx(existing.estadoMx);
+        setFechaCierre(existing.venceEn);
+        setModalidad(existing.modalidad);
+        setTipo(existing.tipo);
+        setDescripcion(existing.descripcion);
+        setEnlaceAplicar(existing.enlaceAplicar);
+        setCarreras(existing.carreras);
+        setHabilidades(existing.habilidades);
+      })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof Error ? e.message : 'No se pudo cargar la vacante.');
+      });
     return () => {
       active = false;
     };
   }, [mode, vacanteId]);
 
-  const handleAddSkill = () => {
-    const clean = newSkill.trim();
-    if (!clean) {
-      setAddingSkill(false);
-      return;
-    }
-    if (!habilidades.some((h) => h.toLowerCase() === clean.toLowerCase())) {
-      setHabilidades((prev) => [...prev, clean]);
+  // Sugerencias del catálogo mientras se escribe una habilidad.
+  useEffect(() => {
+    if (!addingSkill || newSkill.trim().length < 2) return;
+    let active = true;
+    const t = window.setTimeout(() => {
+      sugerirHabilidades(newSkill)
+        .then((lista) => {
+          if (active) setSugerencias(lista);
+        })
+        .catch(() => {
+          if (active) setSugerencias([]);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      window.clearTimeout(t);
+    };
+  }, [addingSkill, newSkill]);
+
+  const agregarHabilidad = (h: { id: string; nombre: string }) => {
+    if (!habilidades.some((x) => x.id === h.id)) {
+      setHabilidades((prev) => [...prev, { id: h.id, nombre: h.nombre, obligatoria: true }]);
     }
     setNewSkill('');
+    setSugerencias([]);
     setAddingSkill(false);
   };
 
-  const handleRemoveSkill = (skill: string) => {
-    setHabilidades((prev) => prev.filter((item) => item !== skill));
-  };
-
-  const handleSave = async (targetEstado: EstadoVacante) => {
-    const cleanTitle = titulo.trim();
-    const cleanLocation =
-      modalidad === 'remoto' ? 'Remoto' : ubicacion.trim() || 'Morelia, Mich.';
-    const min = Number(sueldoMin.replace(/[^0-9]/g, '')) || 0;
-    const max = Number(sueldoMax.replace(/[^0-9]/g, '')) || 0;
-
-    if (!cleanTitle) {
-      setError('Ingresa el título de la vacante.');
+  const handleAddSkill = () => {
+    const exacta = sugerencias.find(
+      (h) => h.nombre.toLowerCase() === newSkill.trim().toLowerCase()
+    );
+    const elegida = exacta ?? sugerencias[0];
+    if (elegida) {
+      agregarHabilidad(elegida);
       return;
     }
-    if (min > 0 && max > 0 && min > max) {
-      setError('El sueldo mínimo no puede ser mayor que el sueldo máximo.');
+    if (newSkill.trim()) {
+      setError(`«${newSkill.trim()}» no está en el catálogo de habilidades. Elige una de las sugerencias.`);
+    }
+    setAddingSkill(false);
+  };
+
+  const handleRemoveSkill = (id: string) => {
+    setHabilidades((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const toggleObligatoria = (id: string) => {
+    setHabilidades((prev) =>
+      prev.map((h) => (h.id === id ? { ...h, obligatoria: !h.obligatoria } : h))
+    );
+  };
+
+  const agregarCarrera = () => {
+    const limpia = newCarrera.trim();
+    if (limpia && !carreras.some((c) => c.toLowerCase() === limpia.toLowerCase())) {
+      setCarreras((prev) => [...prev, limpia].slice(0, 20));
+    }
+    setNewCarrera('');
+  };
+
+  const handleSave = async (pausar: boolean) => {
+    if (titulo.trim().length < 3) {
+      setError('Ingresa el título de la vacante (mínimo 3 caracteres).');
+      return;
+    }
+    if (!enlaceValido(enlaceAplicar)) {
+      setError('Indica dónde postularse: un enlace que empiece con https:// o un correo con mailto:.');
+      return;
+    }
+    if (modalidad !== 'remoto' && !ciudad.trim()) {
+      setError('Indica la ciudad de la vacante.');
       return;
     }
     setError(null);
-
-    const apiResult = await guardarEmpresaVacante(
-      mode,
-      {
-        titulo: cleanTitle,
-        ubicacion: cleanLocation,
-        modalidad,
-        tipo,
-        fechaCierre,
-        descripcion: descripcion.trim(),
-        habilidades,
-      },
-      vacanteId
-    );
-
-    if (apiResult.ok && apiResult.vacante) {
-      if (targetEstado === 'pausada' || targetEstado === 'cerrada') {
-        await cambiarEstadoEmpresaVacante(apiResult.vacante.id, targetEstado);
-      }
-      router.push(`/empresa/vacantes/${apiResult.vacante.id}`);
-      return;
-    }
-
-    const all = loadEmpresaVacantes();
-
-    if (mode === 'edit' && vacanteId) {
-      const updated = all.map((v) =>
-        v.id === vacanteId
-          ? {
-              ...v,
-              titulo: cleanTitle,
-              tituloDetalle: cleanTitle,
-              ubicacion: cleanLocation,
-              modalidad,
-              tipo,
-              estado: targetEstado,
-              sueldoMin: min,
-              sueldoMax: max,
-              fechaCierre,
-              descripcion: descripcion.trim(),
-              habilidades,
-            }
-          : v
+    setGuardando(true);
+    try {
+      const guardada = await guardarEmpresaVacante(
+        mode,
+        {
+          titulo,
+          ciudad,
+          estadoMx,
+          modalidad,
+          tipo,
+          venceEn: fechaCierre,
+          descripcion,
+          enlaceAplicar,
+          carreras,
+          habilidades,
+        },
+        vacanteId
       );
-      saveEmpresaVacantes(updated);
-      router.push(`/empresa/vacantes/${vacanteId}`);
-      return;
+      if (pausar && guardada.estado === 'vigente') {
+        await cambiarEstadoEmpresaVacante(guardada.id, 'pausada');
+      }
+      router.push(`/empresa/vacantes/${guardada.id}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo guardar la vacante.');
+      setGuardando(false);
     }
-
-    const slug =
-      cleanTitle
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'vacante';
-    const newId = `${slug}-${Date.now().toString(36)}`;
-
-    const created: EmpresaVacante = {
-      id: newId,
-      titulo: cleanTitle,
-      tituloDetalle: cleanTitle,
-      ubicacion: cleanLocation,
-      modalidad,
-      tipo,
-      estado: targetEstado,
-      sueldoMin: min,
-      sueldoMax: max,
-      fechaCierre,
-      descripcion: descripcion.trim(),
-      habilidades,
-      candidatosCount: 0,
-      matchPromedio: 0,
-      vistas: 0,
-      guardados: 0,
-      candidatos: [],
-    };
-
-    saveEmpresaVacantes([created, ...all]);
-    router.push('/empresa/vacantes');
   };
 
   if (notFound) {
@@ -218,10 +224,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
     );
   }
 
-  const previewCity =
-    modalidad === 'remoto'
-      ? 'Remoto'
-      : ubicacion.split(',')[0]?.trim() || 'Ubicación por definir';
+  const previewCity = modalidad === 'remoto' ? 'Remoto' : ciudad.trim() || 'Ubicación por definir';
 
   return (
     <div className="mx-auto w-full max-w-6xl">
@@ -238,7 +241,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            handleSave('activa');
+            void handleSave(false);
           }}
           noValidate
           className="rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6"
@@ -278,18 +281,39 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
-                  htmlFor={`${baseId}-ubicacion`}
+                  htmlFor={`${baseId}-ciudad`}
                   className="block text-xs font-bold text-[#12122B]"
                 >
-                  Ubicación
+                  Ciudad
                 </label>
                 <input
-                  id={`${baseId}-ubicacion`}
+                  id={`${baseId}-ciudad`}
                   type="text"
-                  value={ubicacion}
-                  onChange={(e) => setUbicacion(e.target.value)}
-                  placeholder="Morelia, Mich."
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                  value={ciudad}
+                  disabled={modalidad === 'remoto'}
+                  onChange={(e) => setCiudad(e.target.value)}
+                  placeholder={modalidad === 'remoto' ? 'No aplica (remoto)' : 'Morelia'}
+                  maxLength={100}
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] disabled:bg-[#F7F6FC] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`${baseId}-estado`}
+                  className="block text-xs font-bold text-[#12122B]"
+                >
+                  Estado
+                </label>
+                <input
+                  id={`${baseId}-estado`}
+                  type="text"
+                  value={estadoMx}
+                  disabled={modalidad === 'remoto'}
+                  onChange={(e) => setEstadoMx(e.target.value)}
+                  placeholder={modalidad === 'remoto' ? 'No aplica (remoto)' : 'Michoacán'}
+                  maxLength={60}
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] disabled:bg-[#F7F6FC] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
                 />
               </div>
 
@@ -303,6 +327,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                 <input
                   id={`${baseId}-cierre`}
                   type="date"
+                  min={enDias(1)}
                   value={fechaCierre}
                   onChange={(e) => setFechaCierre(e.target.value)}
                   className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
@@ -360,42 +385,27 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               </fieldset>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor={`${baseId}-min`}
-                  className="block text-xs font-bold text-[#12122B]"
-                >
-                  Sueldo mensual mínimo (MXN)
-                </label>
-                <input
-                  id={`${baseId}-min`}
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={sueldoMin}
-                  onChange={(e) => setSueldoMin(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor={`${baseId}-max`}
-                  className="block text-xs font-bold text-[#12122B]"
-                >
-                  Sueldo mensual máximo (MXN)
-                </label>
-                <input
-                  id={`${baseId}-max`}
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={sueldoMax}
-                  onChange={(e) => setSueldoMax(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-                />
-              </div>
+            <div>
+              <label
+                htmlFor={`${baseId}-enlace`}
+                className="block text-xs font-bold text-[#12122B]"
+              >
+                Dónde postularse
+              </label>
+              <input
+                id={`${baseId}-enlace`}
+                type="text"
+                required
+                value={enlaceAplicar}
+                onChange={(e) => setEnlaceAplicar(e.target.value)}
+                placeholder="https://tuempresa.com/empleos/123 o mailto:rh@tuempresa.com"
+                maxLength={500}
+                aria-describedby={`${baseId}-enlace-ayuda`}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              />
+              <p id={`${baseId}-enlace-ayuda`} className="mt-1 text-xs text-[#6B6A8A]">
+                Los estudiantes se postulan en este enlace o correo.
+              </p>
             </div>
 
             <div>
@@ -408,6 +418,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               <textarea
                 id={`${baseId}-desc`}
                 rows={4}
+                maxLength={8000}
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 placeholder="Describe las actividades y el equipo"
@@ -422,14 +433,25 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {habilidades.map((skill) => (
                   <span
-                    key={skill}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]"
+                    key={skill.id}
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                      skill.obligatoria ? 'bg-[#3730A3] text-white' : 'bg-[#EEEDFC] text-[#3730A3]'
+                    }`}
                   >
-                    {skill}
                     <button
                       type="button"
-                      onClick={() => handleRemoveSkill(skill)}
-                      aria-label={`Quitar ${skill}`}
+                      onClick={() => toggleObligatoria(skill.id)}
+                      aria-pressed={skill.obligatoria}
+                      title="Cambiar entre obligatoria y deseable"
+                      className="rounded-full"
+                    >
+                      {skill.nombre}
+                      {skill.obligatoria ? '' : ' (deseable)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSkill(skill.id)}
+                      aria-label={`Quitar ${skill.nombre}`}
                       className="rounded-full p-0.5 hover:bg-[#DBD8FA]"
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
@@ -438,7 +460,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                 ))}
 
                 {addingSkill ? (
-                  <div className="inline-flex items-center gap-1.5">
+                  <div className="relative inline-flex items-center gap-1.5">
                     <input
                       type="text"
                       value={newSkill}
@@ -455,8 +477,14 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                       placeholder="Ej. SQL"
                       aria-label="Nueva habilidad"
                       autoFocus
-                      className="h-8 w-28 rounded-full border border-[#3730A3] px-3 text-xs text-[#12122B] focus-visible:outline-none"
+                      className="h-8 w-40 rounded-full border border-[#3730A3] px-3 text-xs text-[#12122B] focus-visible:outline-none"
+                      list={`${baseId}-sugerencias`}
                     />
+                    <datalist id={`${baseId}-sugerencias`}>
+                      {sugerencias.map((h) => (
+                        <option key={h.id} value={h.nombre} />
+                      ))}
+                    </datalist>
                     <button
                       type="button"
                       onClick={handleAddSkill}
@@ -476,22 +504,65 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   </button>
                 )}
               </div>
+              <p className="mt-1.5 text-xs text-[#6B6A8A]">
+                Toca una habilidad para marcarla como obligatoria (fondo morado) o deseable.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor={`${baseId}-carrera`} className="block text-xs font-bold text-[#12122B]">
+                Carreras (opcional)
+              </label>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {carreras.map((c) => (
+                  <span key={c} className="inline-flex items-center gap-1 rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+                    {c}
+                    <button
+                      type="button"
+                      onClick={() => setCarreras((prev) => prev.filter((x) => x !== c))}
+                      aria-label={`Quitar ${c}`}
+                      className="rounded-full p-0.5 hover:bg-[#DBD8FA]"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  id={`${baseId}-carrera`}
+                  type="text"
+                  value={newCarrera}
+                  onChange={(e) => setNewCarrera(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      agregarCarrera();
+                    }
+                  }}
+                  onBlur={agregarCarrera}
+                  placeholder="Ej. Ingeniería en Sistemas"
+                  maxLength={100}
+                  className="h-8 min-w-48 rounded-full border border-[#C7C5DF] px-3 text-xs text-[#12122B]"
+                />
+              </div>
+              <p className="mt-1 text-xs text-[#6B6A8A]">Sin carreras, la vacante se muestra a estudiantes de cualquier carrera.</p>
             </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button
               type="submit"
-              className="min-h-11 rounded-xl bg-[#3730A3] px-4 text-sm font-semibold text-white transition hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              disabled={guardando}
+              className="min-h-11 disabled:opacity-60 rounded-xl bg-[#3730A3] px-4 text-sm font-semibold text-white transition hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
             >
-              {mode === 'edit' ? 'Guardar cambios' : 'Publicar vacante'}
+              {guardando ? 'Guardando…' : mode === 'edit' ? 'Guardar cambios' : 'Publicar vacante'}
             </button>
             <button
               type="button"
-              onClick={() => handleSave('borrador')}
+              disabled={guardando}
+              onClick={() => void handleSave(true)}
               className="min-h-11 rounded-xl border border-[#3730A3] bg-white px-4 text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
             >
-              Guardar borrador
+              Guardar en pausa
             </button>
             <Link
               href={
@@ -515,7 +586,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               {titulo.trim() || 'Título de la vacante'}
             </p>
             <p className="mt-1 text-xs text-[#4A4A68]">
-              {EMPRESA_PROFILE.nombre} · {previewCity}
+              {nombreEmpresa} · {previewCity}
               {modalidad !== 'remoto' ? ` · ${MODALIDAD_LABELS[modalidad]}` : ''}
             </p>
 

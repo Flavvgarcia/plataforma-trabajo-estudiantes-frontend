@@ -7,19 +7,19 @@ import {
   ESTADO_META,
   formatUbicacionCorta,
   formatVacanteDate,
-  MOCK_VACANTES,
+  TIPO_LABELS,
   type EmpresaVacante,
   type EstadoVacante,
-} from './mockVacantes';
+} from './modelo';
 
-type StatusFilter = 'todas' | 'activa' | 'pausada' | 'vencida' | 'borrador';
+type StatusFilter = 'todas' | EstadoVacante;
 
 const FILTER_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'todas', label: 'Todas' },
-  { value: 'activa', label: 'Activas' },
+  { value: 'vigente', label: 'Activas' },
   { value: 'pausada', label: 'Pausadas' },
   { value: 'vencida', label: 'Vencidas' },
-  { value: 'borrador', label: 'Borradores' },
+  { value: 'retirada', label: 'Retiradas' },
 ];
 
 const PAGE_SIZE = 6;
@@ -33,7 +33,9 @@ function normalize(text: string): string {
 }
 
 export function VacantesListView() {
-  const [vacantes, setVacantes] = useState<EmpresaVacante[]>(MOCK_VACANTES);
+  const [vacantes, setVacantes] = useState<EmpresaVacante[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('todas');
   const [page, setPage] = useState(1);
@@ -41,9 +43,16 @@ export function VacantesListView() {
 
   useEffect(() => {
     let active = true;
-    listarEmpresaVacantes().then((data) => {
-      if (active) setVacantes(data);
-    });
+    listarEmpresaVacantes()
+      .then((data) => {
+        if (active) setVacantes(data);
+      })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof Error ? e.message : 'No se pudieron cargar tus vacantes.');
+      })
+      .finally(() => {
+        if (active) setCargando(false);
+      });
     return () => {
       active = false;
     };
@@ -52,17 +61,9 @@ export function VacantesListView() {
   const filtered = useMemo(() => {
     const q = normalize(query);
     return vacantes.filter((v) => {
-      if (statusFilter !== 'todas') {
-        const matchesStatus =
-          statusFilter === 'vencida'
-            ? v.estado === 'vencida' || v.estado === 'cerrada'
-            : v.estado === (statusFilter as EstadoVacante);
-        if (!matchesStatus) return false;
-      }
+      if (statusFilter !== 'todas' && v.estado !== statusFilter) return false;
       if (q) {
-        const haystack = normalize(
-          `${v.titulo} ${v.tituloDetalle} ${v.ubicacion} ${v.habilidades.join(' ')}`
-        );
+        const haystack = normalize(`${v.titulo} ${v.ciudad} ${v.estadoMx} ${TIPO_LABELS[v.tipo]}`);
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -161,10 +162,10 @@ export function VacantesListView() {
                   Estado
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Candidatos
+                  Tipo
                 </th>
                 <th scope="col" className="px-4 py-3.5">
-                  Match prom.
+                  Publicada
                 </th>
                 <th scope="col" className="px-4 py-3.5">
                   Vence
@@ -202,13 +203,13 @@ export function VacantesListView() {
                         </span>
                       </td>
                       <td className="px-4 py-3.5 font-medium text-[#12122B]">
-                        {vacante.candidatosCount}
-                      </td>
-                      <td className="px-4 py-3.5 font-medium text-[#12122B]">
-                        {vacante.matchPromedio} %
+                        {TIPO_LABELS[vacante.tipo]}
                       </td>
                       <td className="px-4 py-3.5 text-[#12122B]">
-                        {formatVacanteDate(vacante.fechaCierre)}
+                        {formatVacanteDate(vacante.publicadaEn.slice(0, 10))}
+                      </td>
+                      <td className="px-4 py-3.5 text-[#12122B]">
+                        {formatVacanteDate(vacante.venceEn)}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
@@ -235,7 +236,13 @@ export function VacantesListView() {
                     colSpan={6}
                     className="px-5 py-10 text-center text-sm text-[#4A4A68]"
                   >
-                    No hay vacantes que coincidan con tu búsqueda.
+                    {cargando
+                      ? 'Cargando vacantes…'
+                      : error
+                        ? error
+                        : vacantes.length === 0
+                          ? 'Aún no has publicado vacantes. Usa «Publicar vacante» para crear la primera.'
+                          : 'No hay vacantes que coincidan con tu búsqueda.'}
                   </td>
                 </tr>
               )}

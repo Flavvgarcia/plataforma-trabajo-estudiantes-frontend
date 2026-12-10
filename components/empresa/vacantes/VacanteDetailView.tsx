@@ -9,14 +9,13 @@ import {
 } from './empresaVacantesService';
 import {
   ESTADO_META,
-  formatSalaryRange,
   formatVacanteDate,
   MODALIDAD_LABELS,
-  saveEmpresaVacantes,
   TIPO_LABELS,
+  ubicacionTexto,
   type EmpresaVacante,
   type EstadoVacante,
-} from './mockVacantes';
+} from './modelo';
 
 interface VacanteDetailViewProps {
   vacanteId: string;
@@ -25,40 +24,64 @@ interface VacanteDetailViewProps {
 export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
   const [vacante, setVacante] = useState<EmpresaVacante | null>(null);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ texto: string; error: boolean } | null>(null);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [guardando, setGuardando] = useState(false);
+  const [confirmarRetiro, setConfirmarRetiro] = useState(false);
 
   useEffect(() => {
     let active = true;
-    obtenerDetalleEmpresaVacante(vacanteId).then((data) => {
-      if (!active) return;
-      setVacante(data);
-      setLoading(false);
-    });
+    obtenerDetalleEmpresaVacante(vacanteId)
+      .then((data) => {
+        if (active) setVacante(data);
+      })
+      .catch((e: unknown) => {
+        if (active) setErrorCarga(e instanceof Error ? e.message : 'No se pudo cargar la vacante.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
   }, [vacanteId]);
 
-  const updateEstado = async (nuevoEstado: EstadoVacante, mensaje: string) => {
-    const res = await cambiarEstadoEmpresaVacante(vacanteId, nuevoEstado);
-    if (res.ok && res.vacante) {
-      setVacante(res.vacante);
-      setFeedback(mensaje);
-      return;
+  const updateEstado = async (
+    nuevoEstado: Exclude<EstadoVacante, 'vencida'>,
+    mensaje: string
+  ) => {
+    setGuardando(true);
+    try {
+      setVacante(await cambiarEstadoEmpresaVacante(vacanteId, nuevoEstado));
+      setFeedback({ texto: mensaje, error: false });
+    } catch (e) {
+      setFeedback({
+        texto: e instanceof Error ? e.message : 'No se pudo cambiar el estado.',
+        error: true,
+      });
+    } finally {
+      setGuardando(false);
+      setConfirmarRetiro(false);
     }
-    setVacante((prev) => {
-      if (!prev) return prev;
-      const next = { ...prev, estado: nuevoEstado };
-      saveEmpresaVacantes([next]);
-      return next;
-    });
-    setFeedback(res.error ?? mensaje);
   };
 
   if (loading) {
     return (
       <div className="mx-auto w-full max-w-6xl py-4">
         <div className="h-8 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" />
+      </div>
+    );
+  }
+
+  if (errorCarga) {
+    return (
+      <div className="mx-auto w-full max-w-4xl py-4">
+        <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-8 text-center text-[#7A271A]">
+          <p className="font-semibold">{errorCarga}</p>
+          <Link href="/empresa/vacantes" className="mt-3 inline-block font-semibold text-[#3730A3] underline">
+            Volver a vacantes
+          </Link>
+        </div>
       </div>
     );
   }
@@ -87,14 +110,8 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
 
   const estado = ESTADO_META[vacante.estado];
   const isPaused = vacante.estado === 'pausada';
-  const isClosed = vacante.estado === 'cerrada';
-
-  const kpis = [
-    { label: 'Candidatos', value: String(vacante.candidatosCount) },
-    { label: 'Match promedio', value: `${vacante.matchPromedio} %` },
-    { label: 'Vistas', value: String(vacante.vistas) },
-    { label: 'Guardados', value: String(vacante.guardados) },
-  ];
+  const isClosed = vacante.estado === 'retirada';
+  const isExpired = vacante.estado === 'vencida';
 
   return (
     <div className="mx-auto w-full max-w-6xl">
@@ -109,7 +126,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
           </Link>
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
-              {vacante.tituloDetalle}
+              {vacante.titulo}
             </h1>
             <span
               className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${estado.className}`}
@@ -126,12 +143,13 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
           >
             Editar
           </Link>
-          {!isClosed && (
+          {!isClosed && !isExpired && (
             <button
               type="button"
+              disabled={guardando}
               onClick={() =>
                 updateEstado(
-                  isPaused ? 'activa' : 'pausada',
+                  isPaused ? 'vigente' : 'pausada',
                   isPaused
                     ? 'Vacante reactivada. Ya vuelve a mostrarse a estudiantes.'
                     : 'Vacante pausada temporalmente.'
@@ -144,27 +162,53 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
           )}
           <button
             type="button"
-            disabled={isClosed}
-            onClick={() =>
-              updateEstado(
-                'cerrada',
-                'Vacante cerrada. Ya no recibirá nuevas postulaciones.'
-              )
-            }
+            disabled={isClosed || guardando}
+            onClick={() => setConfirmarRetiro(true)}
             className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#DC2626] bg-white px-4 text-sm font-semibold text-[#DC2626] transition hover:bg-[#FEE2E2] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]"
           >
-            {isClosed ? 'Vacante cerrada' : 'Cerrar vacante'}
+            {isClosed ? 'Vacante retirada' : 'Retirar vacante'}
           </button>
         </div>
       </header>
 
+      {confirmarRetiro && (
+        <div
+          role="alertdialog"
+          aria-labelledby="retirar-titulo"
+          className="mt-4 rounded-xl border border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-sm text-[#12122B]"
+        >
+          <p id="retirar-titulo" className="font-semibold">
+            ¿Retirar esta vacante? Es definitivo: deja de mostrarse y no se puede reactivar.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              disabled={guardando}
+              onClick={() => updateEstado('retirada', 'Vacante retirada. Ya no se muestra a estudiantes.')}
+              className="min-h-9 rounded-xl bg-[#DC2626] px-4 text-xs font-semibold text-white disabled:opacity-60"
+            >
+              Sí, retirar
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmarRetiro(false)}
+              className="min-h-9 rounded-xl border border-[#C7C5DF] bg-white px-4 text-xs font-semibold text-[#12122B]"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
       {feedback && (
         <div
-          role="status"
+          role={feedback.error ? 'alert' : 'status'}
           aria-live="polite"
-          className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#52B788] bg-[#EFFAF3] px-4 py-3 text-sm text-[#12122B]"
+          className={`mt-4 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm text-[#12122B] ${
+            feedback.error ? 'border-[#DC2626] bg-[#FEF2F2]' : 'border-[#52B788] bg-[#EFFAF3]'
+          }`}
         >
-          <span>{feedback}</span>
+          <span>{feedback.texto}</span>
           <button
             type="button"
             onClick={() => setFeedback(null)}
@@ -175,118 +219,28 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
         </div>
       )}
 
-      <section
-        aria-label="Métricas de la vacante"
-        className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4"
-      >
-        {kpis.map(({ label, value }) => (
-          <div
-            key={label}
-            className="rounded-2xl border border-[#E4E3F1] bg-white p-5"
-          >
-            <p className="text-xs font-medium text-[#6B6A8A]">{label}</p>
-            <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#3730A3] [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
-              {value}
-            </p>
-          </div>
-        ))}
-      </section>
-
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
         <section
-          aria-label="Candidatos por coincidencia"
-          className="overflow-hidden rounded-2xl border border-[#E4E3F1] bg-white p-5"
+          aria-label="Descripción de la vacante"
+          className="rounded-2xl border border-[#E4E3F1] bg-white p-5"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-              Candidatos por coincidencia
-            </h2>
+          <h2 className="text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+            Descripción
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-[#4A4A68]">
+            {vacante.descripcion || 'Esta vacante no tiene descripción.'}
+          </p>
+          <div className="mt-5 rounded-xl bg-[#F7F6FC] p-4 text-sm text-[#12122B]">
+            <p className="font-semibold">Candidatos</p>
+            <p className="mt-1 text-[#4A4A68]">
+              Los estudiantes que coinciden con esta vacante aparecen en la sección Candidatos.
+            </p>
             <Link
               href="/empresa/candidatos"
-              className="inline-flex min-h-9 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="mt-2 inline-flex min-h-9 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC]"
             >
-              Ver todos
+              Ver candidatos
             </Link>
-          </div>
-
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[540px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-[#E4E3F1] text-xs font-semibold text-[#6B6A8A]">
-                  <th scope="col" className="pb-3 pr-3">
-                    Candidato
-                  </th>
-                  <th scope="col" className="px-3 pb-3">
-                    Match
-                  </th>
-                  <th scope="col" className="px-3 pb-3">
-                    Compartió
-                  </th>
-                  <th scope="col" className="pb-3 pl-3">
-                    Acción
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#ECEBF6] text-sm">
-                {vacante.candidatos.length > 0 ? (
-                  vacante.candidatos.map((cand) => (
-                    <tr key={cand.id}>
-                      <td className="py-3.5 pr-3">
-                        <div className="flex items-center gap-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EEEDFC] text-xs font-bold text-[#3730A3]">
-                            {cand.iniciales}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate font-bold text-[#12122B]">
-                              {cand.nombre}
-                            </p>
-                            <p className="truncate text-xs text-[#6B6A8A]">
-                              {cand.carrera}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className="h-2 w-20 overflow-hidden rounded-full bg-[#E4E3F1]"
-                            aria-hidden="true"
-                          >
-                            <div
-                              className="h-full rounded-full bg-[#3730A3]"
-                              style={{ width: `${cand.match}%` }}
-                            />
-                          </div>
-                          <span className="text-xs font-bold text-[#12122B]">
-                            {cand.match} %
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3.5 text-xs text-[#4A4A68]">
-                        {cand.compartio}
-                      </td>
-                      <td className="py-3.5 pl-3">
-                        <Link
-                          href="/empresa/candidatos"
-                          className="inline-flex min-h-9 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-3.5 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-                        >
-                          Ver perfil
-                        </Link>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="py-8 text-center text-sm text-[#6B6A8A]"
-                    >
-                      Aún no hay candidatos postulados a esta vacante.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
           </div>
         </section>
 
@@ -302,7 +256,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-[#6B6A8A]">Ubicación</dt>
               <dd className="text-right font-bold text-[#12122B]">
-                {vacante.ubicacion}
+                {ubicacionTexto(vacante)}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
@@ -318,15 +272,23 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-[#6B6A8A]">Sueldo</dt>
+              <dt className="text-[#6B6A8A]">Publicada</dt>
               <dd className="text-right font-bold text-[#12122B]">
-                {formatSalaryRange(vacante.sueldoMin, vacante.sueldoMax)}
+                {formatVacanteDate(vacante.publicadaEn.slice(0, 10), true)}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-[#6B6A8A]">Vence</dt>
               <dd className="text-right font-bold text-[#12122B]">
-                {formatVacanteDate(vacante.fechaCierre, true)}
+                {formatVacanteDate(vacante.venceEn, true)}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="text-[#6B6A8A]">Postulación</dt>
+              <dd className="min-w-0 truncate text-right font-bold text-[#3730A3]">
+                <a href={vacante.enlaceAplicar} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                  {vacante.enlaceAplicar.replace(/^mailto:/, '')}
+                </a>
               </dd>
             </div>
           </dl>
@@ -336,14 +298,20 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
               Habilidades requeridas
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
-              {vacante.habilidades.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]"
-                >
-                  {skill}
-                </span>
-              ))}
+              {vacante.habilidades.length === 0 ? (
+                <span className="text-xs text-[#6B6A8A]">Sin habilidades registradas.</span>
+              ) : (
+                vacante.habilidades.map((skill) => (
+                  <span
+                    key={skill.id}
+                    className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]"
+                    title={skill.obligatoria ? 'Obligatoria' : 'Deseable'}
+                  >
+                    {skill.nombre}
+                    {skill.obligatoria ? '' : ' (deseable)'}
+                  </span>
+                ))
+              )}
             </div>
           </div>
         </aside>
