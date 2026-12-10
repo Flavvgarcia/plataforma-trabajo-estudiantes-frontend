@@ -28,6 +28,7 @@ import {
   type EstadoAdminVacante,
   type EventoHistorial,
 } from "./adminVacantesService";
+import { ImportarVacantes } from "./ImportarVacantes";
 
 type Filter = "todas" | EstadoAdminVacante;
 
@@ -262,11 +263,14 @@ export function AdminVacanteView() {
 
   return (
     <div lang="es" className="mx-auto w-full max-w-6xl text-[#12122B]">
-      <header className="mb-4">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">Revisión de vacantes</h1>
-        <p className="mt-1 text-sm text-[#4A4A68]">
-          Todas las vacantes de empresas y fuentes externas: cambia su estado, revisa candidatos o elimínalas.
-        </p>
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">Revisión de vacantes</h1>
+          <p className="mt-1 text-sm text-[#4A4A68]">
+            Todas las vacantes de empresas y fuentes externas: cambia su estado, revisa candidatos o elimínalas.
+          </p>
+        </div>
+        <ImportarVacantes onImportadas={() => setRecarga((n) => n + 1)} />
       </header>
 
       <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
