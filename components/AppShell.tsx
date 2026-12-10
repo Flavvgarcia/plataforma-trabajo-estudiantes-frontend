@@ -6,8 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { cerrarSesion } from "@/components/auth/authService";
 import type { RolBackend } from "@/lib/api/sesion";
 import { useGuardiaDeRol } from "@/lib/api/useSesion";
-import { BottomNav } from "./BottomNav";
-import { Sidebar, type SidebarVariant } from "./Sidebar";
+import { MenuMovil, Sidebar, type SidebarVariant } from "./Sidebar";
 import s from "./AppShell.module.css";
 
 
@@ -65,7 +64,7 @@ function formatSubtitle(rol?: string, correo?: string | null): string {
 }
 
 /**
- * Menú lateral en escritorio (≥ 900 px) y barra inferior con «Más» en móvil.
+ * Menú lateral en escritorio (≥ 900 px); en móvil, el mismo menú detrás del botón de menú.
  * Va dentro de Suspense porque lee la ruta y la sesión, que solo existen en el navegador.
  */
 export function AppShell(props: Props) {
@@ -121,9 +120,20 @@ function AppShellInterno({ variant = "estudiante", user, children }: Props) {
       className={s.shell}
       style={{ fontFamily: "var(--font-body), Arial, Helvetica, sans-serif" }}
     >
+      <MenuMovil
+        variant={variant}
+        user={resolvedUser}
+        onLogout={handleLogout}
+        etiquetaRol={
+          <span className={`${s.rolePill} ${roleClass}`}>
+            <span aria-hidden="true" className={s.roleDot} />
+            <span>{roleLabel}</span>
+          </span>
+        }
+      />
       <Sidebar variant={variant} user={resolvedUser} onLogout={handleLogout} />
       <main className={s.main}>
-        <div className={s.topbar}>
+        <div className={`${s.topbar} ${showBackButton ? "" : s.topbarVacia}`}>
           {showBackButton ? (
             <button
               type="button"
@@ -136,7 +146,7 @@ function AppShellInterno({ variant = "estudiante", user, children }: Props) {
           ) : (
             <span />
           )}
-          <span className={`${s.rolePill} ${roleClass}`}>
+          <span className={`${s.rolePill} ${s.rolEscritorio} ${roleClass}`}>
             <span aria-hidden="true" className={s.roleDot} />
             <span>{roleLabel}</span>
           </span>
@@ -145,7 +155,6 @@ function AppShellInterno({ variant = "estudiante", user, children }: Props) {
           {children}
         </div>
       </main>
-      <BottomNav variant={variant} user={resolvedUser} onLogout={handleLogout} />
     </div>
   );
 }

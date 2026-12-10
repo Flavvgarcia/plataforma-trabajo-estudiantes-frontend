@@ -133,10 +133,13 @@
 }
 
 @media (max-width: 899px) {
+  .shell { flex-direction: column; }
+  .rolEscritorio { display: none; }
+  .topbarVacia { display: none; }
   .main {
     padding: var(--mobile-px);
     gap: 12px;
-    padding-bottom: 80px;
+    padding-bottom: 32px;
   }
 }
 

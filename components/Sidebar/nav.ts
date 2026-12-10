@@ -3,8 +3,6 @@ import type { IconName } from "@/components/icons/Icon";
 export type NavItem = {
   href: string;
   label: string;
-  /** Nombre corto para la barra inferior en móvil. */
-  corto?: string;
   icon?: IconName;
   exact?: boolean;
 };
@@ -29,7 +27,7 @@ export const estudianteGrupos: NavGrupo[] = [
   {
     titulo: "Tu perfil",
     items: [
-      { href: "/mi-perfil", label: "Mi perfil", corto: "Perfil", icon: "mi_perfil" },
+      { href: "/mi-perfil", label: "Mi perfil", icon: "mi_perfil" },
       { href: "/mis-cvs", label: "Mis CVs", icon: "mis_cvs" },
       { href: "/autoconocimiento", label: "Autoconocimiento", icon: "autoconocimiento" },
     ],
@@ -37,7 +35,7 @@ export const estudianteGrupos: NavGrupo[] = [
   {
     titulo: "Aprende",
     items: [
-      { href: "/mis-cursos", label: "Mis cursos", corto: "Cursos", icon: "mis_cursos" },
+      { href: "/mis-cursos", label: "Mis cursos", icon: "mis_cursos" },
       { href: "/mis-insignias", label: "Mis insignias", icon: "mis_insignias" },
     ],
   },
@@ -60,7 +58,7 @@ export const empresaGrupos: NavGrupo[] = [
   {
     titulo: "Tu empresa",
     items: [
-      { href: "/empresa/perfil-empresa", label: "Perfil de empresa", corto: "Perfil", icon: "perfil_empresa" },
+      { href: "/empresa/perfil-empresa", label: "Perfil de empresa", icon: "perfil_empresa" },
       { href: "/empresa/resenas", label: "Reseñas", icon: "resenas" },
     ],
   },
@@ -76,7 +74,7 @@ export const adminGrupos: NavGrupo[] = [
   {
     titulo: "Contenido",
     items: [
-      { href: "/admin/detalle-vacante", label: "Revisión de vacantes", corto: "Vacantes", icon: "vacantes" },
+      { href: "/admin/detalle-vacante", label: "Revisión de vacantes", icon: "vacantes" },
       { href: "/admin/moderacion", label: "Moderación", icon: "moderacion" },
       { href: "/admin/cursos", label: "Cursos", icon: "mis_cursos" },
     ],
@@ -98,13 +96,6 @@ export const gruposPorVariante: Record<SidebarVariant, NavGrupo[]> = {
   estudiante: estudianteGrupos,
   empresa: empresaGrupos,
   admin: adminGrupos,
-};
-
-/** Lo que va fijo en la barra inferior en móvil; el resto queda en «Más». */
-export const barraMovil: Record<SidebarVariant, string[]> = {
-  estudiante: ["/inicio", "/vacantes", "/mis-cursos", "/mi-perfil"],
-  empresa: ["/empresa/inicio", "/empresa/vacantes", "/empresa/candidatos", "/empresa/perfil-empresa"],
-  admin: ["/admin/inicio", "/admin/detalle-vacante", "/admin/moderacion", "/admin/usuarios"],
 };
 
 const aplanar = (g: NavGrupo[]) => g.flatMap((x) => x.items);

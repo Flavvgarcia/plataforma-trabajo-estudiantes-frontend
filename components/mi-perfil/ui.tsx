@@ -230,7 +230,7 @@ export function Aviso({ aviso, onCerrar }: { aviso: { tono: "ok" | "error"; text
   }, [aviso, onCerrar]);
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4 lg:bottom-6">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
       {aviso ? (
         <div
           role={aviso.tono === "error" ? "alert" : "status"}

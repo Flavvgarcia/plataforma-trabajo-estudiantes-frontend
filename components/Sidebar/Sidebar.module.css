@@ -12,7 +12,7 @@
   background: var(--color-superficie);
   border-right: 1px solid var(--color-linea);
 }
-.brand { display: flex; align-items: center; padding: 0 8px 16px; }
+.brand { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 16px; }
 .brandLink {
   display: inline-flex;
   align-items: center;
@@ -41,7 +41,17 @@
   color: var(--color-chip-texto);
   font: 600 12px var(--font-body), sans-serif;
 }
-.nav { display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+/* overflow-x oculto: el desplazamiento del hover no debe prender una barra horizontal.
+   El margen negativo con relleno deja espacio al contorno de foco. */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0 -6px;
+  padding: 2px 6px;
+}
 .grupo { display: flex; flex-direction: column; gap: 6px; }
 .section {
   padding: 0 12px;
@@ -105,8 +115,63 @@
   font: 600 13px var(--font-body), sans-serif;
   cursor: pointer;
 }
-@media (max-width: 899px) { .aside { display: none; } }
+/* Móvil: barra superior y panel deslizable */
+.barraMovil { display: none; }
+.botonMenu {
+  flex: none;
+  width: 42px; height: 42px;
+  display: grid; place-items: center;
+  border: 1px solid var(--color-linea);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  cursor: pointer;
+}
+.botonMenu:focus-visible { outline: 2px solid var(--color-indigo); outline-offset: 2px; }
+.barraRol { margin-left: auto; }
+.cajon {
+  margin: 0 auto 0 0;
+  width: min(300px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0 20px 20px 0;
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  animation: cajonEntra 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cajon::backdrop { background: rgba(18, 18, 43, 0.4); animation: fondoEntra 240ms ease; }
+.cajonCuerpo {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+}
+@keyframes cajonEntra { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes fondoEntra { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 899px) {
+  .aside { display: none; }
+  .barraMovil {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px var(--mobile-px);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-linea);
+  }
+}
+@media (min-width: 900px) { .cajon { display: none; } }
 @media (prefers-reduced-motion: reduce) {
+  .cajon, .cajon::backdrop { animation: none; }
   .brandLink,
   .item,
   .item svg {

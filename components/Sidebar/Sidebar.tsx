@@ -1,7 +1,9 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { Logo } from "@/components/Logo";
 import { cx } from "@/lib/cx";
@@ -16,13 +18,87 @@ type SidebarProps = {
   onLogout?: () => void;
 };
 
+type ContenidoProps = SidebarProps & {
+  /** Se llama al elegir una opción (en móvil cierra el menú). */
+  onNavegar?: () => void;
+  cerrar?: React.ReactNode;
+};
+
 const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
   estudiante: "/inicio",
   empresa: "/empresa/inicio",
   admin: "/admin/inicio",
 };
 
-export function Sidebar({ variant, grupos, user, onLogout }: SidebarProps) {
+/** Menú lateral fijo en escritorio (≥ 900 px). */
+export function Sidebar(props: SidebarProps) {
+  return (
+    <aside className={s.aside} aria-label="Menú principal">
+      <ContenidoMenu {...props} />
+    </aside>
+  );
+}
+
+/**
+ * En móvil: barra superior con el botón de menú, que abre el mismo menú lateral
+ * del escritorio como panel deslizable desde la izquierda.
+ */
+export function MenuMovil(props: SidebarProps & { etiquetaRol?: React.ReactNode }) {
+  const { etiquetaRol, ...resto } = props;
+  const [abierto, setAbierto] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  const homeHref = HOME_BY_VARIANT[props.variant] ?? "/inicio";
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (abierto && !d.open) d.showModal();
+    if (!abierto && d.open) d.close();
+  }, [abierto]);
+
+  return (
+    <>
+      <header className={s.barraMovil}>
+        <button type="button" className={s.botonMenu} aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded={abierto} onClick={() => setAbierto(true)}>
+          <Menu size={22} aria-hidden="true" />
+        </button>
+        <Link href={homeHref} className={s.brandLink} aria-label="Ir al inicio de Talented">
+          <Logo size={30} />
+        </Link>
+        <span className={s.barraRol}>{etiquetaRol}</span>
+      </header>
+      <dialog
+        ref={ref}
+        className={s.cajon}
+        aria-label="Menú principal"
+        onCancel={(e) => {
+          e.preventDefault();
+          setAbierto(false);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setAbierto(false);
+        }}
+      >
+        {abierto ? (
+          <div className={s.cajonCuerpo}>
+            <ContenidoMenu
+              {...resto}
+              onNavegar={() => setAbierto(false)}
+              onLogout={resto.onLogout ? () => { setAbierto(false); resto.onLogout?.(); } : undefined}
+              cerrar={
+                <button type="button" className={s.botonMenu} aria-label="Cerrar menú" onClick={() => setAbierto(false)}>
+                  <X size={22} aria-hidden="true" />
+                </button>
+              }
+            />
+          </div>
+        ) : null}
+      </dialog>
+    </>
+  );
+}
+
+function ContenidoMenu({ variant, grupos, user, onLogout, onNavegar, cerrar }: ContenidoProps) {
   const pathname = usePathname();
   const nav = grupos ?? gruposPorVariante[variant];
   const homeHref = HOME_BY_VARIANT[variant] ?? "/inicio";
@@ -31,16 +107,18 @@ export function Sidebar({ variant, grupos, user, onLogout }: SidebarProps) {
     user?.name.split(" ").slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 
   return (
-    <aside className={s.aside} aria-label="Menú principal">
+    <>
       <div className={s.brand}>
         <Link
           href={homeHref}
           className={s.brandLink}
           aria-label="Ir al inicio de Talented"
           title="Ir al inicio"
+          onClick={onNavegar}
         >
           <Logo size={36} />
         </Link>
+        {cerrar}
       </div>
       {variant === "empresa" && <span className={s.tag}>Empresa</span>}
 
@@ -57,6 +135,7 @@ export function Sidebar({ variant, grupos, user, onLogout }: SidebarProps) {
                       href={item.href}
                       className={cx(s.item, active && s.active)}
                       aria-current={active ? "page" : undefined}
+                      onClick={onNavegar}
                     >
                       {item.icon && <Icon name={item.icon} size={22} />}
                       {item.label}
@@ -85,6 +164,6 @@ export function Sidebar({ variant, grupos, user, onLogout }: SidebarProps) {
           )}
         </div>
       )}
-    </aside>
+    </>
   );
 }

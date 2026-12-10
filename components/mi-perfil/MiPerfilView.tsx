@@ -512,7 +512,7 @@ export function MiPerfilView() {
               onConfirmarRevision={() => void handleConfirmReviewed()}
             />
 
-            <nav id="perfil-pestanas" aria-label="Secciones del perfil" className="sticky top-0 z-20 -mx-4 scroll-mt-2 bg-fondo/95 px-4 pt-2 backdrop-blur lg:mx-0 lg:px-0">
+            <nav id="perfil-pestanas" aria-label="Secciones del perfil" className="sticky top-[63px] z-20 -mx-4 lg:top-0 scroll-mt-2 bg-fondo/95 px-4 pt-2 backdrop-blur lg:mx-0 lg:px-0">
               <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-linea [scrollbar-width:none]">
                 {pestanas.map((p) => {
                   const activa = seccion === p.id;
@@ -538,7 +538,7 @@ export function MiPerfilView() {
               </div>
             </nav>
 
-            <div id="perfil-panel" role="tabpanel" aria-labelledby={`tab-${seccion}`} className="pb-24 pt-1 lg:pb-10">
+            <div id="perfil-panel" role="tabpanel" aria-labelledby={`tab-${seccion}`} className="pb-10 pt-1">
               {seccion === "resumen" ? (
                 <SeccionResumen perfil={profile} disabled={controlsDisabled} onGuardarResumen={handleSaveResumen} onIr={ir} />
               ) : seccion === "experiencia" ? (
