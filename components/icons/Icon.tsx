@@ -2,6 +2,8 @@ import type { SVGProps } from "react";
 
 /** Iconos de 24x24, trazo de 2 px. El color se hereda con `currentColor`. */
 export const iconPaths = {
+  inicio: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6",
+  menu: "M4 6h16M4 12h16M4 18h16",
   vacantes: "M3 7h18v13H3zM9 7V5h6v2",
   mis_cursos: "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z",
   mis_insignias: "M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8 14l-2 7 6-3 6 3-2-7",

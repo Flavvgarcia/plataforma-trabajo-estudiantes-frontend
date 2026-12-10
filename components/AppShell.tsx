@@ -65,7 +65,7 @@ function formatSubtitle(rol?: string, correo?: string | null): string {
 }
 
 /**
- * Menú lateral en escritorio (≥ 900 px) y barra inferior en móvil (solo estudiante).
+ * Menú lateral en escritorio (≥ 900 px) y barra inferior con «Más» en móvil.
  * Va dentro de Suspense porque lee la ruta y la sesión, que solo existen en el navegador.
  */
 export function AppShell(props: Props) {
@@ -145,7 +145,7 @@ function AppShellInterno({ variant = "estudiante", user, children }: Props) {
           {children}
         </div>
       </main>
-      {variant === "estudiante" && <BottomNav />}
+      <BottomNav variant={variant} user={resolvedUser} onLogout={handleLogout} />
     </div>
   );
 }

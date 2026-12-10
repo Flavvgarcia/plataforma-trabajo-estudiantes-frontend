@@ -5,13 +5,13 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons/Icon";
 import { Logo } from "@/components/Logo";
 import { cx } from "@/lib/cx";
-import { navByVariant, type NavItem, type SidebarVariant } from "./nav";
+import { gruposPorVariante, isActive, type NavGrupo, type SidebarVariant } from "./nav";
 import s from "./Sidebar.module.css";
 
 type SidebarProps = {
   variant: SidebarVariant;
   /** Para cambiar los enlaces por defecto */
-  items?: NavItem[];
+  grupos?: NavGrupo[];
   user?: { name: string; role: string; initials?: string };
   onLogout?: () => void;
 };
@@ -22,14 +22,9 @@ const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
   admin: "/admin/inicio",
 };
 
-function isActive(pathname: string, item: NavItem) {
-  if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(item.href + "/");
-}
-
-export function Sidebar({ variant, items, user, onLogout }: SidebarProps) {
+export function Sidebar({ variant, grupos, user, onLogout }: SidebarProps) {
   const pathname = usePathname();
-  const nav = items ?? navByVariant[variant];
+  const nav = grupos ?? gruposPorVariante[variant];
   const homeHref = HOME_BY_VARIANT[variant] ?? "/inicio";
   const initials =
     user?.initials ??
@@ -48,26 +43,30 @@ export function Sidebar({ variant, items, user, onLogout }: SidebarProps) {
         </Link>
       </div>
       {variant === "empresa" && <span className={s.tag}>Empresa</span>}
-      {variant === "admin" && <span className={s.section}>ADMINISTRACIÓN</span>}
 
-      <nav aria-label={variant === "admin" ? "Administración" : "Secciones"}>
-        <ul className={s.list}>
-          {nav.map((item) => {
-            const active = isActive(pathname, item);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={cx(s.item, active && s.active)}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {item.icon && <Icon name={item.icon} size={22} />}
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <nav aria-label={variant === "admin" ? "Administración" : "Secciones"} className={s.nav}>
+        {nav.map((grupo, gi) => (
+          <div key={grupo.titulo ?? gi} className={s.grupo}>
+            {grupo.titulo ? <p className={s.section}>{grupo.titulo}</p> : null}
+            <ul className={s.list}>
+              {grupo.items.map((item) => {
+                const active = isActive(pathname, item);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={cx(s.item, active && s.active)}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {item.icon && <Icon name={item.icon} size={22} />}
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
 
       {user && (
