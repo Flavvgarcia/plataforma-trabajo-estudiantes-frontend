@@ -24,7 +24,7 @@ function TarjetaVacante({ vacante, posicion, total }: { vacante: VacanteConCoinc
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-semibold text-pizarra">{vacante.empresa.nombre}</p>
-          <h3 className="mt-0.5 line-clamp-2 text-[17px]! font-bold leading-snug text-tinta [font-family:var(--font-body)]">
+          <h3 className="mt-0.5 line-clamp-2 text-[17px]! sm:text-[19px]! font-bold leading-snug text-tinta [font-family:var(--font-body)]">
             <Link
               href={`/vacantes/${vacante.id}`}
               className="focus:outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-marca"
@@ -36,7 +36,7 @@ function TarjetaVacante({ vacante, posicion, total }: { vacante: VacanteConCoinc
         <CircularMatchBadge porcentaje={vacante.coincidencia.porcentaje} />
       </div>
 
-      {vacante.resumen ? <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-pizarra">{vacante.resumen}</p> : null}
+      {vacante.resumen ? <p className="mt-2 line-clamp-2 max-w-[640px] text-[13.5px] leading-relaxed text-pizarra sm:line-clamp-3 sm:text-[14px]">{vacante.resumen}</p> : null}
 
       <div className="mt-3 flex flex-wrap gap-1.5">
         <span className="rounded-full bg-tinte px-2.5 py-1 text-[12px] font-semibold text-marca">{MODALIDAD_LABELS[vacante.modalidad]}</span>
@@ -63,7 +63,7 @@ function TarjetaVacante({ vacante, posicion, total }: { vacante: VacanteConCoinc
 }
 
 /**
- * Carrusel horizontal: una tarjeta por vista en móvil y dos en escritorio.
+ * Carrusel horizontal con una tarjeta a todo el ancho, para que cada vacante tenga toda la atención.
  * Se desliza con el dedo, con las flechas o con los indicadores.
  */
 export function CarruselVacantes({ vacantes }: { vacantes: VacanteConCoincidencia[] }) {
@@ -119,7 +119,7 @@ export function CarruselVacantes({ vacantes }: { vacantes: VacanteConCoincidenci
         className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {vacantes.map((v, i) => (
-          <div key={v.id} className="w-full shrink-0 snap-start sm:w-[calc(50%-6px)]">
+          <div key={v.id} className="w-full shrink-0 snap-start">
             <TarjetaVacante vacante={v} posicion={i + 1} total={total} />
           </div>
         ))}
@@ -172,8 +172,8 @@ export function CarruselVacantes({ vacantes }: { vacantes: VacanteConCoincidenci
 export function CarruselEsqueleto() {
   return (
     <div aria-hidden="true" className="flex gap-3 overflow-hidden">
-      {[0, 1].map((i) => (
-        <div key={i} className={`w-full shrink-0 rounded-2xl border border-linea p-5 sm:w-[calc(50%-6px)] ${i ? "hidden sm:block" : ""}`}>
+      {[0].map((i) => (
+        <div key={i} className="w-full shrink-0 rounded-2xl border border-linea p-5">
           <div className="flex items-start gap-4">
             <div className="flex-1 space-y-2.5">
               <div className="esqueleto h-3 w-1/3 rounded-full" />
