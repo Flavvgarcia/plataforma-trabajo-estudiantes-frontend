@@ -11,10 +11,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  getStoredAccessToken,
-  getStoredSession,
-} from "@/components/auth/authService";
+import { VacanteCard } from "@/components/vacantes/VacanteCard";
+import { fetchRecomendadas } from "@/components/vacantes/data/vacantesService";
+import type { VacanteConCoincidencia } from "@/components/vacantes/data/types";
+import { apiJson } from "@/lib/api";
+import { useSesion } from "@/lib/api/useSesion";
 
 interface PerfilResumen {
   carrera?: string | null;
@@ -50,33 +51,31 @@ const FLOW_STEPS = [
 ];
 
 export function StudentHomeView() {
-  const [displayName, setDisplayName] = useState<string>("");
+  const sesion = useSesion();
+  const displayName = sesion?.cuenta.nombre?.trim().split(/\s+/)[0] ?? "";
   const [perfil, setPerfil] = useState<PerfilResumen | null>(null);
+  const [recomendadas, setRecomendadas] = useState<VacanteConCoincidencia[] | null>(null);
+  const [errorRecomendadas, setErrorRecomendadas] = useState(false);
 
   useEffect(() => {
-    const session = getStoredSession();
-    const rawName = session?.cuenta?.nombre?.trim() ?? "";
-    if (rawName) {
-      setDisplayName(rawName.split(/\s+/)[0]);
-    }
-
-    const token = getStoredAccessToken();
-    if (!token) return;
-
-    fetch("/api/perfil", {
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: PerfilResumen | null) => {
-        if (data) setPerfil(data);
+    let vigente = true;
+    apiJson<PerfilResumen>("/perfil")
+      .then((data) => {
+        if (vigente) setPerfil(data);
       })
       .catch(() => {
-        // Silencioso si el backend aún no responde
+        // El saludo funciona sin el perfil.
       });
+    fetchRecomendadas(3)
+      .then((data) => {
+        if (vigente) setRecomendadas(data);
+      })
+      .catch(() => {
+        if (vigente) setErrorRecomendadas(true);
+      });
+    return () => {
+      vigente = false;
+    };
   }, []);
 
   const hasAcademicData = Boolean(perfil?.carrera || perfil?.institucion);
@@ -120,6 +119,39 @@ export function StudentHomeView() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Vacantes con mayor coincidencia */}
+      <section aria-labelledby="recomendadas-titulo" className="rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="recomendadas-titulo" className="text-[16px] font-bold text-[#12122B]">
+            Vacantes para ti
+          </h2>
+          <Link href="/vacantes" className="text-[13px] font-bold text-[#3730A3] hover:underline">
+            Ver todas
+          </Link>
+        </div>
+        {recomendadas === null && !errorRecomendadas ? (
+          <div className="mt-3 space-y-3" aria-busy="true">
+            {[0, 1].map((i) => (
+              <div key={i} className="h-28 animate-pulse rounded-2xl bg-[#F7F6FC]" />
+            ))}
+          </div>
+        ) : errorRecomendadas ? (
+          <p className="mt-2 text-[13px] text-[#4A4A68]">
+            No pudimos cargar tus recomendaciones. Revisa las vacantes desde el botón «Ver todas».
+          </p>
+        ) : recomendadas && recomendadas.length > 0 ? (
+          <div className="mt-3 space-y-3">
+            {recomendadas.map((vacante) => (
+              <VacanteCard key={vacante.id} vacante={vacante} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-2 text-[13px] leading-[1.5] text-[#4A4A68]">
+            Todavía no hay vacantes con al menos 40 % de coincidencia. Completa tu perfil y sube tu CV para mejorar tus resultados.
+          </p>
+        )}
       </section>
 
       {/* Flujo compacto en 3 pasos */}

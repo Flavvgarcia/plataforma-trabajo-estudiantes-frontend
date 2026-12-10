@@ -35,16 +35,23 @@ export function VacanteDetailClient({
   );
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialVacante) return;
     let active = true;
-    fetchVacanteById(vacanteId).then((data) => {
-      if (!active) return;
-      setVacante(data);
-      setGaps(data?.coincidencia.gaps ?? []);
-      setLoading(false);
-    });
+    fetchVacanteById(vacanteId)
+      .then((data) => {
+        if (!active) return;
+        setVacante(data);
+        setGaps(data?.coincidencia.gaps ?? []);
+      })
+      .catch((e: unknown) => {
+        if (active) setErrorCarga(e instanceof Error ? e.message : 'No se pudo cargar la vacante.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -61,6 +68,22 @@ export function VacanteDetailClient({
             <div className="h-24 rounded-xl bg-[#E4E3F1]/70" />
             <div className="h-24 rounded-xl bg-[#E4E3F1]/70" />
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (errorCarga) {
+    return (
+      <div className="min-h-screen bg-[#F7F6FC] px-4 py-8 sm:px-6 lg:px-8">
+        <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-8 text-center text-[#7A271A]">
+          <p className="font-semibold">{errorCarga}</p>
+          <Link
+            href="/vacantes"
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-semibold text-white hover:bg-[#2E2785]"
+          >
+            Volver a vacantes
+          </Link>
         </div>
       </div>
     );

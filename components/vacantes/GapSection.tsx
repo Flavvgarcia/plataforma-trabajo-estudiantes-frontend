@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AlertCircle, Check } from 'lucide-react';
 import type { GapItem, HabilidadCoincidente } from './data/types';
 
@@ -107,6 +108,25 @@ export function GapSection({
                 <p className="mt-1.5 text-xs leading-relaxed text-[#4A4A68]">
                   {gap.motivo_vacante}
                 </p>
+                {gap.cursos_sugeridos && gap.cursos_sugeridos.length > 0 ? (
+                  <div className="mt-2.5 border-t border-[#F1D3AE] pt-2">
+                    <p className="text-[11px] font-semibold text-[#7A4B00]">
+                      Ciérrala con:
+                    </p>
+                    <ul className="mt-1 space-y-1">
+                      {gap.cursos_sugeridos.map((curso) => (
+                        <li key={curso.id_externo}>
+                          <Link
+                            href={`/mis-cursos?curso=${encodeURIComponent(curso.id_externo)}`}
+                            className="text-xs font-semibold text-[#3730A3] underline-offset-2 hover:underline"
+                          >
+                            {curso.titulo}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
             );
           })}

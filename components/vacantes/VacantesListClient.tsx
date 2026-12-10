@@ -1,22 +1,14 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { VacanteCard } from './VacanteCard';
-import { fetchVacantes } from './data/vacantesService';
+import { fetchVacantes, type FiltrosVacantes } from './data/vacantesService';
 import {
   DesktopVacanteFilters,
   MobileVacanteFilters,
   type VacanteFilterState,
 } from './VacanteFilters';
-import {
-  MODALIDAD_LABELS,
-  TIPO_VACANTE_LABELS,
-  type VacanteConCoincidencia,
-} from './data/types';
-
-interface VacantesListClientProps {
-  initialVacantes?: VacanteConCoincidencia[];
-}
+import type { VacanteConCoincidencia } from './data/types';
 
 const INITIAL_FILTERS: VacanteFilterState = {
   ubicacion: '',
@@ -24,42 +16,70 @@ const INITIAL_FILTERS: VacanteFilterState = {
   tipo: 'todos',
 };
 
-function normalizeText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+/** Espera a que el usuario deje de escribir antes de consultar al backend. */
+function useDiferido<T>(valor: T, ms = 400): T {
+  const [diferido, setDiferido] = useState(valor);
+  useEffect(() => {
+    const t = window.setTimeout(() => setDiferido(valor), ms);
+    return () => window.clearTimeout(t);
+  }, [valor, ms]);
+  return diferido;
 }
 
-function tokenize(value: string): string[] {
-  const normalized = normalizeText(value);
-  return normalized ? normalized.split(' ') : [];
-}
-
-export function VacantesListClient({
-  initialVacantes = [],
-}: VacantesListClientProps) {
-  const [vacantes, setVacantes] =
-    useState<VacanteConCoincidencia[]>(initialVacantes);
-  const [loading, setLoading] = useState(initialVacantes.length === 0);
+export function VacantesListClient() {
+  const [vacantes, setVacantes] = useState<VacanteConCoincidencia[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [cargandoMas, setCargandoMas] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<VacanteFilterState>(INITIAL_FILTERS);
+  const [intento, setIntento] = useState(0);
   const searchInputId = useId();
 
+  const queryDiferida = useDiferido(query);
+  const ubicacionDiferida = useDiferido(filters.ubicacion);
+  const modalidad = filters.modalidades[0];
+  const tipo = filters.tipo === 'todos' ? undefined : filters.tipo;
+
+  const filtros = useMemo<FiltrosVacantes>(
+    () => ({ q: queryDiferida, ubicacion: ubicacionDiferida, modalidad, tipo }),
+    [queryDiferida, ubicacionDiferida, modalidad, tipo]
+  );
+
   useEffect(() => {
-    let active = true;
-    fetchVacantes().then(({ vacantes: data }) => {
-      if (!active) return;
-      setVacantes(data);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const control = new AbortController();
+    fetchVacantes(filtros, 1, control.signal)
+      .then((data) => {
+        setVacantes(data.vacantes);
+        setTotal(data.total);
+        setPagina(1);
+        setError(null);
+      })
+      .catch((e: unknown) => {
+        if (control.signal.aborted) return;
+        setError(e instanceof Error ? e.message : 'No se pudieron cargar las vacantes.');
+      })
+      .finally(() => {
+        if (!control.signal.aborted) setLoading(false);
+      });
+    return () => control.abort();
+  }, [filtros, intento]);
+
+  const cargarMas = useCallback(async () => {
+    setCargandoMas(true);
+    try {
+      const data = await fetchVacantes(filtros, pagina + 1);
+      setVacantes((prev) => [...prev, ...data.vacantes]);
+      setTotal(data.total);
+      setPagina(data.pagina);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudieron cargar más vacantes.');
+    } finally {
+      setCargandoMas(false);
+    }
+  }, [filtros, pagina]);
 
   const hasActiveFilters =
     query.trim().length > 0 ||
@@ -72,52 +92,8 @@ export function VacantesListClient({
     setFilters(INITIAL_FILTERS);
   };
 
-  const filteredVacantes = useMemo(() => {
-    const queryTokens = tokenize(query);
-    const locTokens = tokenize(filters.ubicacion);
-
-    return vacantes
-      .filter((v) => {
-        if (filters.modalidades.length > 0) {
-          if (!filters.modalidades.includes(v.modalidad)) return false;
-        }
-
-        if (filters.tipo !== 'todos' && v.tipo !== filters.tipo) {
-          return false;
-        }
-
-        if (locTokens.length > 0) {
-          const locationHaystack = normalizeText(`${v.ciudad} ${v.estado_mx}`);
-          if (!locTokens.every((token) => locationHaystack.includes(token))) {
-            return false;
-          }
-        }
-
-        if (queryTokens.length > 0) {
-          const haystack = normalizeText(
-            [
-              v.titulo,
-              v.resumen,
-              v.empresa.nombre,
-              v.fuente.nombre,
-              v.ciudad,
-              v.estado_mx,
-              MODALIDAD_LABELS[v.modalidad],
-              TIPO_VACANTE_LABELS[v.tipo],
-              ...v.carreras,
-              ...v.coincidencia.habilidades_coincidentes.map((h) => h.nombre),
-              ...v.coincidencia.gaps.map((g) => g.nombre),
-            ].join(' ')
-          );
-          if (!queryTokens.every((token) => haystack.includes(token))) {
-            return false;
-          }
-        }
-
-        return true;
-      })
-      .sort((a, b) => b.coincidencia.porcentaje - a.coincidencia.porcentaje);
-  }, [vacantes, query, filters]);
+  const filteredVacantes = vacantes;
+  const hayMas = vacantes.length < total;
 
   return (
     <div className="min-h-screen bg-[#F7F6FC] text-[#12122B]">
@@ -171,12 +147,26 @@ export function VacantesListClient({
               />
 
               <p role="status" aria-live="polite" className="sr-only">
-                {filteredVacantes.length === 1
+                {total === 1
                   ? 'Se encontró 1 vacante'
-                  : `Se encontraron ${filteredVacantes.length} vacantes`}
+                  : `Se encontraron ${total} vacantes`}
               </p>
 
-              {loading ? (
+              {error ? (
+                <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
+                  <p className="font-semibold">{error}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoading(true);
+                      setIntento((n) => n + 1);
+                    }}
+                    className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#3730A3] px-4 font-semibold text-white hover:bg-[#2E2785]"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+              ) : loading ? (
                 <div className="space-y-3.5" aria-busy="true">
                   {[0, 1, 2].map((i) => (
                     <div
@@ -190,6 +180,21 @@ export function VacantesListClient({
                   {filteredVacantes.map((vacante) => (
                     <VacanteCard key={vacante.id} vacante={vacante} />
                   ))}
+                  <p className="pt-1 text-center text-xs text-[#4A4A68]">
+                    Mostrando {vacantes.length} de {total} vacantes
+                  </p>
+                  {hayMas ? (
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        onClick={cargarMas}
+                        disabled={cargandoMas}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-5 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-60"
+                      >
+                        {cargandoMas ? 'Cargando…' : 'Cargar más vacantes'}
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <div className="rounded-2xl border border-[#E4E3F1] bg-white p-8 text-center">

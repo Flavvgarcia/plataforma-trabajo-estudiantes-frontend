@@ -28,6 +28,8 @@ export interface GapItem {
   estado: EstadoGap;
   marcado_incorrecto: boolean;
   evidencia: string | null;
+  /** Cursos de Talented que cierran esta brecha. */
+  cursos_sugeridos?: Array<{ id_externo: string; titulo: string }>;
 }
 
 export interface VacanteConCoincidencia {

@@ -1,5 +1,4 @@
-import { getStoredAccessToken } from '@/components/auth/authService';
-import mockVacantesData from './mockVacantes.json';
+import { apiFetch, apiJson, ApiError, cuerpoJson } from '@/lib/api';
 import type {
   CategoriaHabilidad,
   EstadoGap,
@@ -12,10 +11,17 @@ import type {
   VacanteConCoincidencia,
 } from './types';
 
-const API_URL = '/api';
+const ESTADOS_MX = [
+  'aguascalientes', 'baja california', 'baja california sur', 'campeche', 'chiapas', 'chihuahua',
+  'ciudad de mexico', 'cdmx', 'coahuila', 'colima', 'durango', 'estado de mexico', 'guanajuato',
+  'guerrero', 'hidalgo', 'jalisco', 'mexico', 'michoacan', 'morelos', 'nayarit', 'nuevo leon',
+  'oaxaca', 'puebla', 'queretaro', 'quintana roo', 'san luis potosi', 'sinaloa', 'sonora',
+  'tabasco', 'tamaulipas', 'tlaxcala', 'veracruz', 'yucatan', 'zacatecas',
+];
 
-export const mockVacantes: VacanteConCoincidencia[] =
-  mockVacantesData as VacanteConCoincidencia[];
+function sinAcentos(texto: string): string {
+  return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 
 interface VacanteApiItem {
   id: string;
@@ -65,13 +71,14 @@ interface CoincidenciaApi {
     nivel_requerido_texto: string | null;
     estado: EstadoGap;
     marcado_incorrecto: boolean;
+    cursos_sugeridos?: Array<{
+      curso_id_externo: string;
+      titulo: string;
+      nivel_acreditado: number | null;
+    }>;
   }>;
 }
 
-function authHeaders(): HeadersInit {
-  const token = getStoredAccessToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
 
 function inferFuenteTipo(nombre: string, explicit?: TipoFuente): TipoFuente {
   if (explicit) return explicit;
@@ -112,6 +119,10 @@ function mapVacanteBase(
         estado: b.estado,
         marcado_incorrecto: b.marcado_incorrecto,
         evidencia: null,
+        cursos_sugeridos: (b.cursos_sugeridos ?? []).map((c) => ({
+          id_externo: c.curso_id_externo,
+          titulo: c.titulo,
+        })),
       }))
     : [];
 
@@ -151,57 +162,79 @@ function mapVacanteBase(
   };
 }
 
-export async function fetchVacantes(): Promise<{
-  vacantes: VacanteConCoincidencia[];
-  fromApi: boolean;
-}> {
-  try {
-    const res = await fetch(
-      `${API_URL}/vacantes?ordenar=coincidencia&por_pagina=50`,
-      { headers: authHeaders(), cache: 'no-store' }
-    );
-    if (!res.ok) {
-      return { vacantes: getVacantes(), fromApi: false };
-    }
-    const data = (await res.json()) as { vacantes?: VacanteApiItem[] };
-    const list = (data.vacantes ?? []).map((v) => mapVacanteBase(v));
-    return { vacantes: list, fromApi: true };
-  } catch {
-    return { vacantes: getVacantes(), fromApi: false };
-  }
+export interface FiltrosVacantes {
+  q?: string;
+  ubicacion?: string;
+  modalidad?: Modalidad;
+  tipo?: TipoVacante;
 }
 
+export interface PaginaVacantes {
+  vacantes: VacanteConCoincidencia[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+
+export const VACANTES_POR_PAGINA = 20;
+
+/** Vacantes vigentes con los filtros del backend, ordenadas por coincidencia. */
+export async function fetchVacantes(
+  filtros: FiltrosVacantes = {},
+  pagina = 1,
+  signal?: AbortSignal
+): Promise<PaginaVacantes> {
+  const params = new URLSearchParams({
+    ordenar: 'coincidencia',
+    pagina: String(pagina),
+    por_pagina: String(VACANTES_POR_PAGINA),
+  });
+  if (filtros.q?.trim()) params.set('q', filtros.q.trim());
+  if (filtros.modalidad) params.set('modalidad', filtros.modalidad);
+  if (filtros.tipo) params.set('tipo', filtros.tipo);
+  const ubicacion = filtros.ubicacion?.trim();
+  if (ubicacion) {
+    // Un solo campo de ubicación: si es un estado se filtra por estado; si no, por ciudad.
+    params.set(ESTADOS_MX.includes(sinAcentos(ubicacion)) ? 'estado_mx' : 'ciudad', ubicacion);
+  }
+  const data = await apiJson<{
+    total: number;
+    pagina: number;
+    por_pagina: number;
+    vacantes: VacanteApiItem[];
+  }>(`/vacantes?${params}`, { signal }, 'No se pudieron cargar las vacantes.');
+  return {
+    vacantes: data.vacantes.map((v) => mapVacanteBase(v)),
+    total: data.total,
+    pagina: data.pagina,
+    porPagina: data.por_pagina,
+  };
+}
+
+/** Las vacantes con mayor coincidencia con el perfil del estudiante. */
+export async function fetchRecomendadas(limite = 3, minimo = 40): Promise<VacanteConCoincidencia[]> {
+  const data = await apiJson<VacanteApiItem[]>(
+    `/coincidencias/recomendadas?limite=${limite}&minimo=${minimo}`,
+    {},
+    'No se pudieron cargar tus recomendaciones.'
+  );
+  return data.map((v) => mapVacanteBase(v));
+}
+
+/** Detalle con coincidencia y brechas. `null` si la vacante no existe. */
 export async function fetchVacanteById(
   id: string
 ): Promise<VacanteConCoincidencia | null> {
-  try {
-    const headers = authHeaders();
-    const [detailRes, matchRes] = await Promise.all([
-      fetch(`${API_URL}/vacantes/${encodeURIComponent(id)}`, {
-        headers,
-        cache: 'no-store',
-      }),
-      fetch(`${API_URL}/vacantes/${encodeURIComponent(id)}/coincidencia`, {
-        headers,
-        cache: 'no-store',
-      }).catch(() => null),
-    ]);
-
-    if (detailRes.status === 404) return null;
-    if (!detailRes.ok) {
-      return getVacanteById(id) ?? null;
-    }
-
-    const detail = (await detailRes.json()) as VacanteApiItem;
-    const match =
-      matchRes && matchRes.ok
-        ? ((await matchRes.json()) as CoincidenciaApi)
-        : null;
-
-    return mapVacanteBase(detail, match);
-  } catch {
-    return getVacanteById(id) ?? null;
-  }
+  const ruta = `/vacantes/${encodeURIComponent(id)}`;
+  const [detalle, coincidencia] = await Promise.all([
+    apiFetch(ruta),
+    apiFetch(`${ruta}/coincidencia`).catch(() => null),
+  ]);
+  if (detalle.status === 404) return null;
+  if (!detalle.ok) throw new ApiError('No se pudo cargar la vacante.', detalle.status);
+  const datos = (await detalle.json()) as VacanteApiItem;
+  const match = coincidencia && coincidencia.ok ? ((await coincidencia.json()) as CoincidenciaApi) : null;
+  return mapVacanteBase(datos, match);
 }
 
 export async function marcarBrechaIncorrecta(
@@ -209,16 +242,9 @@ export async function marcarBrechaIncorrecta(
   incorrecta = true
 ): Promise<{ id: string; estado: EstadoGap; marcado_incorrecto: boolean } | null> {
   try {
-    const res = await fetch(
-      `${API_URL}/coincidencias/brechas/${encodeURIComponent(gapId)}`,
-      {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authHeaders(),
-        },
-        body: JSON.stringify({ incorrecta }),
-      }
+    const res = await apiFetch(
+      `/coincidencias/brechas/${encodeURIComponent(gapId)}`,
+      cuerpoJson({ incorrecta }, 'PATCH')
     );
     if (!res.ok) return null;
     return (await res.json()) as {
@@ -229,14 +255,4 @@ export async function marcarBrechaIncorrecta(
   } catch {
     return null;
   }
-}
-
-export function getVacantes(): VacanteConCoincidencia[] {
-  return [...mockVacantes].sort(
-    (a, b) => b.coincidencia.porcentaje - a.coincidencia.porcentaje
-  );
-}
-
-export function getVacanteById(id: string): VacanteConCoincidencia | undefined {
-  return mockVacantes.find((v) => v.id === id);
 }

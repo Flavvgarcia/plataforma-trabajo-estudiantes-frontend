@@ -22,7 +22,12 @@ interface VacanteFiltersProps {
   hasActiveFilters: boolean;
 }
 
-const MODALIDADES: Modalidad[] = ['remoto', 'hibrido', 'presencial'];
+// El backend filtra por una sola modalidad a la vez.
+const MODALIDADES: Array<Modalidad | 'todas'> = ['todas', 'remoto', 'hibrido', 'presencial'];
+
+function etiquetaModalidad(mod: Modalidad | 'todas'): string {
+  return mod === 'todas' ? 'Todas' : MODALIDAD_LABELS[mod];
+}
 const TIPOS: Array<{ value: TipoVacante | 'todos'; label: string }> = [
   { value: 'todos', label: 'Todos' },
   { value: 'residencia', label: TIPO_VACANTE_LABELS.residencia },
@@ -41,13 +46,10 @@ export function DesktopVacanteFilters({
   const ubicacionId = useId();
   const radioName = useId();
 
-  const toggleModalidad = (mod: Modalidad) => {
-    const exists = filters.modalidades.includes(mod);
-    const modalidades = exists
-      ? filters.modalidades.filter((m) => m !== mod)
-      : [...filters.modalidades, mod];
-    onChange({ ...filters, modalidades });
+  const elegirModalidad = (mod: Modalidad | 'todas') => {
+    onChange({ ...filters, modalidades: mod === 'todas' ? [] : [mod] });
   };
+  const modalidadActual: Modalidad | 'todas' = filters.modalidades[0] ?? 'todas';
 
   return (
     <aside
@@ -106,23 +108,23 @@ export function DesktopVacanteFilters({
           <div className="mt-2.5 space-y-2.5">
             {MODALIDADES.map((mod) => {
               const id = `${ubicacionId}-mod-${mod}`;
-              const checked = filters.modalidades.includes(mod);
+              const checked = modalidadActual === mod;
               return (
                 <div key={mod} className="flex items-center gap-2.5">
                   <input
                     id={id}
                     name="modalidad"
-                    type="checkbox"
+                    type="radio"
                     value={mod}
                     checked={checked}
-                    onChange={() => toggleModalidad(mod)}
-                    className="h-4.5 w-4.5 cursor-pointer rounded border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    onChange={() => elegirModalidad(mod)}
+                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
                   />
                   <label
                     htmlFor={id}
                     className="cursor-pointer text-sm font-medium text-[#12122B]"
                   >
-                    {MODALIDAD_LABELS[mod]}
+                    {etiquetaModalidad(mod)}
                   </label>
                 </div>
               );
@@ -176,13 +178,10 @@ export function MobileVacanteFilters({
     setOpenPanel((current) => (current === panel ? null : panel));
   };
 
-  const toggleModalidad = (mod: Modalidad) => {
-    const exists = filters.modalidades.includes(mod);
-    const modalidades = exists
-      ? filters.modalidades.filter((m) => m !== mod)
-      : [...filters.modalidades, mod];
-    onChange({ ...filters, modalidades });
+  const elegirModalidad = (mod: Modalidad | 'todas') => {
+    onChange({ ...filters, modalidades: mod === 'todas' ? [] : [mod] });
   };
+  const modalidadActual: Modalidad | 'todas' = filters.modalidades[0] ?? 'todas';
 
   const pillClasses = (isActive: boolean, isOpen: boolean) =>
     `inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] ${
@@ -220,9 +219,7 @@ export function MobileVacanteFilters({
         >
           <span>
             Modalidad
-            {filters.modalidades.length > 0
-              ? ` (${filters.modalidades.length})`
-              : ''}
+            {filters.modalidades[0] ? `: ${MODALIDAD_LABELS[filters.modalidades[0]]}` : ''}
           </span>
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -302,17 +299,17 @@ export function MobileVacanteFilters({
                       <input
                         id={id}
                         name="modalidad_movil"
-                        type="checkbox"
+                        type="radio"
                         value={mod}
-                        checked={filters.modalidades.includes(mod)}
-                        onChange={() => toggleModalidad(mod)}
-                        className="h-5 w-5 cursor-pointer rounded border-[#6B6A8A] accent-[#3730A3]"
+                        checked={modalidadActual === mod}
+                        onChange={() => elegirModalidad(mod)}
+                        className="h-5 w-5 cursor-pointer border-[#6B6A8A] accent-[#3730A3]"
                       />
                       <label
                         htmlFor={id}
                         className="cursor-pointer text-sm font-medium text-[#12122B]"
                       >
-                        {MODALIDAD_LABELS[mod]}
+                        {etiquetaModalidad(mod)}
                       </label>
                     </div>
                   );
