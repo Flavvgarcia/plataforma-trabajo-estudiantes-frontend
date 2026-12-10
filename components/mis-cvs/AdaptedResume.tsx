@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ResumeCard from "./ResumeCard";
 import ResumeDownloads from "./ResumeDownloads";
+import ResumeEditor from "./ResumeEditor";
 import { joinFields, type Resume, type ResumeSummary } from "./resume";
-import { approveResume, createResume, listResumes, readResume, readVacancyTitle, ResumeError } from "./resumeApi";
+import { approveResume, createResume, deleteResume, listResumes, readResume, readVacancyTitle, ResumeError, updateResume } from "./resumeApi";
 
 const primary = "min-h-12 rounded-xl bg-[#3930aa] px-4 text-sm font-bold text-white enabled:hover:bg-[#292179] disabled:opacity-60";
 const secondary = "min-h-12 rounded-xl border-2 border-[#3930aa] bg-white px-4 text-sm font-bold text-[#3930aa] enabled:hover:bg-[#eeedfc] disabled:opacity-50";
@@ -26,6 +27,8 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ResumeError | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const lock = useRef(false);
 
   useEffect(() => {
@@ -72,6 +75,24 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
       const approved = await approveResume(current.id);
       setCv(approved);
       setHistory(items => items.map(item => item.id === approved.id ? approved : item));
+    });
+  }
+
+  function save(current: Resume, contenido: Resume["contenido"]) {
+    return run(async () => {
+      const updated = await updateResume(current.id, contenido);
+      setCv(updated);
+      setEditing(false);
+    });
+  }
+
+  function remove(current: Resume) {
+    return run(async () => {
+      await deleteResume(current.id);
+      const rest = history.filter(item => item.id !== current.id);
+      setHistory(rest);
+      setCv(rest[0] ? await readResume(rest[0].id) : null);
+      setConfirmDelete(false);
     });
   }
 
@@ -122,13 +143,25 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
                 <strong>Generado desde tu perfil.</strong> Revisa los datos antes de aprobar.{" "}
                 <Link href="/mi-perfil" className="font-bold text-[#3930aa] underline">Ver mi perfil</Link>
               </aside>
-              <ResumeCard cv={cv} />
+              {editing && cv.estado === "borrador"
+                ? <ResumeEditor cv={cv} busy={busy} onGuardar={contenido => save(cv, contenido)} onCancelar={() => setEditing(false)} />
+                : <ResumeCard cv={cv} />}
               <div role="group" aria-label="Acciones del CV" aria-busy={busy} className="grid gap-3 min-[901px]:col-start-2 min-[901px]:row-start-2">
                 <button disabled={busy || cv.estado !== "borrador"} onClick={() => approve(cv)} className={primary}>
                   {cv.estado === "aprobado" ? "✓ CV aprobado" : "Aprobar"}
                 </button>
+                {cv.estado === "borrador" && !editing && <button disabled={busy} onClick={() => setEditing(true)} className={secondary}>Editar borrador</button>}
                 <button disabled={busy} onClick={() => generate(cv.vacante_id)} className={secondary}>Generar nueva versión</button>
                 <ResumeDownloads cv={cv} busy={busy} onDownload={run} />
+                {!confirmDelete
+                  ? <button disabled={busy} onClick={() => setConfirmDelete(true)} className="min-h-11 text-sm font-bold text-[#b42318] hover:underline">Borrar esta versión</button>
+                  : <div role="alertdialog" aria-labelledby="borrar-cv" className="rounded-xl border border-[#b42318] bg-[#fef2f2] p-3 text-sm">
+                      <p id="borrar-cv" className="font-semibold text-[#7a271a]">¿Borrar la versión {cv.version}? No se puede deshacer.</p>
+                      <div className="mt-2 flex gap-2">
+                        <button disabled={busy} onClick={() => remove(cv)} className="rounded-lg bg-[#b42318] px-3 py-1.5 font-semibold text-white">Sí, borrar</button>
+                        <button onClick={() => setConfirmDelete(false)} className="rounded-lg border border-[#c7c5df] bg-white px-3 py-1.5 font-semibold">Cancelar</button>
+                      </div>
+                    </div>}
               </div>
             </div>
           </>
