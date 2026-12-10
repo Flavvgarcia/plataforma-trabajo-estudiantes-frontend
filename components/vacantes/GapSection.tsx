@@ -18,16 +18,17 @@ export function GapSection({
       <section aria-labelledby="heading-coincides">
         <h2
           id="heading-coincides"
-          className="text-base font-bold text-tinta sm:text-lg"
-          style={{
-            fontFamily:
-              'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
-          }}
+          className="text-[17px]! font-bold text-tinta"
         >
           Por qué coincides
         </h2>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {habilidadesCoincidentes.length === 0 ? (
+          <p className="mt-2 rounded-xl border border-dashed border-linea bg-white p-4 text-[13px] text-pizarra">
+            Aún no tienes habilidades que pida esta vacante. Agrégalas en tu perfil o sube tu CV.
+          </p>
+        ) : null}
+        <div className="mt-3 grid grid-cols-2 gap-3 empty:hidden sm:grid-cols-3">
           {habilidadesCoincidentes.map((hab) => (
             <div
               key={hab.habilidad_id}
@@ -39,7 +40,7 @@ export function GapSection({
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
                   strokeWidth={2.5}
                 />
-                <h3 className="text-sm font-bold text-tinta">
+                <h3 className="text-sm! font-bold text-tinta [font-family:var(--font-body)]">
                   {hab.nombre}
                 </h3>
               </div>
@@ -55,15 +56,12 @@ export function GapSection({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="heading-falta"
-            className="text-base font-bold text-tinta sm:text-lg"
-            style={{
-              fontFamily:
-                'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
-            }}
+            className="text-[17px]! font-bold text-tinta"
           >
             Lo que te falta
           </h2>
 
+          {gaps.length > 0 ? (
           <button
             type="button"
             onClick={onOpenReport}
@@ -74,13 +72,21 @@ export function GapSection({
               Reportar / Aportar evidencia
             </span>
           </button>
+          ) : null}
         </div>
 
-        <p className="mt-1 text-xs text-pizarra sm:text-sm">
-          La vacante lo pide, pero tu perfil aún no lo demuestra.
-        </p>
+        {gaps.length > 0 ? (
+          <p className="mt-1 text-xs text-pizarra sm:text-sm">
+            La vacante lo pide, pero tu perfil aún no lo demuestra.
+          </p>
+        ) : null}
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {gaps.length === 0 ? (
+          <p className="mt-2 rounded-xl border border-[#52B788] bg-[#EFFAF3] p-4 text-[13px] font-medium text-[#05603A]">
+            No te falta ninguna habilidad de las que pide esta vacante.
+          </p>
+        ) : null}
+        <div className="mt-3 grid grid-cols-1 gap-3 empty:hidden sm:grid-cols-3">
           {gaps.map((gap) => {
             const isDisputado = gap.estado === 'disputado';
             return (
@@ -95,7 +101,7 @@ export function GapSection({
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
                       strokeWidth={2.2}
                     />
-                    <h3 className="text-sm font-bold text-tinta">
+                    <h3 className="text-sm! font-bold text-tinta [font-family:var(--font-body)]">
                       {gap.nombre}
                     </h3>
                   </div>

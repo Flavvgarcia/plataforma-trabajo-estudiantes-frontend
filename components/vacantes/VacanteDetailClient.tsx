@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Clock, FileText, GraduationCap, MapPin } from 'lucide-react';
 import { CircularMatchBadge } from './CircularMatchBadge';
 import { GapSection } from './GapSection';
 import { ReportarGapDrawer } from './ReportarGapDrawer';
@@ -10,8 +10,10 @@ import {
   fetchVacanteById,
   marcarBrechaIncorrecta,
 } from './data/vacantesService';
+import { diasParaVencer } from './VacanteCard';
 import {
   MODALIDAD_LABELS,
+  TIPO_VACANTE_LABELS,
   type GapItem,
   type ReporteGapPayload,
   type VacanteConCoincidencia,
@@ -58,24 +60,12 @@ export function VacanteDetailClient({
   }, [vacanteId, initialVacante]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-fondo px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl animate-pulse space-y-6">
-          <div className="h-8 w-64 rounded-lg bg-linea" />
-          <div className="h-40 rounded-2xl border border-linea bg-white p-5" />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="h-24 rounded-xl bg-linea/70" />
-            <div className="h-24 rounded-xl bg-linea/70" />
-            <div className="h-24 rounded-xl bg-linea/70" />
-          </div>
-        </div>
-      </div>
-    );
+    return <VacanteDetalleEsqueleto />;
   }
 
   if (errorCarga) {
     return (
-      <div className="min-h-screen bg-fondo px-4 py-8 sm:px-6 lg:px-8">
+      <div className="py-6">
         <div role="alert" className="mx-auto max-w-2xl rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-8 text-center text-[#7A271A]">
           <p className="font-semibold">{errorCarga}</p>
           <Link
@@ -91,9 +81,9 @@ export function VacanteDetailClient({
 
   if (!vacante) {
     return (
-      <div className="min-h-screen bg-fondo px-4 py-8 sm:px-6 lg:px-8">
+      <div className="py-6">
         <div className="mx-auto max-w-2xl rounded-2xl border border-linea bg-white p-8 text-center">
-          <h1 className="text-lg font-bold text-tinta">
+          <h1 className="text-[18px]! font-bold text-tinta">
             Vacante no encontrada
           </h1>
           <p className="mt-2 text-sm text-pizarra">
@@ -112,8 +102,15 @@ export function VacanteDetailClient({
 
   const cvHref = { pathname: '/mis-cvs', query: { vacante_id: vacante.id } };
   const openGapsCount = gaps.filter((g) => g.estado === 'abierto').length;
-  const ubicacionTexto =
-    vacante.modalidad === 'remoto' ? 'Remoto' : vacante.ciudad;
+  const lugar =
+    vacante.modalidad === 'remoto'
+      ? 'Remoto'
+      : [vacante.ciudad, vacante.estado_mx].filter(Boolean).join(', ');
+  const dias = diasParaVencer(vacante.vence_en);
+  const publicada = new Date(vacante.publicada_en);
+  const cursoSugerido = gaps.find((g) => g.estado === 'abierto' && g.cursos_sugeridos?.length)?.cursos_sugeridos?.[0];
+  const cursoHref = cursoSugerido ? `/mis-cursos?curso=${encodeURIComponent(cursoSugerido.id_externo)}` : '/mis-cursos';
+  const esDirecta = vacante.fuente.tipo === 'directa';
 
   const handleSubmitReport = async (payload: ReporteGapPayload) => {
     await Promise.all(
@@ -141,38 +138,14 @@ export function VacanteDetailClient({
     setIsReportOpen(false);
     setStatusMessage(
       payload.gapIds.length === 1
-        ? 'Reporte enviado. Un administrador revisará el gap seleccionado.'
-        : `Reporte enviado para ${payload.gapIds.length} gaps. Un administrador los revisará.`
+        ? 'Listo: marcamos ese gap como «en revisión».'
+        : `Listo: marcamos ${payload.gapIds.length} gaps como «en revisión».`
     );
   };
 
   return (
-    <div className="min-h-screen bg-fondo text-tinta">
-      <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-        <header className="mb-5 flex items-center gap-3 lg:mb-6 lg:flex-col lg:items-start lg:gap-2">
-          <Link
-            href="/vacantes"
-            aria-label="Volver a vacantes"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-pizarra transition hover:bg-tinte hover:text-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca lg:px-0 lg:hover:bg-transparent"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Volver a vacantes</span>
-          </Link>
-
-          <h1
-            className="text-xl font-bold tracking-tight text-tinta sm:text-2xl lg:text-3xl"
-            style={{
-              fontFamily:
-                'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
-            }}
-          >
-            <span className="lg:hidden">Detalle de la vacante</span>
-            <span className="hidden lg:inline">
-              Detalle de la vacante y gaps
-            </span>
-          </h1>
-        </header>
-
+    <div className="text-tinta">
+      <div className="mx-auto w-full max-w-6xl py-2 lg:py-4">
         {statusMessage && (
           <div
             role="status"
@@ -192,126 +165,110 @@ export function VacanteDetailClient({
 
         <div className="lg:grid lg:grid-cols-[1fr_300px] lg:items-start lg:gap-6">
           <div className="space-y-6">
-            <section
-              aria-label="Resumen de la vacante"
-              className="rounded-2xl border border-linea bg-white p-5"
-            >
+            <section aria-labelledby="vacante-titulo" className="rounded-3xl border border-linea bg-white p-5 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                  <h2
-                    className="text-lg font-bold leading-snug text-tinta sm:text-xl"
-                    style={{
-                      fontFamily:
-                        'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
-                    }}
-                  >
+                  <Link href={`/empresas/${vacante.empresa.id}`} className="text-[14px] font-semibold text-pizarra hover:text-marca hover:underline">
+                    {vacante.empresa.nombre}
+                  </Link>
+                  <h1 id="vacante-titulo" className="mt-0.5 text-[22px]! font-bold leading-tight tracking-tight sm:text-[26px]!">
                     {vacante.titulo}
-                  </h2>
-                  <p className="mt-1 text-sm text-pizarra">
-                    {vacante.empresa.nombre} · {ubicacionTexto} ·{' '}
-                    {MODALIDAD_LABELS[vacante.modalidad]}
-                  </p>
+                  </h1>
                 </div>
-                <CircularMatchBadge
-                  porcentaje={vacante.coincidencia.porcentaje}
-                  size={58}
-                />
+                <CircularMatchBadge porcentaje={vacante.coincidencia.porcentaje} size={64} />
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-pizarra">
-                {vacante.resumen}
-              </p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-tinte px-2.5 py-1 text-xs font-semibold text-marca">{MODALIDAD_LABELS[vacante.modalidad]}</span>
+                <span className="rounded-full bg-tinte px-2.5 py-1 text-xs font-semibold text-marca">{TIPO_VACANTE_LABELS[vacante.tipo]}</span>
+                {vacante.carreras.slice(0, 3).map((c) => (
+                  <span key={c} className="rounded-full border border-linea px-2.5 py-1 text-xs font-semibold text-pizarra">{c}</span>
+                ))}
+              </div>
 
-              <div className="mt-3">
+              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[13px] text-pizarra">
+                {lugar ? (
+                  <li className="inline-flex items-center gap-1.5"><MapPin size={15} aria-hidden="true" /> {lugar}</li>
+                ) : null}
+                {!Number.isNaN(publicada.getTime()) ? (
+                  <li className="inline-flex items-center gap-1.5">
+                    <CalendarDays size={15} aria-hidden="true" /> Publicada el {publicada.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}
+                  </li>
+                ) : null}
+                {dias !== null && dias >= 0 ? (
+                  <li className={`inline-flex items-center gap-1.5 ${dias <= 5 ? 'font-semibold text-[#B54708]' : ''}`}>
+                    <Clock size={15} aria-hidden="true" /> {dias === 0 ? 'Vence hoy' : `Vence en ${dias} ${dias === 1 ? 'día' : 'días'}`}
+                  </li>
+                ) : null}
+              </ul>
+
+              {vacante.resumen ? (
+                <p className="mt-4 whitespace-pre-line text-[14.5px] leading-relaxed text-tinta">{vacante.resumen}</p>
+              ) : null}
+
+              <div className="mt-5 flex flex-col gap-2 border-t border-linea pt-4 sm:flex-row sm:items-center">
                 <a
                   href={vacante.enlace_aplicar}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded text-sm font-semibold text-marca underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-marca px-5 text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 >
-                  <span>Ver oferta completa</span>
+                  {esDirecta ? 'Postularme' : `Postularme en ${vacante.fuente.nombre}`}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
+                <p className="text-[12px] text-pizarra sm:ml-1">
+                  {esDirecta ? 'Publicada directamente en Talented.' : `Se abre la oferta original en ${vacante.fuente.nombre}.`}
+                </p>
               </div>
             </section>
 
             <GapSection
-              habilidadesCoincidentes={
-                vacante.coincidencia.habilidades_coincidentes
-              }
+              habilidadesCoincidentes={vacante.coincidencia.habilidades_coincidentes}
               gaps={gaps}
               onOpenReport={() => setIsReportOpen(true)}
             />
           </div>
 
-          <aside
-            aria-label="Acciones de coincidencia"
-            className="mt-6 space-y-4 lg:mt-0"
-          >
-            <div className="hidden rounded-2xl border border-linea bg-white p-5 lg:block">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6B6A8A]">
-                TU COINCIDENCIA
-              </p>
-              <p
-                className="mt-2 text-4xl font-extrabold tracking-tight text-marca"
-                style={{
-                  fontFamily:
-                    'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
-                }}
-              >
+          <aside aria-label="Tu coincidencia y siguientes pasos" className="mt-6 space-y-4 lg:sticky lg:top-6 lg:mt-0">
+            <div className="rounded-3xl border border-linea bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6B6A8A]">Tu coincidencia</p>
+              <p className="mt-1 text-4xl font-extrabold tracking-tight text-marca" style={{ fontFamily: 'var(--font-display), sans-serif' }}>
                 {vacante.coincidencia.porcentaje} %
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-pizarra">
+              <p className="mt-2 text-[13px] leading-relaxed text-pizarra">
                 {openGapsCount > 0
-                  ? `Cierra tus ${openGapsCount} ${
-                      openGapsCount === 1 ? 'gap' : 'gaps'
-                    } para ser el candidato ideal.`
-                  : 'Todos tus gaps están en revisión o cerrados.'}
+                  ? `Te ${openGapsCount === 1 ? 'falta 1 habilidad' : `faltan ${openGapsCount} habilidades`}. Ciérralas con un curso corto para subir tu coincidencia.`
+                  : 'No tienes brechas abiertas para esta vacante.'}
               </p>
 
               <div className="mt-4 space-y-2.5">
-                <Link
-                  href="/mis-cursos"
-                  className="flex min-h-11 w-full items-center justify-center rounded-xl bg-marca px-4 text-center text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
-                >
-                  Tomar curso rápido con IA
-                </Link>
+                {openGapsCount > 0 ? (
+                  <Link
+                    href={cursoHref}
+                    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-marca px-4 text-center text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
+                  >
+                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                    {cursoSugerido ? 'Tomar el curso sugerido' : 'Ver cursos'}
+                  </Link>
+                ) : null}
                 <Link
                   href={cvHref}
-                  className="flex min-h-11 w-full items-center justify-center rounded-xl border border-marca bg-white px-4 py-2 text-center text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-marca bg-white px-4 py-2 text-center text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 >
-                  Generar CV adaptado para esta vacante
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  Generar CV para esta vacante
                 </Link>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#D99B52] bg-[#FEF6EB] p-4 text-xs leading-relaxed text-tinta">
-              <strong className="font-bold">Generado por IA.</strong> Este
-              análisis puede contener errores. Usa{' '}
-              <span className="lg:hidden">«Reportar»</span>
-              <span className="hidden lg:inline">
-                «Reportar / Aportar evidencia»
-              </span>{' '}
-              si algo no es correcto.
-            </div>
-
-            <div className="space-y-2.5 pt-2 lg:hidden">
-              <Link
-                href="/mis-cursos"
-                className="flex min-h-12 w-full items-center justify-center rounded-xl bg-marca px-4 text-center text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
-              >
-                Tomar curso rápido con IA
-              </Link>
-              <Link
-                href={cvHref}
-                className="flex min-h-12 w-full items-center justify-center rounded-xl border border-marca bg-white px-4 py-2 text-center text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
-              >
-                Generar CV adaptado para esta vacante
-              </Link>
-            </div>
+            {gaps.length > 0 ? (
+              <div className="rounded-xl border border-[#D99B52] bg-[#FEF6EB] p-4 text-xs leading-relaxed text-tinta">
+                <strong className="font-bold">Calculado automáticamente.</strong> Si una brecha no es correcta (por ejemplo, sí tienes esa habilidad), usa «Reportar» en «Lo que te falta».
+              </div>
+            ) : null}
           </aside>
         </div>
-      </main>
+      </div>
 
       <ReportarGapDrawer
         isOpen={isReportOpen}
@@ -319,6 +276,57 @@ export function VacanteDetailClient({
         onClose={() => setIsReportOpen(false)}
         onSubmitReport={handleSubmitReport}
       />
+    </div>
+  );
+}
+
+/** Esqueleto con la forma del detalle, mientras carga. */
+export function VacanteDetalleEsqueleto() {
+  return (
+    <div aria-busy="true" className="mx-auto w-full max-w-6xl py-2 lg:py-4">
+      <span className="sr-only" role="status">Cargando la vacante…</span>
+      <div aria-hidden="true" className="lg:grid lg:grid-cols-[1fr_300px] lg:items-start lg:gap-6">
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-linea bg-white p-6">
+            <div className="flex items-start gap-4">
+              <div className="flex-1">
+                <div className="esqueleto h-3.5 w-32 rounded-full" />
+                <div className="esqueleto mt-3 h-6 w-3/4 rounded-lg" />
+              </div>
+              <div className="esqueleto h-16 w-16 rounded-full" />
+            </div>
+            <div className="mt-4 flex gap-1.5">
+              <div className="esqueleto h-6 w-20 rounded-full" />
+              <div className="esqueleto h-6 w-24 rounded-full" />
+            </div>
+            <div className="esqueleto mt-4 h-3.5 w-2/3 rounded-full" />
+            <div className="mt-5 space-y-2">
+              <div className="esqueleto h-3.5 w-full rounded-full" />
+              <div className="esqueleto h-3.5 w-11/12 rounded-full" />
+              <div className="esqueleto h-3.5 w-3/5 rounded-full" />
+            </div>
+            <div className="esqueleto mt-6 h-11 w-52 rounded-xl" />
+          </div>
+          <div>
+            <div className="esqueleto h-5 w-40 rounded-full" />
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-xl border border-linea bg-white p-4">
+                  <div className="esqueleto h-4 w-2/3 rounded-full" />
+                  <div className="esqueleto mt-2.5 h-3 w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="mt-6 rounded-3xl border border-linea bg-white p-5 lg:mt-0">
+          <div className="esqueleto h-3 w-28 rounded-full" />
+          <div className="esqueleto mt-3 h-9 w-24 rounded-lg" />
+          <div className="esqueleto mt-3 h-3 w-full rounded-full" />
+          <div className="esqueleto mt-5 h-11 w-full rounded-xl" />
+          <div className="esqueleto mt-2.5 h-11 w-full rounded-xl" />
+        </div>
+      </div>
     </div>
   );
 }
