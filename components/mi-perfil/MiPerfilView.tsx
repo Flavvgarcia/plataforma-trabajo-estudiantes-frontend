@@ -1,10 +1,7 @@
 "use client";
 
-import { Award, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AiAnalysisCard, type CvAnalysisStatus } from "./AiAnalysisCard";
-import { AiNoticeBanner } from "./AiNoticeBanner";
 import {
   assignHabilidad,
   createEstudio,
@@ -24,13 +21,11 @@ import {
   updateVisibility,
   uploadStudentCv,
 } from "./api";
-import { CvDropzone } from "./CvDropzone";
-import { ArrowLeftIcon } from "./icons";
-import {
-  PrivacySettingsCard,
-  type VisibilityToggleSection,
-} from "./PrivacySettingsCard";
-import { ProfileDataCards } from "./ProfileDataCards";
+import { EncabezadoPerfil, type SeccionPerfil } from "./EncabezadoPerfil";
+import { SeccionHabilidades } from "./Habilidades";
+import { PanelCv, type EstadoCv } from "./PanelCv";
+import { SeccionPrivacidad, SeccionResumen, type SeccionVisible } from "./Resumen";
+import { SeccionEstudios, SeccionExperiencia } from "./Trayectoria";
 import {
   type CambiosPerfilPayload,
   type CatalogHabilidad,
@@ -42,10 +37,11 @@ import {
   type ProfileErrorCode,
   type StudentProfile,
 } from "./types";
+import { Aviso } from "./ui";
 
 export function MiPerfilView() {
   const [profile, setProfile] = useState<StudentProfile>(EMPTY_PROFILE);
-  const [notesDraft, setNotesDraft] = useState("");
+  const [seccion, setSeccion] = useState<SeccionPerfil>("resumen");
   const [cvs, setCvs] = useState<CvArchivoItem[]>([]);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -54,8 +50,7 @@ export function MiPerfilView() {
     message: string;
   } | null>(null);
 
-  const [cvStatus, setCvStatus] = useState<CvAnalysisStatus>("idle");
-  const [cvProgress, setCvProgress] = useState<number>(0);
+  const [cvStatus, setCvStatus] = useState<EstadoCv>("idle");
   const [cvSummary, setCvSummary] = useState<CvExtraidoResumen | null>(null);
   const [cvErrorMessage, setCvErrorMessage] = useState<string | null>(null);
 
@@ -63,14 +58,15 @@ export function MiPerfilView() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [downloadingCvId, setDownloadingCvId] = useState<string | null>(null);
   const [deletingCvId, setDeletingCvId] = useState<string | null>(null);
-  const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [isSavingVisibility, setIsSavingVisibility] = useState(false);
   const [isConfirmingReview, setIsConfirmingReview] = useState(false);
 
-  const [statusFeedback, setStatusFeedback] = useState<{
-    tone: "ok" | "error";
-    text: string;
-  } | null>(null);
+  const [aviso, setAviso] = useState<{ tono: "ok" | "error"; texto: string } | null>(null);
+  const setStatusFeedback = useCallback(
+    (v: { tone: "ok" | "error"; text: string } | null) => setAviso(v ? { tono: v.tone, texto: v.text } : null),
+    [],
+  );
+  const cerrarAviso = useCallback(() => setAviso(null), []);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -91,16 +87,12 @@ export function MiPerfilView() {
     }
 
     setProfile(profileRes.data);
-    setNotesDraft(profileRes.data.resumen ?? "");
 
     if (cvsRes.ok && cvsRes.data) {
       setCvs(cvsRes.data);
       const current =
         cvsRes.data.find((c) => c.es_actual) ?? cvsRes.data[0] ?? null;
-      if (current) {
-        setCvProgress(profileRes.data.datos_revisados ? 100 : 0);
-        setCvStatus(profileRes.data.datos_revisados ? "completed" : "idle");
-      }
+      if (current) setCvStatus("idle");
     }
 
     setIsLoading(false);
@@ -124,25 +116,21 @@ export function MiPerfilView() {
     }
     setProfile(res.data);
     return true;
-  }, []);
+  }, [setStatusFeedback]);
 
   const authBlocked =
     loadError?.code === "UNAUTHENTICATED" || loadError?.code === "FORBIDDEN";
   const controlsDisabled = isLoading || Boolean(loadError);
 
-  const currentCv = cvs.find((c) => c.es_actual) ?? cvs[0] ?? null;
   const hasExtractedData =
     profile.estudios.some((e) => e.origen === "extraido_cv") ||
     profile.experiencias.some((e) => e.origen === "extraido_cv") ||
     profile.habilidades.some((h) => h.origen === "extraido_cv") ||
     profile.idiomas.some((i) => i.origen === "extraido_cv");
 
-  const notesDirty = notesDraft !== (profile.resumen ?? "");
-
   const handleCvProcess = async () => {
     setIsProcessing(true);
     setCvStatus("processing");
-    setCvProgress(70);
     setCvErrorMessage(null);
     setStatusFeedback(null);
 
@@ -151,7 +139,6 @@ export function MiPerfilView() {
 
     if (!res.ok || !res.data) {
       setCvStatus("error");
-      setCvProgress(100);
       setCvErrorMessage(
         res.message ?? "No se pudo procesar el archivo PDF.",
       );
@@ -163,9 +150,7 @@ export function MiPerfilView() {
     }
 
     setProfile(res.data.perfil);
-    setNotesDraft(res.data.perfil.resumen ?? "");
     setCvSummary(res.data.extraido);
-    setCvProgress(100);
     setCvStatus("completed");
     setStatusFeedback({
       tone: "ok",
@@ -176,7 +161,6 @@ export function MiPerfilView() {
   const handleCvSelected = async (file: File) => {
     setIsUploading(true);
     setCvStatus("uploading");
-    setCvProgress(35);
     setCvSummary(null);
     setCvErrorMessage(null);
     setStatusFeedback(null);
@@ -186,7 +170,6 @@ export function MiPerfilView() {
 
     if (!uploadRes.ok || !uploadRes.data) {
       setCvStatus("error");
-      setCvProgress(100);
       setCvErrorMessage(uploadRes.message ?? "Error al subir el PDF.");
       setStatusFeedback({
         tone: "error",
@@ -221,7 +204,7 @@ export function MiPerfilView() {
     }
   };
 
-  const handleDeleteCv = async (cv: CvArchivoItem) => {
+  const handleDeleteCv = async (cv: CvArchivoItem): Promise<void> => {
     setDeletingCvId(cv.id);
     setStatusFeedback(null);
     const res = await deleteStudentCv(cv.id);
@@ -242,32 +225,21 @@ export function MiPerfilView() {
     setCvs(nextCvs);
     if (nextCvs.length === 0) {
       setCvStatus("idle");
-      setCvProgress(0);
       setCvSummary(null);
       setCvErrorMessage(null);
     }
     setStatusFeedback({ tone: "ok", text: "CV eliminado." });
   };
 
-  const handleSaveNotes = async () => {
-    setIsSavingNotes(true);
-    setStatusFeedback(null);
-    const res = await patchStudentProfile({
-      resumen: notesDraft.trim() || null,
-    });
-    setIsSavingNotes(false);
-
+  const handleSaveResumen = async (texto: string | null): Promise<boolean> => {
+    const res = await patchStudentProfile({ resumen: texto });
     if (!res.ok || !res.data) {
-      setStatusFeedback({
-        tone: "error",
-        text: res.message ?? "No se pudieron guardar tus notas.",
-      });
-      return;
+      setStatusFeedback({ tone: "error", text: res.message ?? "No se pudo guardar." });
+      return false;
     }
-
     setProfile(res.data);
-    setNotesDraft(res.data.resumen ?? "");
-    setStatusFeedback({ tone: "ok", text: "Perfil guardado correctamente." });
+    setStatusFeedback({ tone: "ok", text: "«Sobre mí» guardado." });
+    return true;
   };
 
   const handleSaveAcademic = async (
@@ -445,7 +417,7 @@ export function MiPerfilView() {
     return true;
   };
 
-  const handleTogglePrivacy = async (section: VisibilityToggleSection) => {
+  const handleTogglePrivacy = async (section: SeccionVisible) => {
     const current = profile.visibilidad;
     const nextValue =
       section === "estudios"
@@ -484,327 +456,105 @@ export function MiPerfilView() {
     setStatusFeedback({ tone: "ok", text: "Privacidad actualizada." });
   };
 
+  const pestanas: { id: SeccionPerfil; titulo: string; n?: number }[] = [
+    { id: "resumen", titulo: "Resumen" },
+    { id: "experiencia", titulo: "Experiencia", n: profile.experiencias.length },
+    { id: "estudios", titulo: "Estudios", n: profile.estudios.length },
+    { id: "habilidades", titulo: "Habilidades e idiomas", n: profile.habilidades.length + profile.idiomas.length },
+    { id: "privacidad", titulo: "Privacidad" },
+  ];
+
+  const ir = (s: SeccionPerfil) => {
+    setSeccion(s);
+    document.getElementById("perfil-pestanas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="text-tinta">
-      <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-[1040px] px-4 py-4 lg:px-7 lg:py-6">
-          {/* Mobile Header (< lg) */}
-          <header className="lg:hidden mb-3.5">
-            <div className="flex items-center gap-3 min-h-[44px]">
-              <Link
-                href="/vacantes"
-                aria-label="Volver a vacantes"
-                className="inline-flex items-center justify-center h-10 w-10 -ml-2 rounded-xl text-tinta hover:bg-tinte"
-              >
-                <ArrowLeftIcon />
-              </Link>
-              <h1
-                className="text-[18px] font-bold text-tinta"
-                style={{
-                  fontFamily: "var(--font-talented-grotesk), sans-serif",
-                }}
-              >
-                Tu perfil
-              </h1>
-            </div>
-
-            <div className="mt-2 bg-white border border-linea rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="rounded-full bg-tinte px-2.5 py-1 text-[12px] font-bold text-marca-oscuro whitespace-nowrap">
-                  Paso 2 de 9
-                </span>
-                <span className="text-[13px] text-pizarra truncate">
-                  Perfil y CV
-                </span>
-              </div>
-              <div className="w-[72px] h-2 rounded-full bg-tinte overflow-hidden shrink-0">
-                <div
-                  className="h-full bg-marca rounded-full"
-                  style={{ width: "22%" }}
-                />
-              </div>
-            </div>
-          </header>
-
-          {/* Desktop Header (>= lg) */}
-          <header className="hidden lg:flex items-center justify-between gap-4 mb-5">
+      <main className="mx-auto w-full max-w-[960px] px-4 py-4 lg:px-7 lg:py-7">
+        {isLoading ? (
+          <div role="status" aria-label="Cargando tu perfil" className="space-y-4">
+            <div className="h-[168px] animate-pulse rounded-3xl bg-white" />
+            <div className="h-[76px] animate-pulse rounded-3xl bg-white" />
+            <div className="h-[260px] animate-pulse rounded-3xl bg-white" />
+          </div>
+        ) : loadError ? (
+          <div role="alert" className="flex flex-col gap-3 rounded-3xl border border-linea bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1
-                className="text-[28px] font-bold text-tinta"
-                style={{
-                  fontFamily: "var(--font-talented-grotesk), sans-serif",
-                }}
-              >
-                Perfil y CV
-              </h1>
-              {profile.nombre ? (
-                <p className="text-[13px] text-pizarra">
-                  {profile.nombre}
-                  {profile.correo ? ` · ${profile.correo}` : ""}
-                </p>
-              ) : null}
+              <p className="text-[15px] font-bold">{authBlocked ? "Inicia sesión como estudiante" : "No pudimos cargar tu perfil"}</p>
+              <p className="mt-0.5 text-[13px] text-pizarra">{loadError.message}</p>
             </div>
+            {authBlocked ? (
+              <Link href="/login" className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl bg-marca px-4 text-[14px] font-bold text-white hover:bg-marca-oscuro">Iniciar sesión</Link>
+            ) : (
+              <button type="button" onClick={() => void loadAll()} className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-xl border border-marca px-4 text-[14px] font-bold text-marca hover:bg-tinte cursor-pointer">Reintentar</button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <EncabezadoPerfil perfil={profile} tieneCv={cvs.length > 0} disabled={controlsDisabled} onGuardarAcademicos={handleSaveAcademic} onIr={ir} />
 
-            <div className="flex items-center gap-3">
-              {statusFeedback ? (
-                <span
-                  role={statusFeedback.tone === "error" ? "alert" : "status"}
-                  className={`text-[13px] font-medium ${
-                    statusFeedback.tone === "error"
-                      ? "text-[#B42318]"
-                      : "text-[#15803D]"
-                  }`}
-                >
-                  {statusFeedback.text}
-                </span>
-              ) : null}
-              {notesDirty ? (
-                <button
-                  type="button"
-                  disabled={controlsDisabled || isSavingNotes}
-                  onClick={() => void handleSaveNotes()}
-                  className="min-h-[44px] px-5 rounded-xl bg-marca text-white text-[14px] font-bold hover:bg-marca-oscuro disabled:opacity-60 transition-colors cursor-pointer"
-                >
-                  {isSavingNotes ? "Guardando…" : "Guardar cambios"}
-                </button>
-              ) : null}
-            </div>
-          </header>
+            <PanelCv
+              cvs={cvs}
+              estado={cvStatus}
+              resumenExtraido={cvSummary}
+              errorAnalisis={cvErrorMessage}
+              hayDatosDelCv={hasExtractedData}
+              datosRevisados={profile.datos_revisados}
+              confirmando={isConfirmingReview}
+              descargandoId={downloadingCvId}
+              borrandoId={deletingCvId}
+              disabled={controlsDisabled || isUploading || isProcessing}
+              onSubir={(f) => void handleCvSelected(f)}
+              onAnalizar={() => void handleCvProcess()}
+              onDescargar={(cv) => void handleDownloadCv(cv)}
+              onBorrar={handleDeleteCv}
+              onConfirmarRevision={() => void handleConfirmReviewed()}
+            />
 
-          {/* Banners de estado (carga / sesión / red) */}
-          {isLoading ? (
-            <div
-              role="status"
-              className="mb-4 rounded-2xl border border-linea bg-white px-4 py-3 text-[14px] text-pizarra"
-            >
-              Cargando tu perfil desde el servidor…
-            </div>
-          ) : null}
-
-          {loadError ? (
-            <div
-              role="alert"
-              className="mb-4 rounded-2xl border border-marca bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-            >
-              <div>
-                <p className="text-[14px] font-bold text-tinta">
-                  {authBlocked
-                    ? "Sesión de estudiante requerida"
-                    : "No se pudo conectar con el backend"}
-                </p>
-                <p className="text-[13px] text-pizarra mt-0.5">
-                  {loadError.message}
-                </p>
+            <nav id="perfil-pestanas" aria-label="Secciones del perfil" className="sticky top-0 z-20 -mx-4 scroll-mt-2 bg-fondo/95 px-4 pt-2 backdrop-blur lg:mx-0 lg:px-0">
+              <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-linea [scrollbar-width:none]">
+                {pestanas.map((p) => {
+                  const activa = seccion === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      id={`tab-${p.id}`}
+                      aria-selected={activa}
+                      aria-controls="perfil-panel"
+                      onClick={() => setSeccion(p.id)}
+                      className={`relative shrink-0 whitespace-nowrap px-3.5 pb-3 pt-2 text-[14px] font-bold transition-colors cursor-pointer ${activa ? "text-marca" : "text-pizarra hover:text-tinta"}`}
+                    >
+                      {p.titulo}
+                      {typeof p.n === "number" ? (
+                        <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] ${activa ? "bg-marca text-white" : "bg-tinte text-pizarra"}`}>{p.n}</span>
+                      ) : null}
+                      {activa ? <span aria-hidden="true" className="absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-marca" /> : null}
+                    </button>
+                  );
+                })}
               </div>
-              {authBlocked ? (
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-marca text-white text-[14px] font-bold hover:bg-marca-oscuro shrink-0"
-                >
-                  Ir a iniciar sesión
-                </Link>
+            </nav>
+
+            <div id="perfil-panel" role="tabpanel" aria-labelledby={`tab-${seccion}`} className="pb-24 pt-1 lg:pb-10">
+              {seccion === "resumen" ? (
+                <SeccionResumen perfil={profile} disabled={controlsDisabled} onGuardarResumen={handleSaveResumen} onIr={ir} />
+              ) : seccion === "experiencia" ? (
+                <SeccionExperiencia items={profile.experiencias} disabled={controlsDisabled} onCrear={handleCreateExperiencia} onEditar={handleUpdateExperiencia} onBorrar={handleDeleteExperiencia} />
+              ) : seccion === "estudios" ? (
+                <SeccionEstudios items={profile.estudios} disabled={controlsDisabled} onCrear={handleCreateEstudio} onEditar={handleUpdateEstudio} onBorrar={handleDeleteEstudio} />
+              ) : seccion === "habilidades" ? (
+                <SeccionHabilidades habilidades={profile.habilidades} idiomas={profile.idiomas} disabled={controlsDisabled} onBuscar={handleSearchCatalog} onAsignar={handleAssignHabilidad} onQuitar={handleRemoveHabilidad} />
               ) : (
-                <button
-                  type="button"
-                  onClick={() => void loadAll()}
-                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl border border-marca bg-white text-marca text-[14px] font-bold hover:bg-tinte shrink-0 cursor-pointer"
-                >
-                  Reintentar
-                </button>
+                <SeccionPrivacidad visibilidad={profile.visibilidad} disabled={controlsDisabled} guardando={isSavingVisibility} onCambiar={(s) => void handleTogglePrivacy(s)} />
               )}
             </div>
-          ) : null}
-
-          {statusFeedback ? (
-            <p
-              role={statusFeedback.tone === "error" ? "alert" : "status"}
-              className={`lg:hidden mb-3 text-[13px] font-medium ${
-                statusFeedback.tone === "error"
-                  ? "text-[#B42318]"
-                  : "text-[#15803D]"
-              }`}
-            >
-              {statusFeedback.text}
-            </p>
-          ) : null}
-
-          {/* Main Responsive Grid */}
-          <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-2 lg:gap-x-5 lg:gap-y-4 lg:items-start">
-            <div className="lg:col-start-1 lg:row-start-1">
-              <CvDropzone
-                cvs={cvs}
-                isUploading={isUploading}
-                isProcessing={isProcessing}
-                downloadingCvId={downloadingCvId}
-                deletingCvId={deletingCvId}
-                disabled={controlsDisabled}
-                onFileSelected={(file) => void handleCvSelected(file)}
-                onDownloadCv={(cv) => void handleDownloadCv(cv)}
-                onProcessCv={() => void handleCvProcess()}
-                onDeleteCv={(cv) => void handleDeleteCv(cv)}
-              />
-            </div>
-
-            <div className="lg:col-start-1 lg:row-start-2">
-              <AiAnalysisCard
-                status={cvStatus}
-                progress={cvProgress}
-                fileName={currentCv?.nombre_original}
-                extractedSummary={cvSummary}
-                errorMessage={cvErrorMessage}
-              />
-            </div>
-
-            <div className="lg:col-start-1 lg:row-start-3">
-              <AiNoticeBanner
-                hasExtractedData={hasExtractedData}
-                datosRevisados={profile.datos_revisados}
-                isConfirmingReview={isConfirmingReview}
-                disabled={controlsDisabled}
-                onConfirmReviewed={handleConfirmReviewed}
-              />
-            </div>
-
-            <div className="lg:col-start-2 lg:row-start-1 lg:row-span-4">
-              <h2
-                className="lg:hidden text-[18.72px] font-bold text-tinta mb-2.5 mt-1"
-                style={{
-                  fontFamily: "var(--font-talented-grotesk), sans-serif",
-                }}
-              >
-                Revisa tus datos
-              </h2>
-              <ProfileDataCards
-                academic={{
-                  institucion: profile.institucion,
-                  carrera: profile.carrera,
-                  semestre: profile.semestre,
-                  es_egresado: profile.es_egresado,
-                }}
-                estudios={profile.estudios}
-                experiencias={profile.experiencias}
-                habilidades={profile.habilidades}
-                idiomas={profile.idiomas}
-                disabled={controlsDisabled}
-                onSaveAcademic={handleSaveAcademic}
-                onCreateEstudio={handleCreateEstudio}
-                onUpdateEstudio={handleUpdateEstudio}
-                onDeleteEstudio={handleDeleteEstudio}
-                onCreateExperiencia={handleCreateExperiencia}
-                onUpdateExperiencia={handleUpdateExperiencia}
-                onDeleteExperiencia={handleDeleteExperiencia}
-                onSearchCatalog={handleSearchCatalog}
-                onAssignHabilidad={handleAssignHabilidad}
-                onRemoveHabilidad={handleRemoveHabilidad}
-              />
-            </div>
-
-            <div className="lg:col-start-1 lg:row-start-4">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <label
-                  htmlFor="profile-notes"
-                  className="block text-[13px] font-bold text-tinta"
-                >
-                  Notas: proyectos o intereses
-                </label>
-                {notesDirty ? (
-                  <button
-                    type="button"
-                    disabled={controlsDisabled || isSavingNotes}
-                    onClick={() => void handleSaveNotes()}
-                    className="hidden lg:inline-block text-[12px] font-bold text-marca hover:underline disabled:opacity-60 cursor-pointer"
-                  >
-                    {isSavingNotes ? "Guardando…" : "Guardar notas"}
-                  </button>
-                ) : null}
-              </div>
-              <textarea
-                id="profile-notes"
-                name="resumen"
-                rows={3}
-                disabled={controlsDisabled}
-                value={notesDraft}
-                onChange={(event) => {
-                  setNotesDraft(event.target.value);
-                  setStatusFeedback(null);
-                }}
-                placeholder="Ej. Hackatón 2025, interés en datos"
-                className="w-full min-h-[84px] rounded-2xl border border-linea bg-white px-3.5 py-2.5 text-[15px] text-tinta placeholder:text-[#6B6A8A] disabled:bg-fondo focus:outline-none focus:border-marca resize-y"
-              />
-            </div>
-
-            <div className="lg:col-span-2 lg:row-start-5 mt-1">
-              <PrivacySettingsCard
-                visibilidad={profile.visibilidad}
-                disabled={controlsDisabled}
-                isSaving={isSavingVisibility}
-                onToggle={(section) => void handleTogglePrivacy(section)}
-              />
-            </div>
           </div>
-
-          <div className="mt-4 empty:hidden">
-            {profile.insignias.length > 0 ? (
-              <section
-                id="insignias"
-                aria-labelledby="insignias-heading"
-                className="rounded-2xl border border-linea bg-white p-4"
-              >
-                <h2 id="insignias-heading" className="mb-3 text-lg font-bold">
-                  Insignias
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {profile.insignias.map((item) => (
-                    <Link
-                      key={item.id}
-                      href="/mis-insignias"
-                      className="flex items-center gap-3 rounded-xl border border-linea p-3 text-sm hover:bg-fondo"
-                    >
-                      <Award
-                        size={24}
-                        aria-hidden="true"
-                        className="shrink-0 text-marca"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <strong className="block truncate">
-                          {item.curso_titulo ||
-                            item.habilidad_nombre ||
-                            "Insignia acreditada"}
-                        </strong>
-                        <span className="text-pizarra">
-                          {item.habilidad_nombre
-                            ? `${item.habilidad_nombre}`
-                            : "Ver insignia"}
-                          {typeof item.resultado === "number"
-                            ? ` · ${item.resultado} %`
-                            : ""}
-                        </span>
-                      </span>
-                      <ChevronRight
-                        size={16}
-                        aria-hidden="true"
-                        className="shrink-0"
-                      />
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-          </div>
-
-          {/* Mobile Save Footer (< lg) */}
-          <div className="lg:hidden mt-4 pb-6">
-            <button
-              type="button"
-              disabled={controlsDisabled || isSavingNotes}
-              onClick={() => void handleSaveNotes()}
-              className="w-full min-h-[46px] rounded-xl bg-marca text-white text-[15px] font-bold hover:bg-marca-oscuro disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              {isSavingNotes ? "Guardando…" : "Guardar perfil"}
-            </button>
-          </div>
-        </div>
+        )}
       </main>
+      <Aviso aviso={aviso} onCerrar={cerrarAviso} />
     </div>
   );
 }
