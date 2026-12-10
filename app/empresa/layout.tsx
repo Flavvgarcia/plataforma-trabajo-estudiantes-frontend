@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { obtenerToken } from "@/lib/api/sesion";
 
 export default function EmpresaLayout({
   children,
@@ -18,12 +19,9 @@ export default function EmpresaLayout({
 
     async function loadEmpresaSidebar() {
       try {
-        const token =
-          typeof window !== "undefined"
-            ? window.localStorage.getItem("talented_access_token")
-            : null;
+        const token = obtenerToken();
 
-        const response = await fetch("/empresa/perfil-empresa/perfil-api", {
+        const response = await fetch("/api/empresa/perfil", {
           headers: {
             Accept: "application/json",
             ...(token ? { Authorization: `Bearer ${token}` } : {}),

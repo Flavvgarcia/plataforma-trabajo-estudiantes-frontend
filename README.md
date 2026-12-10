@@ -28,13 +28,17 @@ Abre [http://localhost:3000](http://localhost:3000).
 
 | Variable | Para qué sirve |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | URL del backend de Talented. |
+| `API_URL` | URL del backend de Talented. Solo la lee el servidor de Next.js. Si ya tenías `NEXT_PUBLIC_API_URL`, sigue funcionando, pero conviene renombrarla. |
 
 ## Cómo se conecta con el backend
 
-El navegador nunca llama directo al backend: cada sección tiene un *route handler* de Next.js que reenvía la petición al backend con el token del usuario. Así no hace falta configurar CORS.
+El navegador nunca llama directo al backend. Todo pasa por un solo proxy de Next.js, `app/api/[...ruta]/route.ts`: `/api/vacantes?pagina=2` se reenvía a `API_URL/vacantes?pagina=2` con el token del usuario. Así no hace falta configurar CORS y la URL del backend no se expone. El proxy solo deja pasar los módulos públicos del backend (no `/integraciones` ni la documentación).
 
-El token de sesión se guarda en el navegador después de iniciar sesión y se manda como `Authorization: Bearer <token>`.
+En el código se usa el cliente de `lib/api`:
+
+- `apiJson("/vacantes")` hace la petición, agrega el token y lanza `ApiError` con el mensaje del backend si algo falla.
+- `apiFetch(ruta)` regresa la respuesta sin procesar (para PDF e imágenes).
+- `obtenerToken()`, `obtenerSesion()`, `guardarSesion()` y `borrarSesion()` son el único acceso a la sesión guardada en el navegador.
 
 ## Roles y pantallas
 

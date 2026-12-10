@@ -1,7 +1,7 @@
 import { getStoredAccessToken } from "@/components/auth/authService";
 import type { Course, CourseDetail, CourseStatus } from "./data";
 
-const apiBase = "/admin/cursos/cursos-api";
+const apiBase = "/api";
 
 export class CoursesError extends Error {
   constructor(message: string, readonly status: number) {
@@ -28,15 +28,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export function listCourses(signal: AbortSignal) {
-  return request<Course[]>("", { signal });
+  return request<Course[]>("/admin/cursos", { signal });
 }
 
 export function readCourse(id: Course["id_externo"], signal: AbortSignal) {
-  return request<CourseDetail>("/detalle?" + new URLSearchParams({ id }), { signal });
+  return request<CourseDetail>("/cursos/" + encodeURIComponent(id), { signal });
 }
 
 export function updateCourseStatus(id: Course["id"], estado: CourseStatus, motivo: string) {
-  return request<Course>("/" + encodeURIComponent(id) + "/estado", {
+  return request<Course>("/admin/cursos/" + encodeURIComponent(id) + "/estado", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ estado, motivo }),

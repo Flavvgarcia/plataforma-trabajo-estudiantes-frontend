@@ -1,7 +1,7 @@
 import { getStoredAccessToken } from "@/components/auth/authService";
 import type { Insignia } from "./types";
 
-const INSIGNIAS_PROXY_URL = "/mis-insignias/insignias-api";
+const INSIGNIAS_PROXY_URL = "/api/insignias";
 
 interface BackendInsignia {
   id: string;

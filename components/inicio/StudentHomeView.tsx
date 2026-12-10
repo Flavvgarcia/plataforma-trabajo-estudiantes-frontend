@@ -61,13 +61,9 @@ export function StudentHomeView() {
     }
 
     const token = getStoredAccessToken();
-    const apiUrl = (process.env.NEXT_PUBLIC_API_URL ?? "")
-      .trim()
-      .replace(/\/+$/, "");
+    if (!token) return;
 
-    if (!token || !apiUrl) return;
-
-    fetch(`${apiUrl}/perfil`, {
+    fetch("/api/perfil", {
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${token}`,

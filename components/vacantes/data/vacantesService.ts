@@ -12,7 +12,7 @@ import type {
   VacanteConCoincidencia,
 } from './types';
 
-const API_URL = '/vacantes/vacantes-api';
+const API_URL = '/api';
 
 export const mockVacantes: VacanteConCoincidencia[] =
   mockVacantesData as VacanteConCoincidencia[];

@@ -10,7 +10,7 @@ async function request(path: string, options: RequestInit = {}) {
   if (!token) throw new ResumeError("Inicia sesión para ver tus CV.", 401);
   const headers = new Headers({ Authorization: `Bearer ${token}` });
   if (options.body) headers.set("Content-Type", "application/json");
-  const response = await fetch(`/mis-cvs/cv-api${path}`, { ...options, headers, cache: "no-store" });
+  const response = await fetch(`/api/cv-adaptados${path}`, { ...options, headers, cache: "no-store" });
   if (response.ok) return response;
   const error = await response.json().catch(() => null);
   const message = response.status === 401 ? "Tu sesión venció. Inicia sesión de nuevo."

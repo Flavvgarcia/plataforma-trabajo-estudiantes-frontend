@@ -1,7 +1,7 @@
 # Cursos de administración
 
 El frontend usa la sesión de Talented y reenvía el token al backend configurado en
-`NEXT_PUBLIC_API_URL` a través del proxy del módulo.
+`API_URL` a través del proxy único `/api`.
 
 | Acción | API |
 | --- | --- |
@@ -33,7 +33,7 @@ docker compose exec api alembic upgrade head
 curl -fsS http://127.0.0.1:8000/salud
 ```
 
-En el frontend, configura `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` en
+En el frontend, configura `API_URL=http://127.0.0.1:8000` en
 `.env.local`, arráncalo con `npm run dev` y registra una cuenta de prueba
 mediante el flujo local de `/registro`. Promuévela en el backend:
 

@@ -17,13 +17,13 @@ import type {
  * - PATCH /admin/usuarios/{id}/estado  { estado, motivo }      -> usuario actualizado
  *   (motivo obligatorio, 5 a 500 caracteres; queda en la bitácora)
  *
- * La URL base sale de NEXT_PUBLIC_API_URL (.env.local). Si no está configurada, si la API no
+ * Las peticiones pasan por el proxy único /api (API_URL en .env.local). Si no está configurada, si la API no
  * responde o si el endpoint todavía no existe (404), se usan los datos de ejemplo (`origen: "demo"`).
  * La API protege sus rutas con `Authorization: Bearer <token>`; mientras el login no esté
  * conectado, el token se lee de localStorage (`talented.token`).
  */
 
-const API_URL = "/admin/usuarios/usuarios-api";
+const API_URL = "/api/admin";
 const TOKEN_STORAGE_KEY = "talented.token";
 
 export type Origen = "api" | "demo";

@@ -23,12 +23,12 @@ import type {
  *
  * Responder reseñas todavía no existe en el backend (la respuesta solo se guarda en pantalla).
  *
- * Las peticiones pasan por la ruta puente /empresa/resenas/resenas-api (evita CORS), que reenvía al
- * backend configurado en NEXT_PUBLIC_API_URL. Si el backend no responde (502/503) o el endpoint no
+ * Las peticiones pasan por el proxy único /api (evita CORS), que reenvía al
+ * backend configurado en API_URL. Si el backend no responde (502/503) o el endpoint no
  * existe (404) se usan los datos de ejemplo. El token es el de la sesión (getStoredAccessToken).
  */
 
-const API_URL = "/empresa/resenas/resenas-api";
+const API_URL = "/api";
 const TOKEN_STORAGE_KEY = "talented.token";
 
 export const DETALLE_MIN = 10;

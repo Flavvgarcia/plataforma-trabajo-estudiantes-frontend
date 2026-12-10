@@ -1,3 +1,4 @@
+import { obtenerToken } from "@/lib/api/sesion";
 import {
   type CambiosPerfilPayload,
   type CatalogHabilidad,
@@ -14,8 +15,7 @@ import {
   type VisibilidadSettings,
 } from "./types";
 
-const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
-const PROXY_BASE = "/mi-perfil/perfil-api";
+const PROXY_BASE = "/api";
 
 interface FastApiValidationItem {
   msg?: string;
@@ -29,12 +29,7 @@ export interface ApiResult<T> {
 }
 
 function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return obtenerToken();
 }
 
 function classifyErrorCode(status: number): ProfileErrorCode {

@@ -7,7 +7,7 @@ import {
   type TipoVacante,
 } from './mockVacantes';
 
-const API_URL = '/empresa/vacantes/vacantes-api';
+const API_URL = '/api';
 
 interface VacanteApi {
   id: string;

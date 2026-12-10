@@ -1,3 +1,4 @@
+import { obtenerToken } from "@/lib/api/sesion";
 import { EMPTY_COMPANY_PROFILE } from "./mockPerfilEmpresa";
 import type {
   CompanyProfile,
@@ -8,9 +9,8 @@ import type {
   SaveCompanyProfileResult,
 } from "./types";
 
-const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
-const PROFILE_PROXY_URL = "/empresa/perfil-empresa/perfil-api";
-const LOGO_PROXY_URL = "/empresa/perfil-empresa/perfil-api/logo";
+const PROFILE_PROXY_URL = "/api/empresa/perfil";
+const LOGO_PROXY_URL = "/api/empresa/logo";
 const ALLOWED_LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -35,12 +35,7 @@ interface FastApiValidationItem {
 }
 
 function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return obtenerToken();
 }
 
 export function revokeLogoObjectUrl(url: string | null): void {
@@ -109,7 +104,7 @@ async function fetchLogoBlobUrl(
 ): Promise<string | null> {
   if (!empresaId) return null;
   try {
-    const url = `${LOGO_PROXY_URL}?empresaId=${encodeURIComponent(empresaId)}&t=${Date.now()}`;
+    const url = `/api/empresas/${encodeURIComponent(empresaId)}/logo?t=${Date.now()}`;
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -207,7 +202,7 @@ export async function saveCompanyProfile(
 
   try {
     const response = await fetch(PROFILE_PROXY_URL, {
-      method: "PATCH",
+      method: "PUT",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
@@ -285,7 +280,7 @@ export async function uploadCompanyLogo(
     formData.append("archivo", file, file.name);
 
     const response = await fetch(LOGO_PROXY_URL, {
-      method: "POST",
+      method: "PUT",
       headers: {
         Authorization: `Bearer ${token}`,
       },

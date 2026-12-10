@@ -67,11 +67,11 @@ export function EmpresaResumenView() {
     async function loadSummary() {
       try {
         const [perfilRes, vacantesRes] = await Promise.all([
-          fetch("/empresa/resumen/resumen-api/empresa/perfil", {
+          fetch("/api/empresa/perfil", {
             headers,
             cache: "no-store",
           }),
-          fetch("/empresa/resumen/resumen-api/empresa/vacantes", {
+          fetch("/api/empresa/vacantes", {
             headers,
             cache: "no-store",
           }),
@@ -113,12 +113,12 @@ export function EmpresaResumenView() {
 
         if (empresaId && active) {
           const [empRes, resenasRes] = await Promise.all([
-            fetch(`/empresa/resumen/resumen-api/empresas/${empresaId}`, {
+            fetch(`/api/empresas/${empresaId}`, {
               headers,
               cache: "no-store",
             }),
             fetch(
-              `/empresa/resumen/resumen-api/empresas/${empresaId}/resenas?por_pagina=1`,
+              `/api/empresas/${empresaId}/resenas?por_pagina=1`,
               { headers, cache: "no-store" }
             ),
           ]);

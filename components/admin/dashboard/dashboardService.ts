@@ -8,7 +8,7 @@ import type {
   VacancyStatus,
 } from "./types";
 
-const API_BASE = "/admin/dashboard/dashboard-api";
+const API_BASE = "/api/admin";
 const FALLBACK_TOKEN_KEY = "talented.token";
 
 interface BackendMetricas {

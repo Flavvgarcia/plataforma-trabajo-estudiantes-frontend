@@ -34,7 +34,7 @@ interface FiltrosAuditoria {
   entidad: string;
 }
 
-const apiUrl = "/admin/auditoria/auditoria-api";
+const apiUrl = "/api/admin/auditoria";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const filasPorPagina = 8;
 export const maximoBusqueda = 100;
@@ -43,7 +43,7 @@ async function consultar<T>(ruta: string, signal: AbortSignal): Promise<T> {
   const token = getStoredAccessToken();
   if (!token) throw new Error("Inicia sesión como administrador para consultar la auditoría.");
 
-  const respuesta = await fetch(`${apiUrl}/${ruta}`, {
+  const respuesta = await fetch(`${apiUrl}${ruta}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal,
@@ -78,7 +78,7 @@ export function listarEventos(filtros: FiltrosAuditoria, pagina: number, signal:
   const params = parametros(filtros, new Date());
   params.set("pagina", String(pagina));
   params.set("por_pagina", String(filasPorPagina));
-  return consultar<PaginaAuditoria>(`eventos?${params}`, signal);
+  return consultar<PaginaAuditoria>(`?${params}`, signal);
 }
 
 export async function obtenerResumen(signal: AbortSignal): Promise<ResumenAuditoria> {
@@ -89,8 +89,8 @@ export async function obtenerResumen(signal: AbortSignal): Promise<ResumenAudito
     por_pagina: "1",
   });
   const [hoy, acciones] = await Promise.all([
-    consultar<PaginaAuditoria>(`eventos?${params}`, signal),
-    consultar<{ accion: string; entidad: string }[]>("acciones", signal),
+    consultar<PaginaAuditoria>(`?${params}`, signal),
+    consultar<{ accion: string; entidad: string }[]>("/acciones", signal),
   ]);
   return {
     eventosHoy: hoy.total,
@@ -108,7 +108,7 @@ export async function listarEventosParaExportar(filtros: FiltrosAuditoria, signa
   const eventos: EventoAuditoria[] = [];
   for (let pagina = 1; ; pagina++) {
     params.set("pagina", String(pagina));
-    const lote = await consultar<PaginaAuditoria>(`eventos?${params}`, signal);
+    const lote = await consultar<PaginaAuditoria>(`?${params}`, signal);
     eventos.push(...lote.eventos);
     if (lote.pagina * lote.por_pagina >= lote.total) return eventos;
   }

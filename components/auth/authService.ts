@@ -1,3 +1,12 @@
+import {
+  LLAVE_SESION,
+  LLAVE_TOKEN,
+  borrarSesion,
+  guardarSesion,
+  obtenerSesion,
+  obtenerToken,
+} from "@/lib/api/sesion";
+
 export type UserRole = "estudiante" | "empresa";
 export type BackendRole = "estudiante" | "reclutador" | "administrador";
 export type AccountStatus = "activo" | "suspendido" | "pendiente_borrado";
@@ -91,16 +100,9 @@ interface FastApiValidationItem {
 }
 
 export const HOME_ROUTE = "/inicio";
-export const ACCESS_TOKEN_STORAGE_KEY = "talented_access_token";
-export const SESSION_STORAGE_KEY = "talented_session";
+export const ACCESS_TOKEN_STORAGE_KEY = LLAVE_TOKEN;
+export const SESSION_STORAGE_KEY = LLAVE_SESION;
 
-/**
- * Base URL configurada por entorno (`NEXT_PUBLIC_API_URL`) según la guía del equipo.
- */
-export const AUTH_API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(
-  /\/+$/,
-  "",
-);
 
 export function getHomeRouteForRole(role: BackendRole): string {
   switch (role) {
@@ -115,43 +117,19 @@ export function getHomeRouteForRole(role: BackendRole): string {
 }
 
 export function getStoredAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return obtenerToken();
 }
 
 export function getStoredSession(): AuthSession | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as AuthSession;
-  } catch {
-    return null;
-  }
+  return obtenerSesion();
 }
 
 export function saveStoredSession(session: AuthSession): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, session.accessToken);
-    window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Ignorar errores de cuota o modo privado en el navegador.
-  }
+  guardarSesion(session);
 }
 
 export function clearStoredSession(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
-    window.localStorage.removeItem(SESSION_STORAGE_KEY);
-  } catch {
-    // Ignorar errores de almacenamiento del navegador.
-  }
+  borrarSesion();
 }
 
 function deriveDisplayNameFromEmail(email: string): string {
@@ -186,10 +164,9 @@ async function extractErrorMessage(
 }
 
 /**
- * Proxy same-origin dentro de app/(auth)/ que reenvía únicamente las rutas de
- * identidad hacia `process.env.NEXT_PUBLIC_API_URL` sin requerir cambios CORS en el backend.
+ * Las rutas de identidad pasan por el proxy único `/api` (app/api/[...ruta]).
  */
-const AUTH_PROXY_BASE = "/auth-api";
+const AUTH_PROXY_BASE = "/api";
 
 async function apiRequest(
   actionPath: string,
@@ -214,7 +191,7 @@ async function apiRequest(
   if (response.status === 503) {
     const message = await extractErrorMessage(
       response,
-      "No se configuró NEXT_PUBLIC_API_URL. Agrega la URL del backend en .env.local.",
+      "Falta API_URL en .env.local con la URL del backend.",
     );
     throw new AuthServiceError("MISSING_API_URL", message, 503);
   }
@@ -237,7 +214,7 @@ export async function requestDevToken(
   const normalizedEmail = email.trim().toLowerCase();
   const nombre = fullName?.trim() || deriveDisplayNameFromEmail(normalizedEmail);
 
-  const response = await apiRequest("/dev-token", {
+  const response = await apiRequest("/auth/dev/token", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
