@@ -82,6 +82,10 @@ El backend vuelve a validar el rol en cada endpoint, así que esta protección e
 | `npm run build` | Compila para producción. |
 | `npm run start` | Sirve la compilación de producción. |
 | `npm run lint` | Revisa el código con ESLint. |
+| `npm run typecheck` | Genera los tipos de rutas y revisa TypeScript. |
+| `npm test` | Pruebas con Vitest (cliente de API y proxy), en `tests/`. |
+
+GitHub Actions (`.github/workflows/ci.yml`) corre lint, tipos, pruebas y build en cada push a `main` o `develop` y en cada pull request.
 
 ## Convención de commits
 

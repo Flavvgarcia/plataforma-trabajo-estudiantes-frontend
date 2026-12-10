@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { rutaValida } from "@/lib/api/rutas";
 
 /**
  * Proxy único hacia el backend de Talented.
@@ -6,26 +7,6 @@ import { NextResponse, type NextRequest } from "next/server";
  * Solo se permiten los módulos públicos del backend; las integraciones entre
  * servicios (`/integraciones`) y la documentación quedan fuera.
  */
-const PREFIJOS_PERMITIDOS = new Set([
-  "yo",
-  "cuenta",
-  "registro",
-  "dev-token",
-  "perfil",
-  "habilidades",
-  "vacantes",
-  "coincidencias",
-  "cursos",
-  "cv-adaptados",
-  "insignias",
-  "empresa",
-  "empresas",
-  "resenas",
-  "autoconocimiento",
-  "admin",
-  "salud",
-]);
-
 const ENCABEZADOS_DE_IDA = ["authorization", "content-type", "accept"];
 const ENCABEZADOS_DE_VUELTA = ["content-type", "content-disposition", "cache-control"];
 
@@ -33,12 +14,6 @@ type Contexto = { params: Promise<{ ruta: string[] }> };
 
 function urlBackend(): string {
   return (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
-}
-
-function rutaValida(ruta: string[]): boolean {
-  if (!ruta.length || !PREFIJOS_PERMITIDOS.has(ruta[0])) return false;
-  if (ruta.some((s) => s === "" || s === "." || s === "..")) return false;
-  return ruta[0] !== "dev-token" || ruta.length === 1;
 }
 
 async function reenviar(request: NextRequest, contexto: Contexto): Promise<Response> {
