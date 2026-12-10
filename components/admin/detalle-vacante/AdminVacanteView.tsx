@@ -1,208 +1,285 @@
 "use client";
 
 import {
-  AlertTriangle,
   BadgeCheck,
   Briefcase,
   Building2,
   Calendar,
   CheckCircle2,
-  Clock,
   MapPin,
+  PauseCircle,
   Search,
+  Trash2,
   Users,
   XCircle,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   cambiarEstadoAdminVacante,
+  candidatosDeVacante,
+  conteoPorEstado,
+  eliminarAdminVacante,
+  historialDeVacante,
   listarAdminVacantes,
   obtenerAdminVacanteDetalle,
+  type AdminVacanteDetalle,
+  type AdminVacanteResumen,
+  type CandidatoAdmin,
+  type EstadoAdminVacante,
+  type EventoHistorial,
 } from "./adminVacantesService";
-import {
-  ESTADO_META,
-  MOCK_ADMIN_VACANTES,
-  type AdminVacante,
-  type AdminVacanteEstado,
-} from "./mockAdminVacantes";
 
-type Filter = "todas" | AdminVacanteEstado;
+type Filter = "todas" | EstadoAdminVacante;
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "todas", label: "Todas" },
-  { value: "reportada", label: "Reportadas" },
-  { value: "pendiente", label: "En revisión" },
-  { value: "activa", label: "Activas" },
+  { value: "vigente", label: "Activas" },
+  { value: "pausada", label: "Pausadas" },
+  { value: "vencida", label: "Vencidas" },
   { value: "retirada", label: "Retiradas" },
 ];
 
+const ESTADO_META: Record<EstadoAdminVacante, { label: string; clase: string }> = {
+  vigente: { label: "Activa", clase: "border-[#BBF7D0] bg-[#EEF8F0] text-[#15803D]" },
+  pausada: { label: "Pausada", clase: "border-[#FDE68A] bg-[#FFF8EA] text-[#B45309]" },
+  vencida: { label: "Vencida", clase: "border-[#E4E3F1] bg-[#F3F2F8] text-[#4A4A68]" },
+  retirada: { label: "Retirada", clase: "border-[#FECACA] bg-[#FEF2F2] text-[#B42318]" },
+};
+
+const MODALIDAD: Record<AdminVacanteResumen["modalidad"], string> = {
+  remoto: "Remoto",
+  hibrido: "Híbrido",
+  presencial: "Presencial",
+};
+
+const TIPO: Record<AdminVacanteResumen["tipo"], string> = {
+  residencia: "Residencia",
+  practicas: "Prácticas",
+  primer_empleo: "Primer empleo",
+};
+
+const MOTIVO_MIN = 5;
+
+function fecha(iso: string | null, conHora = false): string {
+  if (!iso) return "Sin fecha";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("es-MX", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    ...(conHora ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
+}
+
+function ubicacion(v: AdminVacanteResumen): string {
+  if (v.modalidad === "remoto") return "Remoto";
+  return [v.ciudad, v.estadoMx].filter(Boolean).join(", ") || "Sin ubicación";
+}
+
+function mensaje(e: unknown, porDefecto: string): string {
+  return e instanceof Error ? e.message : porDefecto;
+}
+
 export function AdminVacanteView() {
-  const [vacantes, setVacantes] = useState<AdminVacante[]>(MOCK_ADMIN_VACANTES);
-  const [fromApi, setFromApi] = useState(false);
+  const [vacantes, setVacantes] = useState<AdminVacanteResumen[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [cargando, setCargando] = useState(true);
+  const [errorLista, setErrorLista] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [qDiferida, setQDiferida] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
-  const [selectedId, setSelectedId] = useState(MOCK_ADMIN_VACANTES[0].id);
+  const [conteos, setConteos] = useState<Record<string, number>>({});
+  const [recarga, setRecarga] = useState(0);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detalle, setDetalle] = useState<AdminVacanteDetalle | null>(null);
+  const [candidatos, setCandidatos] = useState<CandidatoAdmin[] | null>(null);
+  const [historial, setHistorial] = useState<EventoHistorial[]>([]);
+  const [pestana, setPestana] = useState<"detalle" | "candidatos">("detalle");
+
   const [note, setNote] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [trabajando, setTrabajando] = useState(false);
+  const [confirmarBorrar, setConfirmarBorrar] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    listarAdminVacantes().then(({ vacantes: data, fromApi: live }) => {
-      if (!active) return;
-      setVacantes(data);
-      setFromApi(live);
-      if (data.length > 0) setSelectedId(data[0].id);
-    });
-    return () => {
-      active = false;
-    };
+    const t = window.setTimeout(() => setQDiferida(query), 400);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  useEffect(() => {
+    const control = new AbortController();
+    listarAdminVacantes(
+      { estado: filter === "todas" ? undefined : filter, q: qDiferida },
+      1,
+      control.signal
+    )
+      .then((data) => {
+        setVacantes(data.vacantes);
+        setTotal(data.total);
+        setPagina(1);
+        setErrorLista(null);
+        setSelectedId((actual) =>
+          actual && data.vacantes.some((v) => v.id === actual) ? actual : data.vacantes[0]?.id ?? null
+        );
+      })
+      .catch((e: unknown) => {
+        if (!control.signal.aborted) setErrorLista(mensaje(e, "No se pudieron cargar las vacantes."));
+      })
+      .finally(() => {
+        if (!control.signal.aborted) setCargando(false);
+      });
+    return () => control.abort();
+  }, [filter, qDiferida, recarga]);
+
+  useEffect(() => {
+    conteoPorEstado()
+      .then(setConteos)
+      .catch(() => setConteos({}));
+  }, [recarga]);
+
+  const cargarDetalle = useCallback(async (id: string) => {
+    try {
+      const [d, h] = await Promise.all([
+        obtenerAdminVacanteDetalle(id),
+        historialDeVacante(id).catch(() => []),
+      ]);
+      setDetalle(d);
+      setHistorial(h);
+    } catch (e) {
+      setError(mensaje(e, "No se pudo cargar la vacante."));
+    }
   }, []);
 
   useEffect(() => {
-    if (!fromApi || !selectedId) return;
-    let active = true;
-    obtenerAdminVacanteDetalle(selectedId).then((detail) => {
-      if (!active || !detail) return;
-      setVacantes((prev) =>
-        prev.map((v) =>
-          v.id === selectedId
-            ? {
-                ...v,
-                descripcion: detail.descripcion,
-                habilidades: detail.habilidades,
-                empresaVerificada: detail.empresaVerificada,
-              }
-            : v
-        )
-      );
-    });
+    if (!selectedId) return;
+    let vigente = true;
+    Promise.all([obtenerAdminVacanteDetalle(selectedId), historialDeVacante(selectedId).catch(() => [])])
+      .then(([d, h]) => {
+        if (!vigente) return;
+        setDetalle(d);
+        setHistorial(h);
+      })
+      .catch((e: unknown) => {
+        if (vigente) setError(mensaje(e, "No se pudo cargar la vacante."));
+      });
     return () => {
-      active = false;
+      vigente = false;
     };
-  }, [fromApi, selectedId]);
+  }, [selectedId]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return vacantes.filter((v) => {
-      if (filter !== "todas" && v.estado !== filter) return false;
-      if (!q) return true;
-      return `${v.id} ${v.titulo} ${v.empresa} ${v.ubicacion}`
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [vacantes, query, filter]);
+  useEffect(() => {
+    if (pestana !== "candidatos" || !selectedId) return;
+    let vigente = true;
+    candidatosDeVacante(selectedId)
+      .then((c) => {
+        if (vigente) setCandidatos(c);
+      })
+      .catch((e: unknown) => {
+        if (vigente) setError(mensaje(e, "No se pudieron cargar los candidatos."));
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [pestana, selectedId]);
 
-  const selected =
-    filtered.find((v) => v.id === selectedId) ?? filtered[0] ?? null;
+  async function cargarMas() {
+    try {
+      const data = await listarAdminVacantes(
+        { estado: filter === "todas" ? undefined : filter, q: qDiferida },
+        pagina + 1
+      );
+      setVacantes((prev) => [...prev, ...data.vacantes]);
+      setTotal(data.total);
+      setPagina((p) => p + 1);
+    } catch (e) {
+      setErrorLista(mensaje(e, "No se pudieron cargar más vacantes."));
+    }
+  }
 
-  const stats = [
-    {
-      label: "Activas",
-      value: vacantes.filter((v) => v.estado === "activa").length,
-      color: "text-[#15803D]",
-    },
-    {
-      label: "Por atender",
-      value: vacantes.filter(
-        (v) => v.estado === "reportada" || v.estado === "pendiente"
-      ).length,
-      color: "text-[#B45309]",
-    },
-    {
-      label: "Retiradas",
-      value: vacantes.filter((v) => v.estado === "retirada").length,
-      color: "text-[#4A4A68]",
-    },
-  ];
+  function motivoValido(): string | null {
+    const limpio = note.trim();
+    if (limpio.length < MOTIVO_MIN) {
+      setError(`Escribe un motivo de al menos ${MOTIVO_MIN} caracteres; queda en la bitácora.`);
+      return null;
+    }
+    return limpio;
+  }
 
-  async function applyAction(
-    targetId: string,
-    nuevoEstado: AdminVacanteEstado,
-    accion: string,
-    requireNote = false
-  ) {
-    const cleanNote = note.trim();
-    if (requireNote && !cleanNote) {
-      setError("Agrega un motivo breve antes de retirar o pedir corrección.");
+  async function cambiarEstado(estado: EstadoAdminVacante, aviso: string) {
+    if (!detalle) return;
+    const motivo = motivoValido();
+    if (!motivo) return;
+    setTrabajando(true);
+    try {
+      await cambiarEstadoAdminVacante(detalle.id, estado, motivo);
+      setNote("");
+      setError("");
+      setNotice(aviso);
+      setVacantes((prev) => prev.map((v) => (v.id === detalle.id ? { ...v, estado } : v)));
+      await cargarDetalle(detalle.id);
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      setError(mensaje(e, "No se pudo cambiar el estado."));
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
+  async function borrar() {
+    if (!detalle) return;
+    const motivo = motivoValido();
+    if (!motivo) {
+      setConfirmarBorrar(false);
       return;
     }
-
-    if (fromApi) {
-      const res = await cambiarEstadoAdminVacante(
-        targetId,
-        nuevoEstado,
-        cleanNote || accion
-      );
-      if (!res.ok) {
-        setError(res.error ?? "No se pudo actualizar la vacante.");
-        return;
-      }
+    setTrabajando(true);
+    try {
+      await eliminarAdminVacante(detalle.id, motivo);
+      setNotice(`Vacante «${detalle.titulo}» eliminada.`);
+      setNote("");
+      setError("");
+      setDetalle(null);
+      setSelectedId(null);
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      setError(mensaje(e, "No se pudo eliminar la vacante."));
+    } finally {
+      setTrabajando(false);
+      setConfirmarBorrar(false);
     }
-
-    const fecha = new Intl.DateTimeFormat("es-MX", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }).format(new Date());
-
-    setVacantes((prev) =>
-      prev.map((v) =>
-        v.id !== targetId
-          ? v
-          : {
-              ...v,
-              estado: nuevoEstado,
-              reporte: nuevoEstado === "activa" ? undefined : v.reporte,
-              historial: [
-                {
-                  id: `h-${Date.now()}`,
-                  fecha,
-                  autor: "Administrador",
-                  accion,
-                  nota: cleanNote || undefined,
-                },
-                ...v.historial,
-              ],
-            }
-      )
-    );
-    setNote("");
-    setError("");
-    setNotice(`${accion} (${targetId}).`);
   }
+
+  const stats = [
+    { label: "Activas", value: conteos.vigente ?? 0, color: "text-[#15803D]" },
+    { label: "Pausadas", value: conteos.pausada ?? 0, color: "text-[#B45309]" },
+    { label: "Vencidas", value: conteos.vencida ?? 0, color: "text-[#4A4A68]" },
+    { label: "Retiradas", value: conteos.retirada ?? 0, color: "text-[#B42318]" },
+  ];
 
   return (
     <div lang="es" className="mx-auto w-full max-w-6xl text-[#12122B]">
       <header className="mb-4">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">
-          Detalle de vacante
-        </h1>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight">Revisión de vacantes</h1>
         <p className="mt-1 text-sm text-[#4A4A68]">
-          Revisa publicaciones de empresas, atiende reportes y valida su vigencia.
+          Todas las vacantes de empresas y fuentes externas: cambia su estado, revisa candidatos o elimínalas.
         </p>
       </header>
 
-      <dl className="mb-4 grid grid-cols-3 gap-3">
+      <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-2xl border border-[#E4E3F1] bg-white p-3.5"
-          >
-            <dt className="text-xs font-medium text-[#4A4A68] sm:text-sm">
-              {s.label}
-            </dt>
+          <div key={s.label} className="rounded-2xl border border-[#E4E3F1] bg-white p-3.5">
+            <dt className="text-xs font-medium text-[#4A4A68] sm:text-sm">{s.label}</dt>
             <dd className={`mt-1 text-2xl font-bold ${s.color}`}>{s.value}</dd>
           </div>
         ))}
       </dl>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="group"
-          aria-label="Filtrar vacantes por estado"
-          className="flex flex-wrap gap-2"
-        >
+        <div role="group" aria-label="Filtrar vacantes por estado" className="flex flex-wrap gap-2">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -220,7 +297,7 @@ export function AdminVacanteView() {
         </div>
 
         <label className="relative block w-full sm:w-64">
-          <span className="sr-only">Buscar vacante o empresa</span>
+          <span className="sr-only">Buscar vacante</span>
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A4A68]"
             aria-hidden="true"
@@ -229,7 +306,7 @@ export function AdminVacanteView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar vacante o empresa..."
+            placeholder="Buscar por título..."
             className="w-full rounded-xl border border-[#E4E3F1] bg-white py-2 pr-3 pl-9 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus:border-[#3730A3] focus:outline-none"
           />
         </label>
@@ -244,16 +321,32 @@ export function AdminVacanteView() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         <section aria-label="Listado de vacantes" className="grid gap-2.5">
-          {filtered.map((v) => {
+          {errorLista ? (
+            <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-4 text-sm text-[#7A271A]">
+              <p className="font-semibold">{errorLista}</p>
+              <button
+                type="button"
+                onClick={() => setRecarga((n) => n + 1)}
+                className="mt-2 rounded-xl bg-[#3730A3] px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : null}
+
+          {vacantes.map((v) => {
             const meta = ESTADO_META[v.estado];
-            const isSelected = selected?.id === v.id;
+            const isSelected = selectedId === v.id;
             return (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => {
                   setSelectedId(v.id);
+                  setCandidatos(null);
+                  setPestana("detalle");
                   setError("");
+                  setConfirmarBorrar(false);
                 }}
                 aria-current={isSelected ? "true" : undefined}
                 className={`w-full cursor-pointer rounded-2xl border bg-white p-4 text-left transition ${
@@ -263,149 +356,191 @@ export function AdminVacanteView() {
                 }`}
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#4A4A68]">
-                    {v.id}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.bg} ${meta.text} ${meta.border}`}
-                  >
+                  <span className="text-xs font-semibold text-[#4A4A68]">{v.fuente}</span>
+                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.clase}`}>
                     {meta.label}
                   </span>
                 </div>
                 <p className="font-bold text-[#12122B]">{v.titulo}</p>
                 <p className="mt-0.5 text-sm text-[#4A4A68]">{v.empresa}</p>
                 <p className="mt-2 text-xs text-[#6B6A8A]">
-                  {v.modalidad} · {v.postulaciones} postulaciones
+                  {MODALIDAD[v.modalidad]} · {v.coincidencias} coincidencias calculadas
                 </p>
               </button>
             );
           })}
 
-          {filtered.length === 0 && (
+          {!cargando && !errorLista && vacantes.length === 0 && (
             <p className="rounded-2xl border border-[#E4E3F1] bg-white p-5 text-sm text-[#4A4A68]">
               No hay vacantes que coincidan con el filtro actual.
             </p>
           )}
+          {cargando && <p className="p-3 text-sm text-[#4A4A68]">Cargando vacantes…</p>}
+          {vacantes.length < total && (
+            <button
+              type="button"
+              onClick={cargarMas}
+              className="rounded-xl border border-[#3730A3] bg-white px-4 py-2 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC]"
+            >
+              Cargar más ({vacantes.length} de {total})
+            </button>
+          )}
         </section>
 
-        {selected && (
+        {detalle && (
           <article
-            aria-label={`Detalle de ${selected.titulo}`}
+            aria-label={`Detalle de ${detalle.titulo}`}
             className="rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4E3F1] pb-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold text-[#4A4A68]">
-                    {selected.id}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${ESTADO_META[selected.estado].bg} ${ESTADO_META[selected.estado].text} ${ESTADO_META[selected.estado].border}`}
-                  >
-                    {ESTADO_META[selected.estado].label}
-                  </span>
-                </div>
-                <h2 className="mt-1 text-xl font-bold text-[#12122B]">
-                  {selected.titulo}
-                </h2>
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${ESTADO_META[detalle.estado].clase}`}
+                >
+                  {ESTADO_META[detalle.estado].label}
+                </span>
+                <h2 className="mt-1.5 text-xl font-bold text-[#12122B]">{detalle.titulo}</h2>
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#4A4A68]">
                   <Building2 className="h-4 w-4" aria-hidden="true" />
-                  {selected.empresa}
-                  {selected.empresaVerificada && (
-                    <BadgeCheck
-                      className="h-4 w-4 text-[#3730A3]"
-                      aria-label="Empresa verificada"
-                    />
+                  {detalle.empresa}
+                  {detalle.empresaVerificada && (
+                    <BadgeCheck className="h-4 w-4 text-[#3730A3]" aria-label="Empresa verificada" />
                   )}
                 </p>
+                {detalle.publicadaPor && (
+                  <p className="mt-0.5 text-xs text-[#6B6A8A]">Publicada por {detalle.publicadaPor}</p>
+                )}
               </div>
-              <p className="text-sm font-semibold text-[#12122B]">
-                {selected.salario}
-              </p>
+              {detalle.enlaceAplicar && (
+                <a
+                  href={detalle.enlaceAplicar}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-semibold text-[#3730A3] hover:underline"
+                >
+                  Ver publicación original
+                </a>
+              )}
             </div>
 
-            {selected.reporte && (
-              <div className="mt-4 rounded-xl border border-[#FDE68A] bg-[#FFF8EA] p-3.5 text-sm text-[#5C3600]">
-                <p className="flex items-center gap-1.5 font-semibold text-[#B45309]">
-                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                  {selected.reporte.motivo} · {selected.reporte.reportadoPor}
-                </p>
-                <p className="mt-1">{selected.reporte.detalle}</p>
-              </div>
+            <div role="tablist" aria-label="Secciones" className="mt-4 flex gap-2">
+              {(["detalle", "candidatos"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  aria-selected={pestana === t}
+                  onClick={() => setPestana(t)}
+                  className="rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-sm font-semibold text-[#4A4A68] aria-selected:border-[#3730A3] aria-selected:bg-[#EEEDFC] aria-selected:text-[#3730A3]"
+                >
+                  {t === "detalle" ? "Detalle" : "Candidatos"}
+                </button>
+              ))}
+            </div>
+
+            {pestana === "detalle" ? (
+              <>
+                <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                  <div className="rounded-xl bg-[#F7F6FC] p-3">
+                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      Ubicación
+                    </dt>
+                    <dd className="mt-1 font-semibold">{ubicacion(detalle)}</dd>
+                  </div>
+                  <div className="rounded-xl bg-[#F7F6FC] p-3">
+                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                      <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                      Modalidad
+                    </dt>
+                    <dd className="mt-1 font-semibold">
+                      {MODALIDAD[detalle.modalidad]} · {TIPO[detalle.tipo]}
+                    </dd>
+                  </div>
+                  <div className="rounded-xl bg-[#F7F6FC] p-3">
+                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      Vence
+                    </dt>
+                    <dd className="mt-1 font-semibold">{fecha(detalle.venceEn)}</dd>
+                  </div>
+                  <div className="rounded-xl bg-[#F7F6FC] p-3">
+                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                      Coincidencias
+                    </dt>
+                    <dd className="mt-1 font-semibold">{detalle.coincidencias}</dd>
+                  </div>
+                </dl>
+
+                <section className="mt-5">
+                  <h3 className="text-sm font-bold text-[#12122B]">Descripción</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-[#4A4A68]">
+                    {detalle.descripcion || "Sin descripción."}
+                  </p>
+                </section>
+
+                <section className="mt-4">
+                  <h3 className="text-sm font-bold text-[#12122B]">Habilidades solicitadas</h3>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {detalle.habilidades.length === 0 && (
+                      <li className="text-xs text-[#6B6A8A]">Sin habilidades registradas.</li>
+                    )}
+                    {detalle.habilidades.map((h) => (
+                      <li
+                        key={h.id}
+                        className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#2E2785]"
+                      >
+                        {h.nombre}
+                        {h.obligatoria ? "" : " (deseable)"}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </>
+            ) : (
+              <section className="mt-4" aria-label="Candidatos por coincidencia">
+                {candidatos === null ? (
+                  <p className="text-sm text-[#4A4A68]">Calculando coincidencias…</p>
+                ) : candidatos.length === 0 ? (
+                  <p className="text-sm text-[#4A4A68]">Ningún estudiante activo coincide todavía con esta vacante.</p>
+                ) : (
+                  <ul className="divide-y divide-[#ECEBF6]">
+                    {candidatos.map((c) => (
+                      <li key={c.usuarioId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-[#12122B]">{c.nombre}</p>
+                          <p className="truncate text-xs text-[#6B6A8A]">
+                            {[c.carrera, c.institucion].filter(Boolean).join(" · ") || c.correo}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right text-xs text-[#4A4A68]">
+                          <p className="text-base font-bold text-[#3730A3]">{c.porcentaje} %</p>
+                          <p>
+                            {c.brechas} brechas · {c.insignias} insignias
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
-            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-              <div className="rounded-xl bg-[#F7F6FC] p-3">
-                <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                  Ubicación
-                </dt>
-                <dd className="mt-1 font-semibold">{selected.ubicacion}</dd>
-              </div>
-              <div className="rounded-xl bg-[#F7F6FC] p-3">
-                <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
-                  <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                  Modalidad
-                </dt>
-                <dd className="mt-1 font-semibold">
-                  {selected.modalidad} · {selected.tipo}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[#F7F6FC] p-3">
-                <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
-                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  Cierre
-                </dt>
-                <dd className="mt-1 font-semibold">{selected.cierre}</dd>
-              </div>
-              <div className="rounded-xl bg-[#F7F6FC] p-3">
-                <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
-                  <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                  Postulaciones
-                </dt>
-                <dd className="mt-1 font-semibold">{selected.postulaciones}</dd>
-              </div>
-            </dl>
-
-            <section className="mt-5">
-              <h3 className="text-sm font-bold text-[#12122B]">Descripción</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4A4A68]">
-                {selected.descripcion}
-              </p>
-            </section>
-
-            <section className="mt-4">
-              <h3 className="text-sm font-bold text-[#12122B]">
-                Habilidades solicitadas
-              </h3>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {selected.habilidades.map((skill) => (
-                  <li
-                    key={skill}
-                    className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#2E2785]"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            </section>
-
             <section className="mt-5 border-t border-[#E4E3F1] pt-4">
-              <label
-                htmlFor="admin-vacante-nota"
-                className="block text-sm font-bold text-[#12122B]"
-              >
-                Nota de revisión
+              <label htmlFor="admin-vacante-nota" className="block text-sm font-bold text-[#12122B]">
+                Motivo
               </label>
               <textarea
                 id="admin-vacante-nota"
                 rows={2}
+                maxLength={500}
                 value={note}
                 onChange={(e) => {
                   setNote(e.target.value);
                   if (error) setError("");
                 }}
-                placeholder="Motivo para la empresa o registro interno (obligatorio al pedir corrección o retirar)..."
+                placeholder="Obligatorio para cualquier cambio; queda en la bitácora de auditoría."
                 className="mt-1.5 w-full rounded-xl border border-[#E4E3F1] bg-[#F7F6FC] p-2.5 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus:border-[#3730A3] focus:bg-white focus:outline-none"
               />
               {error && (
@@ -415,62 +550,92 @@ export function AdminVacanteView() {
               )}
 
               <div className="mt-3 flex flex-wrap gap-2">
+                {detalle.estado !== "vigente" && (
+                  <button
+                    type="button"
+                    disabled={trabajando}
+                    onClick={() => cambiarEstado("vigente", "Vacante reactivada.")}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#3730A3] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#2E2785] disabled:opacity-60"
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    Reactivar
+                  </button>
+                )}
+                {detalle.estado === "vigente" && (
+                  <button
+                    type="button"
+                    disabled={trabajando}
+                    onClick={() => cambiarEstado("pausada", "Vacante pausada.")}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E4E3F1] bg-white px-3.5 py-2 text-sm font-semibold text-[#12122B] transition hover:bg-[#EEEDFC] disabled:opacity-60"
+                  >
+                    <PauseCircle className="h-4 w-4" aria-hidden="true" />
+                    Pausar
+                  </button>
+                )}
+                {detalle.estado !== "retirada" && (
+                  <button
+                    type="button"
+                    disabled={trabajando}
+                    onClick={() => cambiarEstado("retirada", "Vacante retirada.")}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-sm font-semibold text-[#B42318] transition hover:bg-[#FEE2E2] disabled:opacity-60"
+                  >
+                    <XCircle className="h-4 w-4" aria-hidden="true" />
+                    Retirar
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() =>
-                    applyAction(selected.id, "activa", "Vacante aprobada")
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#3730A3] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#2E2785]"
+                  disabled={trabajando}
+                  onClick={() => setConfirmarBorrar(true)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#B42318] bg-white px-3.5 py-2 text-sm font-semibold text-[#B42318] transition hover:bg-[#FEF2F2] disabled:opacity-60"
                 >
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Aprobar / Mantener activa
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    applyAction(
-                      selected.id,
-                      "pendiente",
-                      "Corrección solicitada",
-                      true
-                    )
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E4E3F1] bg-white px-3.5 py-2 text-sm font-semibold text-[#12122B] transition hover:bg-[#EEEDFC]"
-                >
-                  <Clock className="h-4 w-4" aria-hidden="true" />
-                  Solicitar corrección
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    applyAction(selected.id, "retirada", "Vacante retirada", true)
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-sm font-semibold text-[#B42318] transition hover:bg-[#FEE2E2]"
-                >
-                  <XCircle className="h-4 w-4" aria-hidden="true" />
-                  Retirar vacante
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Eliminar
                 </button>
               </div>
+
+              {confirmarBorrar && (
+                <div role="alertdialog" aria-labelledby="borrar-titulo" className="mt-3 rounded-xl border border-[#B42318] bg-[#FEF2F2] p-3 text-sm">
+                  <p id="borrar-titulo" className="font-semibold text-[#7A271A]">
+                    ¿Eliminar definitivamente? Se borran la vacante y sus coincidencias; no se puede deshacer. Para solo
+                    ocultarla usa «Retirar».
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      disabled={trabajando}
+                      onClick={borrar}
+                      className="rounded-xl bg-[#B42318] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                    >
+                      Sí, eliminar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmarBorrar(false)}
+                      className="rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-xs font-semibold"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
 
             <section className="mt-5 border-t border-[#E4E3F1] pt-4">
-              <h3 className="text-sm font-bold text-[#12122B]">
-                Historial de revisión
-              </h3>
-              <ol className="mt-2 grid gap-2 text-xs text-[#4A4A68]">
-                {selected.historial.map((h) => (
-                  <li
-                    key={h.id}
-                    className="rounded-xl bg-[#F7F6FC] px-3 py-2"
-                  >
-                    <span className="font-semibold text-[#12122B]">
-                      {h.accion}
-                    </span>{" "}
-                    · {h.autor} · {h.fecha}
-                    {h.nota && <p className="mt-0.5 text-[#4A4A68]">{h.nota}</p>}
-                  </li>
-                ))}
-              </ol>
+              <h3 className="text-sm font-bold text-[#12122B]">Historial (auditoría)</h3>
+              {historial.length === 0 ? (
+                <p className="mt-2 text-xs text-[#6B6A8A]">Sin movimientos registrados.</p>
+              ) : (
+                <ol className="mt-2 grid gap-2 text-xs text-[#4A4A68]">
+                  {historial.map((h) => (
+                    <li key={h.id} className="rounded-xl bg-[#F7F6FC] px-3 py-2">
+                      <span className="font-semibold text-[#12122B]">{h.accion.replace(/_/g, " ")}</span> · {h.actor}{" "}
+                      · {fecha(h.creadoEn, true)}
+                      {h.motivo && <p className="mt-0.5 text-[#4A4A68]">{h.motivo}</p>}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </section>
           </article>
         )}

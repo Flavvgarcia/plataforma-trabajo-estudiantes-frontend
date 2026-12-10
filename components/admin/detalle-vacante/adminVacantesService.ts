@@ -1,159 +1,177 @@
-import { getStoredAccessToken } from "@/components/auth/authService";
-import {
-  MOCK_ADMIN_VACANTES,
-  type AdminVacante,
-  type AdminVacanteEstado,
-} from "./mockAdminVacantes";
+import { apiJson, cuerpoJson } from "@/lib/api";
 
-const API_URL = "/api";
+export type EstadoAdminVacante = "vigente" | "pausada" | "vencida" | "retirada";
 
-interface AdminVacanteApi {
+export interface AdminVacanteResumen {
+  id: string;
+  titulo: string;
+  empresa: string;
+  fuente: string;
+  ciudad: string;
+  estadoMx: string;
+  modalidad: "remoto" | "hibrido" | "presencial";
+  tipo: "residencia" | "practicas" | "primer_empleo";
+  estado: EstadoAdminVacante;
+  publicadaEn: string;
+  venceEn: string | null;
+  coincidencias: number;
+}
+
+export interface AdminVacanteDetalle extends AdminVacanteResumen {
+  descripcion: string;
+  enlaceAplicar: string;
+  empresaVerificada: boolean;
+  publicadaPor: string | null;
+  habilidades: Array<{ id: string; nombre: string; obligatoria: boolean }>;
+}
+
+export interface CandidatoAdmin {
+  usuarioId: string;
+  nombre: string;
+  correo: string;
+  carrera: string | null;
+  institucion: string | null;
+  porcentaje: number;
+  brechas: number;
+  insignias: number;
+}
+
+export interface EventoHistorial {
+  id: number;
+  actor: string;
+  accion: string;
+  motivo: string | null;
+  creadoEn: string;
+}
+
+interface VacanteApi {
   id: string;
   titulo: string;
   resumen: string | null;
   descripcion?: string | null;
+  enlace_aplicar?: string;
   estado_mx: string | null;
   ciudad: string | null;
-  modalidad: "remoto" | "hibrido" | "presencial";
-  tipo: "residencia" | "practicas" | "primer_empleo";
-  estado: "vigente" | "pausada" | "vencida" | "retirada";
+  modalidad: AdminVacanteResumen["modalidad"];
+  tipo: AdminVacanteResumen["tipo"];
+  estado: EstadoAdminVacante;
   publicada_en: string;
   vence_en: string | null;
   empresa: string | null;
-  empresa_verificada?: boolean;
+  fuente: string;
+  empresa_verificada?: boolean | null;
+  publicada_por?: string | null;
   coincidencias_calculadas?: number;
-  habilidades?: Array<{ id: string; nombre: string }>;
+  habilidades?: Array<{ id: string; nombre: string; obligatoria: boolean }>;
 }
 
-function authHeaders(): HeadersInit {
-  const token = getStoredAccessToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return "Sin fecha";
-  return new Date(iso).toLocaleDateString("es-MX", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function mapEstadoFromApi(estado: AdminVacanteApi["estado"]): AdminVacanteEstado {
-  if (estado === "vigente") return "activa";
-  if (estado === "retirada") return "retirada";
-  return "pendiente";
-}
-
-function mapEstadoToApi(
-  estado: AdminVacanteEstado
-): "vigente" | "pausada" | "retirada" {
-  if (estado === "activa") return "vigente";
-  if (estado === "retirada") return "retirada";
-  return "pausada";
-}
-
-function mapVacante(raw: AdminVacanteApi): AdminVacante {
-  const modalidadMap: Record<
-    AdminVacanteApi["modalidad"],
-    AdminVacante["modalidad"]
-  > = {
-    remoto: "Remoto",
-    hibrido: "Híbrido",
-    presencial: "Presencial",
-  };
-  const ubicacion =
-    raw.modalidad === "remoto"
-      ? "Remoto"
-      : [raw.ciudad, raw.estado_mx].filter(Boolean).join(", ") || "Sin ubicación";
-
+function resumen(raw: VacanteApi): AdminVacanteResumen {
   return {
     id: raw.id,
     titulo: raw.titulo,
-    empresa: raw.empresa ?? "Fuente externa",
-    empresaVerificada: Boolean(raw.empresa_verificada),
-    ubicacion,
-    modalidad: modalidadMap[raw.modalidad] ?? "Híbrido",
-    tipo:
-      raw.tipo === "primer_empleo"
-        ? "Primer empleo"
-        : "Residencia profesional",
-    salario: "No especificado",
-    publicada: formatDate(raw.publicada_en),
-    cierre: formatDate(raw.vence_en),
-    postulaciones: raw.coincidencias_calculadas ?? 0,
-    estado: mapEstadoFromApi(raw.estado),
-    descripcion: raw.descripcion ?? raw.resumen ?? "Sin descripción disponible.",
-    habilidades: (raw.habilidades ?? []).map((h) => h.nombre),
-    historial: [],
+    empresa: raw.empresa ?? raw.fuente,
+    fuente: raw.fuente,
+    ciudad: raw.ciudad ?? "",
+    estadoMx: raw.estado_mx ?? "",
+    modalidad: raw.modalidad,
+    tipo: raw.tipo,
+    estado: raw.estado,
+    publicadaEn: raw.publicada_en,
+    venceEn: raw.vence_en,
+    coincidencias: raw.coincidencias_calculadas ?? 0,
   };
 }
 
-export async function listarAdminVacantes(): Promise<{
-  vacantes: AdminVacante[];
-  fromApi: boolean;
-}> {
-  try {
-    const res = await fetch(`${API_URL}/admin/vacantes?por_pagina=50`, {
-      headers: authHeaders(),
-      cache: "no-store",
-    });
-    if (!res.ok) return { vacantes: MOCK_ADMIN_VACANTES, fromApi: false };
-    const data = (await res.json()) as { vacantes?: AdminVacanteApi[] };
-    const list = (data.vacantes ?? []).map(mapVacante);
-    return { vacantes: list, fromApi: true };
-  } catch {
-    return { vacantes: MOCK_ADMIN_VACANTES, fromApi: false };
-  }
+export const POR_PAGINA = 20;
+
+export async function listarAdminVacantes(
+  filtros: { estado?: EstadoAdminVacante; q?: string },
+  pagina: number,
+  signal?: AbortSignal
+): Promise<{ vacantes: AdminVacanteResumen[]; total: number }> {
+  const params = new URLSearchParams({ pagina: String(pagina), por_pagina: String(POR_PAGINA) });
+  if (filtros.estado) params.set("estado", filtros.estado);
+  if (filtros.q?.trim()) params.set("q", filtros.q.trim());
+  const data = await apiJson<{ total: number; vacantes: VacanteApi[] }>(
+    `/admin/vacantes?${params}`,
+    { signal },
+    "No se pudieron cargar las vacantes."
+  );
+  return { vacantes: data.vacantes.map(resumen), total: data.total };
 }
 
-export async function obtenerAdminVacanteDetalle(
-  id: string
-): Promise<AdminVacante | null> {
-  try {
-    const res = await fetch(
-      `${API_URL}/admin/vacantes/${encodeURIComponent(id)}`,
-      { headers: authHeaders(), cache: "no-store" }
-    );
-    if (!res.ok) return null;
-    const raw = (await res.json()) as AdminVacanteApi;
-    return mapVacante(raw);
-  } catch {
-    return null;
-  }
+export async function obtenerAdminVacanteDetalle(id: string): Promise<AdminVacanteDetalle> {
+  const raw = await apiJson<VacanteApi>(`/admin/vacantes/${encodeURIComponent(id)}`, {}, "No se pudo cargar la vacante.");
+  return {
+    ...resumen(raw),
+    descripcion: raw.descripcion ?? raw.resumen ?? "",
+    enlaceAplicar: raw.enlace_aplicar ?? "",
+    empresaVerificada: Boolean(raw.empresa_verificada),
+    publicadaPor: raw.publicada_por ?? null,
+    habilidades: raw.habilidades ?? [],
+  };
 }
 
 export async function cambiarEstadoAdminVacante(
   id: string,
-  nuevoEstado: AdminVacanteEstado,
+  estado: EstadoAdminVacante,
   motivo: string
-): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const res = await fetch(
-      `${API_URL}/admin/vacantes/${encodeURIComponent(id)}/estado`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...authHeaders(),
-        },
-        body: JSON.stringify({
-          estado: mapEstadoToApi(nuevoEstado),
-          motivo,
-        }),
-      }
-    );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => null)) as {
-        detail?: string;
-      } | null;
-      return {
-        ok: false,
-        error: err?.detail ?? "No se pudo actualizar el estado en el servidor.",
-      };
-    }
-    return { ok: true };
-  } catch {
-    return { ok: false, error: "Sin conexión con el servidor backend." };
-  }
+): Promise<void> {
+  await apiJson(
+    `/admin/vacantes/${encodeURIComponent(id)}/estado`,
+    cuerpoJson({ estado, motivo: motivo.trim() }, "PATCH"),
+    "No se pudo cambiar el estado."
+  );
+}
+
+/** Borra la vacante y sus coincidencias (definitivo). */
+export async function eliminarAdminVacante(id: string, motivo: string): Promise<void> {
+  await apiJson(
+    `/admin/vacantes/${encodeURIComponent(id)}`,
+    cuerpoJson({ motivo: motivo.trim() }, "DELETE"),
+    "No se pudo eliminar la vacante."
+  );
+}
+
+export async function candidatosDeVacante(id: string): Promise<CandidatoAdmin[]> {
+  const data = await apiJson<
+    Array<{
+      usuario_id: string;
+      nombre: string | null;
+      correo: string;
+      carrera: string | null;
+      institucion: string | null;
+      porcentaje: number;
+      brechas: number;
+      insignias: number;
+    }>
+  >(`/admin/vacantes/${encodeURIComponent(id)}/candidatos?limite=20`, {}, "No se pudieron cargar los candidatos.");
+  return data.map((c) => ({
+    usuarioId: c.usuario_id,
+    nombre: c.nombre?.trim() || c.correo,
+    correo: c.correo,
+    carrera: c.carrera,
+    institucion: c.institucion,
+    porcentaje: Math.round(c.porcentaje),
+    brechas: c.brechas,
+    insignias: c.insignias,
+  }));
+}
+
+export async function historialDeVacante(id: string): Promise<EventoHistorial[]> {
+  const data = await apiJson<{
+    eventos: Array<{ id: number; actor: string; accion: string; motivo: string | null; creado_en: string }>;
+  }>(`/admin/auditoria?entidad=vacante&entidad_id=${encodeURIComponent(id)}&por_pagina=20`);
+  return data.eventos.map((e) => ({
+    id: e.id,
+    actor: e.actor,
+    accion: e.accion,
+    motivo: e.motivo,
+    creadoEn: e.creado_en,
+  }));
+}
+
+export async function conteoPorEstado(): Promise<Record<string, number>> {
+  const data = await apiJson<{ vacantes: { por_estado: Record<string, number> } }>("/admin/metricas");
+  return data.vacantes.por_estado;
 }

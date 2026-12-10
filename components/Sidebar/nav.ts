@@ -34,7 +34,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/usuarios", label: "Usuarios", icon: "candidatos" },
   { href: "/admin/moderacion", label: "Moderación", icon: "moderacion" },
   { href: "/admin/cursos", label: "Cursos", icon: "mis_cursos" },
-  { href: "/admin/detalle-vacante", label: "Detalle de vacante", icon: "vacantes" },
+  { href: "/admin/detalle-vacante", label: "Revisión de vacantes", icon: "vacantes" },
   { href: "/admin/auditoria", label: "Auditoría", icon: "auditoria" },
 ];
 
