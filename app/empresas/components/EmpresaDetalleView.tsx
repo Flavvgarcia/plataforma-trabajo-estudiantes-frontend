@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import ReportarResenaModal from "@/components/empresa/resenas/ReportarResenaModal";
 import type { CategoriaReporte } from "@/components/empresa/resenas/types";
 import EmpresaResumen from "./EmpresaResumen";
-import FuenteExternaCard from "./FuenteExternaCard";
 import ResenaCard from "./ResenaCard";
 import VerificacionModal from "./VerificacionModal";
 import {
@@ -58,7 +57,7 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
   const cargando = estado.recarga !== recargas;
   const datos = estado.datos;
   const resenas = datos ? [...datos.resenas, ...mas] : [];
-  const hayMas = datos?.origen === "api" && resenas.length < datos.totalResenas;
+  const hayMas = Boolean(datos) && resenas.length < (datos?.totalResenas ?? 0);
 
   const verMas = async () => {
     if (!datos) return;
@@ -79,7 +78,7 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
   const confirmarReporte = async (categoria: CategoriaReporte, detalle: string) => {
     if (!datos || !reportando) return;
     try {
-      await reportarResena(reportando.id, categoria, detalle, datos.origen);
+      await reportarResena(reportando.id, categoria, detalle);
     } catch (error) {
       throw new Error(`No se pudo enviar el reporte: ${mensajeError(error)}`);
     }
@@ -98,9 +97,6 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
       <h1 className="mt-2 text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Reseñas de empresa
       </h1>
-      {datos?.origen === "demo" && (
-        <p className="mt-2 text-[15px] text-[#4A4A68]">Datos de ejemplo (la API aún no responde)</p>
-      )}
 
       <p
         role="status"
@@ -142,8 +138,6 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
             <EmpresaResumen empresa={datos.empresa} />
-
-            {datos.empresa.fuenteExterna && <FuenteExternaCard fuente={datos.empresa.fuenteExterna} />}
 
             {datos.yaResenada ? (
               <p className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#EEEDFC] px-4 text-center text-[15px] font-bold text-[#3730A3]">

@@ -2,7 +2,15 @@
  * Tipos de la sección Empresas (estudiante).
  * Los `*Api` son tal cual los devuelve el backend (app/modulos/empresas).
  */
-import type { CategoriaRating, FuenteExterna } from "./empresas";
+export interface CategoriaRating {
+  label: string;
+  value: number;
+}
+
+export interface OpcionEmpresa {
+  valor: string;
+  etiqueta: string;
+}
 
 export interface PromediosApi {
   clima_laboral: number | null;
@@ -22,6 +30,11 @@ export interface EmpresaApi {
   calificacion: number | null;
   promedios: PromediosApi;
   vacantes_vigentes: number;
+  sector?: string | null;
+  sector_texto?: string | null;
+  tamano?: string | null;
+  tamano_texto?: string | null;
+  logo_url?: string | null;
 }
 
 export interface ListaEmpresasApi {
@@ -74,8 +87,12 @@ export interface NuevaResena {
 export interface EmpresaVista {
   id: string;
   nombre: string;
-  /** Solo en los datos de ejemplo; el backend no tiene sector. */
+  /** Etiqueta del sector (p. ej. «Tecnología y software»). */
   sector?: string;
+  /** Etiqueta del tamaño (p. ej. «Pequeña (11 a 50 empleados)»). */
+  tamano?: string;
+  /** URL del logo por el proxy, o null si no tiene. */
+  logoUrl: string | null;
   ubicacion: string | null;
   verificada: boolean;
   calificacion: number | null;
@@ -83,8 +100,6 @@ export interface EmpresaVista {
   categorias: CategoriaRating[];
   vacantesVigentes?: number;
   descripcion?: string | null;
-  /** Solo en los datos de ejemplo; el backend no tiene fuentes externas. */
-  fuenteExterna?: FuenteExterna;
 }
 
 export interface ResenaVista {
@@ -97,4 +112,3 @@ export interface ResenaVista {
   esMia: boolean;
 }
 
-export type Origen = "api" | "demo";

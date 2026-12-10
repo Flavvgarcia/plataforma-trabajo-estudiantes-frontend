@@ -12,7 +12,24 @@ export default function EmpresaCard({ empresa }: { empresa: EmpresaVista }) {
       className="group flex flex-col rounded-2xl border border-[#E4E3F1] bg-white p-6 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
     >
       <div className="flex items-start justify-between gap-4">
-        <div>
+        {empresa.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- el logo lo sirve el backend por el proxy
+          <img
+            src={empresa.logoUrl}
+            alt=""
+            width={48}
+            height={48}
+            className="size-12 shrink-0 rounded-xl border border-[#E4E3F1] object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#EEEDFC] text-lg font-bold text-[#3730A3]"
+          >
+            {empresa.nombre.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-1.5 text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] group-hover:text-[#3730A3]">
             {empresa.nombre}
             {empresa.verificada && (
@@ -25,6 +42,7 @@ export default function EmpresaCard({ empresa }: { empresa: EmpresaVista }) {
               {lugar}
             </p>
           )}
+          {empresa.tamano && <p className="mt-0.5 text-[12px] text-[#6B6A8A]">{empresa.tamano}</p>}
         </div>
         {empresa.calificacion !== null && (
           <span className="text-2xl leading-none font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">

@@ -1,6 +1,5 @@
-import { getStoredAccessToken } from "@/components/auth/authService";
 import type { CategoriaReporte } from "@/components/empresa/resenas/types";
-import { empresas as mockEmpresas, getEmpresaById, getResenasByEmpresa, type Empresa } from "./empresas";
+import { apiJson, ApiError } from "@/lib/api";
 import type {
   EmpresaApi,
   EmpresaDetalleApi,
@@ -8,7 +7,7 @@ import type {
   ListaEmpresasApi,
   ListaResenasApi,
   NuevaResena,
-  Origen,
+  OpcionEmpresa,
   ResenaApi,
   ResenaVista,
 } from "./types";
@@ -23,13 +22,9 @@ import type {
  * - POST /resenas/{id}/reportes                   -> reportar una reseña
  * - POST /empresas/{id}/resenas                   -> nueva reseña (estudiante; una por empresa)
  *
- * Las peticiones pasan por el proxy único /api (evita CORS), que reenvía al
- * backend configurado en API_URL. Si el backend no responde (502/503) o el endpoint no
- * existe (404) se usan los datos de ejemplo. El token es el de la sesión (getStoredAccessToken).
+ * Las peticiones pasan por el proxy único /api con el token de la sesión. Si algo falla se
+ * muestra el error; ya no hay datos de ejemplo.
  */
-
-const API_URL = "/api";
-const TOKEN_STORAGE_KEY = "talented.token";
 
 export const POR_PAGINA_EMPRESAS = 12;
 export const POR_PAGINA_RESENAS = 20;
@@ -42,60 +37,12 @@ export const CATEGORIAS: { clave: keyof Omit<NuevaResena, "comentario">; label: 
   { clave: "trato_proceso", label: "Trato en el proceso" },
 ];
 
-export class ApiError extends Error {
-  constructor(
-    public readonly status: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
-}
-
-// ----- Cliente HTTP -----
-function obtenerToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return getStoredAccessToken() ?? window.localStorage.getItem(TOKEN_STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
-
-async function mensajeDeError(res: Response): Promise<string> {
-  try {
-    const data = (await res.json()) as { detail?: unknown };
-    if (typeof data.detail === "string") return data.detail;
-    if (Array.isArray(data.detail)) {
-      return data.detail.map((d: { msg?: string }) => d.msg).filter(Boolean).join(". ");
-    }
-  } catch {
-    // respuesta sin JSON
-  }
-  return `Error ${res.status}`;
-}
+export { ApiError };
 
 async function apiFetch<T>(ruta: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
   if (init.body) headers.set("Content-Type", "application/json");
-  const token = obtenerToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-
-  let res: Response;
-  try {
-    res = await fetch(`${API_URL}${ruta}`, { ...init, headers });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError(0, "No se pudo conectar con la API.");
-  }
-  if (!res.ok) throw new ApiError(res.status, await mensajeDeError(res));
-  return (await res.json()) as T;
-}
-
-/** Sin conexión o endpoint inexistente: datos de ejemplo. */
-function debeUsarDemo(error: unknown) {
-  return error instanceof ApiError && [0, 404, 502, 503].includes(error.status);
+  return apiJson<T>(ruta, { ...init, headers }, "No se pudo completar la operación.");
 }
 
 export function mensajeError(error: unknown) {
@@ -112,6 +59,9 @@ function aEmpresa(e: EmpresaApi | EmpresaDetalleApi): EmpresaVista {
   return {
     id: e.id,
     nombre: e.nombre,
+    sector: e.sector_texto ?? undefined,
+    tamano: e.tamano_texto ?? undefined,
+    logoUrl: e.logo_url ? `/api${e.logo_url}` : null,
     ubicacion: e.ubicacion,
     verificada: e.verificada,
     calificacion: e.calificacion,
@@ -134,61 +84,44 @@ function aResena(r: ResenaApi): ResenaVista {
   };
 }
 
-function empresaDemo(e: Empresa): EmpresaVista {
-  return {
-    id: e.id,
-    nombre: e.nombre,
-    sector: e.sector,
-    ubicacion: e.ubicacion,
-    verificada: false,
-    calificacion: e.rating,
-    totalResenas: e.totalResenas,
-    categorias: e.categorias,
-    fuenteExterna: e.fuenteExterna,
-  };
-}
-
-function resenasDemo(empresaId: string): ResenaVista[] {
-  return getResenasByEmpresa(empresaId).map((r) => ({
-    id: r.id,
-    autor: r.autor,
-    rating: r.rating,
-    comentario: r.comentario,
-    verificada: r.verificada,
-    creadoEn: null,
-    esMia: false,
-  }));
-}
-
 // ----- Directorio -----
 export interface PaginaEmpresas {
-  origen: Origen;
   total: number;
   empresas: EmpresaVista[];
 }
 
-export async function listarEmpresas(pagina: number, signal?: AbortSignal): Promise<PaginaEmpresas> {
-  const demo = (): PaginaEmpresas => ({
-    origen: "demo",
-    total: mockEmpresas.length,
-    empresas: pagina === 1 ? mockEmpresas.map(empresaDemo) : [],
+export interface FiltrosEmpresas {
+  q?: string;
+  sector?: string;
+  tamano?: string;
+  conVacantes?: boolean;
+}
+
+export async function listarEmpresas(
+  pagina: number,
+  filtros: FiltrosEmpresas = {},
+  signal?: AbortSignal,
+): Promise<PaginaEmpresas> {
+  const params = new URLSearchParams({
+    ordenar: "calificacion",
+    pagina: String(pagina),
+    por_pagina: String(POR_PAGINA_EMPRESAS),
   });
-  if (!API_URL) return demo();
-  try {
-    const datos = await apiFetch<ListaEmpresasApi>(
-      `/empresas?ordenar=calificacion&pagina=${pagina}&por_pagina=${POR_PAGINA_EMPRESAS}`,
-      { signal },
-    );
-    return { origen: "api", total: datos.total, empresas: datos.empresas.map(aEmpresa) };
-  } catch (error) {
-    if (debeUsarDemo(error)) return demo();
-    throw error;
-  }
+  if (filtros.q?.trim()) params.set("q", filtros.q.trim());
+  if (filtros.sector) params.set("sector", filtros.sector);
+  if (filtros.tamano) params.set("tamano", filtros.tamano);
+  if (filtros.conVacantes) params.set("con_vacantes", "true");
+  const datos = await apiFetch<ListaEmpresasApi>(`/empresas?${params}`, { signal });
+  return { total: datos.total, empresas: datos.empresas.map(aEmpresa) };
+}
+
+/** Sectores y tamaños válidos para los filtros (pública). */
+export async function opcionesEmpresa(): Promise<{ sectores: OpcionEmpresa[]; tamanos: OpcionEmpresa[] }> {
+  return apiFetch("/empresas/opciones");
 }
 
 // ----- Detalle -----
 export interface DetalleEmpresa {
-  origen: Origen;
   empresa: EmpresaVista;
   resenas: ResenaVista[];
   totalResenas: number;
@@ -198,24 +131,14 @@ export interface DetalleEmpresa {
   reportadas: string[];
 }
 
-function detalleDemo(id: string): DetalleEmpresa | null {
-  const e = getEmpresaById(id);
-  if (!e) return null;
-  const resenas = resenasDemo(id);
-  return { origen: "demo", empresa: empresaDemo(e), resenas, totalResenas: resenas.length, yaResenada: false, reportadas: [] };
-}
-
 /** Devuelve null si la empresa no existe. */
 export async function obtenerDetalleEmpresa(id: string, signal?: AbortSignal): Promise<DetalleEmpresa | null> {
-  if (!API_URL) return detalleDemo(id);
   let empresa: EmpresaDetalleApi;
   try {
     empresa = await apiFetch<EmpresaDetalleApi>(`/empresas/${encodeURIComponent(id)}`, { signal });
   } catch (error) {
-    // 404 puede ser "no existe" o "endpoint no disponible": se intenta con los datos de ejemplo.
-    if (debeUsarDemo(error)) return detalleDemo(id);
-    // Un id que no es UUID (p. ej. de los datos de ejemplo) responde 422.
-    if (error instanceof ApiError && error.status === 422) return detalleDemo(id);
+    // 404: no existe; 422: el id no es un UUID válido.
+    if (error instanceof ApiError && (error.status === 404 || error.status === 422)) return null;
     throw error;
   }
   const [lista, yaResenada, reportes] = await Promise.all([
@@ -224,7 +147,6 @@ export async function obtenerDetalleEmpresa(id: string, signal?: AbortSignal): P
     apiFetch<{ resena_id: string }[]>("/resenas/reportes/mios", { signal }),
   ]);
   return {
-    origen: "api",
     empresa: aEmpresa(empresa),
     resenas: lista.resenas.map(aResena),
     totalResenas: lista.total,
@@ -252,8 +174,7 @@ async function yaResenoEmpresa(empresaId: string, signal?: AbortSignal): Promise
 }
 
 // ----- Nueva reseña -----
-export async function crearResena(empresaId: string, datos: NuevaResena, origen: Origen): Promise<void> {
-  if (origen === "demo") return;
+export async function crearResena(empresaId: string, datos: NuevaResena): Promise<void> {
   const comentario = datos.comentario?.trim();
   await apiFetch(`/empresas/${empresaId}/resenas`, {
     method: "POST",
@@ -265,9 +186,7 @@ export async function reportarResena(
   resenaId: string,
   categoria: CategoriaReporte,
   detalle: string,
-  origen: Origen,
 ): Promise<void> {
-  if (origen === "demo") return;
   await apiFetch(`/resenas/${resenaId}/reportes`, {
     method: "POST",
     body: JSON.stringify({ categoria, detalle: detalle.trim() }),

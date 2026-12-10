@@ -1,11 +1,5 @@
 import { Suspense } from "react";
-import { empresas } from "../../data/empresas";
 import NuevaResenaView from "../../components/NuevaResenaView";
-
-// Ids de los datos de ejemplo; las empresas reales (UUID) se resuelven al visitar la ruta.
-export function generateStaticParams() {
-  return empresas.map((empresa) => ({ id: empresa.id }));
-}
 
 async function NuevaContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

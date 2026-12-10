@@ -6,7 +6,7 @@ import Link from "next/link";
 import StarPicker from "./StarPicker";
 import Stars from "./Stars";
 import { CATEGORIAS, COMENTARIO_MAX, crearResena, mensajeError } from "../data/empresasService";
-import type { EmpresaVista, NuevaResena, Origen } from "../data/types";
+import type { EmpresaVista, NuevaResena } from "../data/types";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
@@ -15,7 +15,7 @@ type Calificaciones = Omit<NuevaResena, "comentario">;
 
 const VACIAS: Calificaciones = { clima_laboral: 0, estabilidad: 0, crecimiento: 0, trato_proceso: 0 };
 
-export default function NuevaResenaForm({ empresa, origen }: { empresa: EmpresaVista; origen: Origen }) {
+export default function NuevaResenaForm({ empresa }: { empresa: EmpresaVista }) {
   const [ratings, setRatings] = useState<Calificaciones>(VACIAS);
   const [comentario, setComentario] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -37,7 +37,7 @@ export default function NuevaResenaForm({ empresa, origen }: { empresa: EmpresaV
     setEnviando(true);
     setError("");
     try {
-      await crearResena(empresa.id, { ...ratings, comentario }, origen);
+      await crearResena(empresa.id, { ...ratings, comentario });
       setEnviado(true);
     } catch (err) {
       setError(`No se pudo publicar la reseña: ${mensajeError(err)}`);

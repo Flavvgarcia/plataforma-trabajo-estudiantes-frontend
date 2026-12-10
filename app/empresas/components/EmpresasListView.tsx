@@ -1,9 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import EmpresaCard from "./EmpresaCard";
-import { POR_PAGINA_EMPRESAS, listarEmpresas, mensajeError, type PaginaEmpresas } from "../data/empresasService";
-import type { EmpresaVista } from "../data/types";
+import {
+  POR_PAGINA_EMPRESAS,
+  listarEmpresas,
+  mensajeError,
+  opcionesEmpresa,
+  type FiltrosEmpresas,
+  type PaginaEmpresas,
+} from "../data/empresasService";
+import type { EmpresaVista, OpcionEmpresa } from "../data/types";
+
+const campo =
+  "min-h-11 rounded-xl border border-[#C7C5DF] bg-white px-3 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
 
 interface Estado {
   recarga: number;
@@ -18,10 +28,37 @@ export default function EmpresasListView() {
   const [pagina, setPagina] = useState(1);
   const [cargandoMas, setCargandoMas] = useState(false);
   const [aviso, setAviso] = useState("");
+  const [q, setQ] = useState("");
+  const [qDiferida, setQDiferida] = useState("");
+  const [sector, setSector] = useState("");
+  const [tamano, setTamano] = useState("");
+  const [conVacantes, setConVacantes] = useState(false);
+  const [opciones, setOpciones] = useState<{ sectores: OpcionEmpresa[]; tamanos: OpcionEmpresa[] }>({
+    sectores: [],
+    tamanos: [],
+  });
+
+  useEffect(() => {
+    opcionesEmpresa()
+      .then(setOpciones)
+      .catch(() => {
+        // Sin opciones, los filtros de sector y tamaño se ocultan.
+      });
+  }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setQDiferida(q), 400);
+    return () => window.clearTimeout(t);
+  }, [q]);
+
+  const filtros = useMemo<FiltrosEmpresas>(
+    () => ({ q: qDiferida, sector, tamano, conVacantes }),
+    [qDiferida, sector, tamano, conVacantes],
+  );
 
   useEffect(() => {
     const control = new AbortController();
-    listarEmpresas(1, control.signal)
+    listarEmpresas(1, filtros, control.signal)
       .then((datos) => {
         setEstado({ recarga: recargas, datos, error: "" });
         setMas([]);
@@ -32,18 +69,19 @@ export default function EmpresasListView() {
         setEstado({ recarga: recargas, datos: null, error: mensajeError(error) });
       });
     return () => control.abort();
-  }, [recargas]);
+  }, [recargas, filtros]);
 
-  const cargando = estado.recarga !== recargas;
+  const cargando = estado.recarga !== recargas || (!estado.datos && !estado.error);
   const datos = estado.datos;
   const empresas = datos ? [...datos.empresas, ...mas] : [];
-  const hayMas = datos?.origen === "api" && empresas.length < datos.total;
+  const hayMas = Boolean(datos) && empresas.length < (datos?.total ?? 0);
+  const hayFiltros = Boolean(q.trim() || sector || tamano || conVacantes);
 
   const verMas = async () => {
     setCargandoMas(true);
     try {
       const siguiente = pagina + 1;
-      const lote = await listarEmpresas(siguiente);
+      const lote = await listarEmpresas(siguiente, filtros);
       setMas((prev) => [...prev, ...lote.empresas]);
       setPagina(siguiente);
     } catch (error) {
@@ -60,8 +98,69 @@ export default function EmpresasListView() {
       </h1>
       <p className="mt-2 text-[15px] text-[#4A4A68]">
         Consulta las reseñas de empresas y comparte tu experiencia.
-        {datos?.origen === "demo" ? " · datos de ejemplo (la API aún no responde)" : ""}
       </p>
+
+      <search aria-label="Filtrar empresas" className="mt-6 flex flex-wrap items-end gap-3">
+        <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold text-[#12122B]">
+          Buscar
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Nombre de la empresa"
+            className={campo}
+          />
+        </label>
+        {opciones.sectores.length > 0 && (
+          <label className="flex flex-col gap-1 text-xs font-bold text-[#12122B]">
+            Sector
+            <select value={sector} onChange={(e) => setSector(e.target.value)} className={campo}>
+              <option value="">Todos</option>
+              {opciones.sectores.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.etiqueta}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {opciones.tamanos.length > 0 && (
+          <label className="flex flex-col gap-1 text-xs font-bold text-[#12122B]">
+            Tamaño
+            <select value={tamano} onChange={(e) => setTamano(e.target.value)} className={campo}>
+              <option value="">Todos</option>
+              {opciones.tamanos.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.etiqueta}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-[#12122B]">
+          <input
+            type="checkbox"
+            checked={conVacantes}
+            onChange={(e) => setConVacantes(e.target.checked)}
+            className="size-4 accent-[#3730A3]"
+          />
+          Con vacantes vigentes
+        </label>
+        {hayFiltros && (
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setSector("");
+              setTamano("");
+              setConVacantes(false);
+            }}
+            className="min-h-11 rounded-xl px-3 text-sm font-semibold text-[#3730A3] hover:underline"
+          >
+            Limpiar
+          </button>
+        )}
+      </search>
 
       <p
         role="status"
@@ -95,7 +194,7 @@ export default function EmpresasListView() {
 
       {datos && empresas.length === 0 && (
         <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
-          Todavía no hay empresas registradas.
+          {hayFiltros ? "No hay empresas con esos filtros." : "Todavía no hay empresas registradas."}
         </p>
       )}
 

@@ -43,7 +43,6 @@ export default function NuevaResenaView({ id }: { id: string }) {
       </h1>
       <p className="mt-2 text-[15px] text-[#4A4A68]">
         Comparte tu experiencia para ayudar a otros estudiantes.
-        {datos?.origen === "demo" ? " · datos de ejemplo (la API aún no responde)" : ""}
       </p>
 
       <div className="mt-8 max-w-2xl">
@@ -67,7 +66,7 @@ export default function NuevaResenaView({ id }: { id: string }) {
             Ya dejaste tu reseña de {datos.empresa.nombre}. Solo se permite una reseña por empresa.
           </p>
         )}
-        {datos && !datos.yaResenada && <NuevaResenaForm empresa={datos.empresa} origen={datos.origen} />}
+        {datos && !datos.yaResenada && <NuevaResenaForm empresa={datos.empresa} />}
       </div>
     </div>
   );
