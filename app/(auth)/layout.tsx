@@ -1,19 +1,6 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-auth-heading",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-});
 
-const inter = Inter({
-  variable: "--font-auth-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Talented · Tu primer empleo, con ventaja",
@@ -28,7 +15,7 @@ export default function AuthLayout({
 }>) {
   return (
     <div
-      className={`${spaceGrotesk.variable} ${inter.variable} min-h-screen w-full bg-[#F7F6FC] text-[#12122B] antialiased [color-scheme:light]`}
+      className={`min-h-screen w-full bg-fondo text-tinta antialiased [color-scheme:light]`}
       style={{
         fontFamily:
           'var(--font-auth-body), "Inter", Arial, Helvetica, sans-serif',

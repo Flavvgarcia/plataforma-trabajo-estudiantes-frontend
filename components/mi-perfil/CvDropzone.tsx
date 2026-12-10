@@ -86,8 +86,8 @@ export function CvDropzone({
         setIsDragging(false);
         handleFiles(event.dataTransfer.files);
       }}
-      className={`border-2 border-dashed border-[#3730A3] rounded-2xl px-5 py-6 text-center transition-colors ${
-        isDragging ? "bg-[#EEEDFC]" : "bg-white"
+      className={`border-2 border-dashed border-marca rounded-2xl px-5 py-6 text-center transition-colors ${
+        isDragging ? "bg-tinte" : "bg-white"
       }`}
     >
       <input
@@ -106,33 +106,33 @@ export function CvDropzone({
       />
 
       <h2
-        className="text-[18.72px] font-bold text-[#12122B]"
+        className="text-[18.72px] font-bold text-tinta"
         style={{ fontFamily: "var(--font-talented-grotesk), sans-serif" }}
       >
         Arrastra tu CV aquí
       </h2>
-      <p className="mt-1 text-[13px] text-[#4A4A68]">PDF · máx. 5 MB</p>
+      <p className="mt-1 text-[13px] text-pizarra">PDF · máx. 5 MB</p>
 
       <button
         type="button"
         disabled={disabled || isUploading}
         onClick={() => inputRef.current?.click()}
-        className="mt-4 inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border-[1.5px] border-[#3730A3] bg-white text-[#3730A3] font-bold text-[15px] hover:bg-[#EEEDFC] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        className="mt-4 inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl border-[1.5px] border-marca bg-white text-marca font-bold text-[15px] hover:bg-tinte disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
         {isUploading ? "Subiendo PDF…" : "Elegir archivo"}
       </button>
 
       {currentCv ? (
-        <div className="mt-4 rounded-xl bg-[#F7F6FC] border border-[#E4E3F1] p-3 text-left">
+        <div className="mt-4 rounded-xl bg-fondo border border-linea p-3 text-left">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[12px] font-bold uppercase tracking-wide text-[#3730A3]">
+              <p className="text-[12px] font-bold uppercase tracking-wide text-marca">
                 CV actual
               </p>
-              <p className="text-[14px] font-bold text-[#12122B] truncate">
+              <p className="text-[14px] font-bold text-tinta truncate">
                 {currentCv.nombre_original}
               </p>
-              <p className="text-[12px] text-[#4A4A68]">
+              <p className="text-[12px] text-pizarra">
                 {formatBytes(currentCv.tamano_bytes)}
               </p>
             </div>
@@ -142,7 +142,7 @@ export function CvDropzone({
                 type="button"
                 disabled={disabled || downloadingCvId === currentCv.id}
                 onClick={() => onDownloadCv(currentCv)}
-                className="min-h-[36px] px-3 rounded-lg border border-[#3730A3] bg-white text-[12px] font-bold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-marca bg-white text-[12px] font-bold text-marca hover:bg-tinte disabled:opacity-60 cursor-pointer"
               >
                 {downloadingCvId === currentCv.id
                   ? "Descargando…"
@@ -152,7 +152,7 @@ export function CvDropzone({
                 type="button"
                 disabled={disabled || isProcessing || isUploading}
                 onClick={onProcessCv}
-                className="min-h-[36px] px-3 rounded-lg bg-[#3730A3] text-[12px] font-bold text-white hover:bg-[#2E2785] disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg bg-marca text-[12px] font-bold text-white hover:bg-marca-oscuro disabled:opacity-60 cursor-pointer"
               >
                 {isProcessing ? "Analizando…" : "Analizar CV"}
               </button>
@@ -160,7 +160,7 @@ export function CvDropzone({
                 type="button"
                 disabled={disabled || deletingCvId === currentCv.id}
                 onClick={() => onDeleteCv(currentCv)}
-                className="min-h-[36px] px-2.5 rounded-lg border border-[#E4E3F1] bg-white text-[12px] font-bold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-2.5 rounded-lg border border-linea bg-white text-[12px] font-bold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60 cursor-pointer"
               >
                 {deletingCvId === currentCv.id ? "Borrando…" : "Eliminar"}
               </button>
@@ -168,11 +168,11 @@ export function CvDropzone({
           </div>
 
           {historyCvs.length > 0 ? (
-            <div className="mt-2.5 pt-2.5 border-t border-[#E4E3F1]">
+            <div className="mt-2.5 pt-2.5 border-t border-linea">
               <button
                 type="button"
                 onClick={() => setShowHistory((prev) => !prev)}
-                className="text-[12px] font-bold text-[#3730A3] hover:underline cursor-pointer"
+                className="text-[12px] font-bold text-marca hover:underline cursor-pointer"
               >
                 {showHistory
                   ? "Ocultar historial de CVs"
@@ -184,9 +184,9 @@ export function CvDropzone({
                   {historyCvs.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-white border border-[#E4E3F1] px-2.5 py-1.5 text-[12px]"
+                      className="flex items-center justify-between gap-2 rounded-lg bg-white border border-linea px-2.5 py-1.5 text-[12px]"
                     >
-                      <span className="truncate text-[#12122B]">
+                      <span className="truncate text-tinta">
                         {item.nombre_original} ({formatBytes(item.tamano_bytes)})
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
@@ -194,7 +194,7 @@ export function CvDropzone({
                           type="button"
                           disabled={disabled || downloadingCvId === item.id}
                           onClick={() => onDownloadCv(item)}
-                          className="font-bold text-[#3730A3] hover:underline cursor-pointer"
+                          className="font-bold text-marca hover:underline cursor-pointer"
                         >
                           Descargar
                         </button>

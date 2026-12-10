@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { statusLabels, statusStyles } from "./CandidatosView";
 import { cambiarSeguimiento, iniciales, verCandidato, type EstadoSeguimiento, type PerfilCandidato } from "./candidatosService";
 
-const tarjeta = "rounded-2xl border border-[#E4E3F1] bg-white p-5";
+const tarjeta = "rounded-2xl border border-linea bg-white p-5";
 const NIVEL: Record<"bajo" | "medio" | "alto", string> = { bajo: "Bajo", medio: "Medio", alto: "Alto" };
 
 function periodo(inicio: string | null, fin: string | null, enCurso = false): string {
@@ -49,7 +49,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
   }
 
   const volver = (
-    <Link href="/empresa/candidatos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#3730A3] hover:underline">
+    <Link href="/empresa/candidatos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-marca hover:underline">
       <ArrowLeft size={16} aria-hidden="true" />
       Candidatos
     </Link>
@@ -57,7 +57,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
 
   if (!vacanteId || error) {
     return (
-      <div className="text-[#12122B]">
+      <div className="text-tinta">
         {volver}
         <p role="alert" className="mt-4 rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
           {error ?? "Abre el perfil desde la lista de candidatos."}
@@ -71,16 +71,16 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
   const da = perfil.datosAcademicos;
 
   return (
-    <div className="text-[#12122B]">
+    <div className="text-tinta">
       {volver}
       <header className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="grid size-14 place-items-center rounded-full bg-[#EEEDFC] text-lg font-bold text-[#3730A3]">
+          <span className="grid size-14 place-items-center rounded-full bg-tinte text-lg font-bold text-marca">
             {iniciales(perfil.nombre)}
           </span>
           <div>
             <h1 className="text-2xl font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">{perfil.nombre}</h1>
-            <p className="text-sm text-[#4A4A68]">
+            <p className="text-sm text-pizarra">
               {da ? [da.carrera, da.institucion].filter(Boolean).join(" · ") : "Datos académicos privados"}
             </p>
           </div>
@@ -93,7 +93,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
               aria-pressed={perfil.seguimiento === s}
               onClick={() => marcar(s)}
               className={`min-h-10 rounded-xl border-2 px-3 text-sm font-bold ${
-                perfil.seguimiento === s ? `border-transparent ${statusStyles[s]}` : "border-[#E4E3F1] bg-white text-[#4A4A68]"
+                perfil.seguimiento === s ? `border-transparent ${statusStyles[s]}` : "border-linea bg-white text-pizarra"
               }`}
             >
               {statusLabels[s]}
@@ -101,7 +101,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           ))}
         </div>
       </header>
-      <p role="status" className="mt-3 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[13px] text-[#3730A3] empty:hidden">
+      <p role="status" className="mt-3 rounded-xl bg-tinte px-4 py-2 text-[13px] text-marca empty:hidden">
         {aviso}
       </p>
 
@@ -110,7 +110,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           <section className={tarjeta} aria-labelledby="resumen-h">
             <h2 id="resumen-h" className="font-bold">Resumen</h2>
             <div className="mt-2">
-              {perfil.resumen ? <p className="text-sm whitespace-pre-line text-[#4A4A68]">{perfil.resumen}</p> : <Privado que="un resumen" />}
+              {perfil.resumen ? <p className="text-sm whitespace-pre-line text-pizarra">{perfil.resumen}</p> : <Privado que="un resumen" />}
             </div>
           </section>
 
@@ -127,7 +127,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
                     <li key={e.id} className="text-sm">
                       <p className="font-semibold">{[e.puesto, e.organizacion].filter(Boolean).join(" · ")}</p>
                       <p className="text-xs text-[#6B6A8A]">{[e.tipo?.replace(/_/g, " "), periodo(e.fecha_inicio, e.fecha_fin)].filter(Boolean).join(" · ")}</p>
-                      {e.descripcion && <p className="mt-1 text-[#4A4A68]">{e.descripcion}</p>}
+                      {e.descripcion && <p className="mt-1 text-pizarra">{e.descripcion}</p>}
                     </li>
                   ))}
                 </ul>
@@ -160,14 +160,14 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
                 <Privado que="sus habilidades" />
               ) : (
                 perfil.habilidades.map((h) => (
-                  <span key={h.nombre} className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+                  <span key={h.nombre} className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
                     {h.nombre}
                     {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
                   </span>
                 ))
               )}
               {perfil.idiomas?.map((h) => (
-                <span key={h.nombre} className="rounded-full bg-[#F7F6FC] px-3 py-1 text-xs font-semibold text-[#12122B]">
+                <span key={h.nombre} className="rounded-full bg-fondo px-3 py-1 text-xs font-semibold text-tinta">
                   {h.nombre}
                   {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
                 </span>
@@ -179,8 +179,8 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
         <aside className="grid gap-5">
           <section className={tarjeta} aria-labelledby="match-h">
             <h2 id="match-h" className="font-bold">Coincidencia con {perfil.vacante}</h2>
-            <p className="mt-1 text-3xl font-extrabold text-[#3730A3]">{Math.round(c.porcentaje)} %</p>
-            {c.explicacion && <p className="text-sm text-[#4A4A68]">{c.explicacion}</p>}
+            <p className="mt-1 text-3xl font-extrabold text-marca">{Math.round(c.porcentaje)} %</p>
+            {c.explicacion && <p className="text-sm text-pizarra">{c.explicacion}</p>}
             {c.cumplidas.length > 0 && (
               <p className="mt-2 text-sm">
                 <strong>Cumple:</strong> {c.cumplidas.join(", ")}
@@ -211,7 +211,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
                           href={`/verificar/${i.codigo_verificacion}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block text-xs text-[#3730A3] underline"
+                          className="block text-xs text-marca underline"
                         >
                           Verificar
                         </a>

@@ -48,7 +48,7 @@ export default function AclaracionesPendientes() {
 
   return (
     <section aria-labelledby="aclaraciones-titulo" className="mt-6 rounded-2xl border border-[#F5C26B] bg-[#FFF8EB] p-5">
-      <h2 id="aclaraciones-titulo" className="flex items-center gap-2 font-bold text-[#12122B]">
+      <h2 id="aclaraciones-titulo" className="flex items-center gap-2 font-bold text-tinta">
         <MessageCircleQuestion size={18} aria-hidden="true" className="text-[#B45309]" />
         Un moderador tiene preguntas sobre tus reseñas
       </h2>
@@ -61,7 +61,7 @@ export default function AclaracionesPendientes() {
         {pendientes.map((a) => (
           <li key={a.reporteId} className="rounded-xl bg-white p-4 text-sm">
             <p className="font-semibold">{a.empresa}</p>
-            {a.comentario && <p className="mt-1 text-[#4A4A68]">“{a.comentario}”</p>}
+            {a.comentario && <p className="mt-1 text-pizarra">“{a.comentario}”</p>}
             <p className="mt-2">
               <strong>Pregunta:</strong> {a.pregunta}
             </p>
@@ -88,7 +88,7 @@ export default function AclaracionesPendientes() {
               type="button"
               disabled={enviando === a.reporteId}
               onClick={() => responder(a)}
-              className="mt-2 rounded-xl bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="mt-2 rounded-xl bg-marca px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
               {enviando === a.reporteId ? "Enviando…" : "Enviar respuesta"}
             </button>

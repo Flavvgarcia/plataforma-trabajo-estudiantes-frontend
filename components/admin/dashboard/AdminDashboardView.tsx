@@ -42,7 +42,7 @@ export function AdminDashboardView() {
             setError(null);
             setIntento((n) => n + 1);
           }}
-          className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#3730A3] px-4 font-semibold text-white"
+          className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-marca px-4 font-semibold text-white"
         >
           Reintentar
         </button>
@@ -53,7 +53,7 @@ export function AdminDashboardView() {
   if (!data) {
     return (
       <div className="space-y-6" aria-busy="true">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" />
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-linea" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-2xl bg-white" />
@@ -64,7 +64,7 @@ export function AdminDashboardView() {
   }
 
   return (
-    <div className="space-y-6 text-[#12122B]">
+    <div className="space-y-6 text-tinta">
       <DashboardHeader data={data} />
 
       <section aria-labelledby="kpis-title">

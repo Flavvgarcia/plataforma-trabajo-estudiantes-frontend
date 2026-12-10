@@ -8,7 +8,7 @@ const statusStyles: Record<VacancyStatus, string> = {
   Activa: "bg-[#ECFDF5] text-[#059669]",
   Vencida: "bg-[#FEF3C7] text-[#D97706]",
   Reportada: "bg-[#FEE2E2] text-[#DC2626]",
-  Pausada: "bg-[#EEEDFC] text-[#3730A3]",
+  Pausada: "bg-tinte text-marca",
   Retirada: "bg-[#F3F4F6] text-[#6B7280]",
 };
 
@@ -18,19 +18,19 @@ export function RecentVacanciesTable({
   return (
     <section
       aria-labelledby="recent-vacancies-title"
-      className="rounded-2xl border border-[#E4E3F1] bg-white p-6 shadow-2xs"
+      className="rounded-2xl border border-linea bg-white p-6 shadow-2xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="recent-vacancies-title"
-          className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]"
+          className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]"
         >
           Vacantes recientes
         </h2>
 
         <button
           type="button"
-          className="cursor-pointer rounded-xl border border-[#3730A3] px-3.5 py-1.5 text-xs font-semibold text-[#3730A3] transition-colors hover:bg-[#EEEDFC]"
+          className="cursor-pointer rounded-xl border border-marca px-3.5 py-1.5 text-xs font-semibold text-marca transition-colors hover:bg-tinte"
         >
           Ver todas las vacantes
         </button>
@@ -44,7 +44,7 @@ export function RecentVacanciesTable({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E4E3F1] text-xs font-medium text-[#8B8BA7]">
+              <tr className="border-b border-linea text-xs font-medium text-[#8B8BA7]">
                 <th className="py-3 pr-4 font-medium">Vacante</th>
                 <th className="px-4 py-3 font-medium">Empresa</th>
                 <th className="px-4 py-3 font-medium">Estado</th>
@@ -56,10 +56,10 @@ export function RecentVacanciesTable({
             <tbody className="divide-y divide-[#F0EFF8]">
               {vacancies.map((vacancy) => (
                 <tr key={vacancy.id} className="hover:bg-[#FAF9FE]">
-                  <td className="py-3.5 pr-4 font-medium text-[#12122B]">
+                  <td className="py-3.5 pr-4 font-medium text-tinta">
                     {vacancy.title}
                   </td>
-                  <td className="px-4 py-3.5 text-[#4A4A68]">
+                  <td className="px-4 py-3.5 text-pizarra">
                     {vacancy.company}
                   </td>
                   <td className="px-4 py-3.5">
@@ -69,16 +69,16 @@ export function RecentVacanciesTable({
                       {vacancy.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3.5 text-[#12122B]">
+                  <td className="px-4 py-3.5 text-tinta">
                     {vacancy.candidatesCount}
                   </td>
-                  <td className="px-4 py-3.5 text-[#4A4A68]">
+                  <td className="px-4 py-3.5 text-pizarra">
                     {vacancy.expirationDate}
                   </td>
                   <td className="py-3.5 pl-4 text-right">
                     <button
                       type="button"
-                      className="cursor-pointer rounded-lg border border-[#3730A3] px-3 py-1 text-xs font-semibold text-[#3730A3] transition-colors hover:bg-[#EEEDFC]"
+                      className="cursor-pointer rounded-lg border border-marca px-3 py-1 text-xs font-semibold text-marca transition-colors hover:bg-tinte"
                     >
                       Ver detalle
                     </button>

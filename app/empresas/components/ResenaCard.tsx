@@ -19,21 +19,21 @@ type ResenaCardProps = {
 
 export default function ResenaCard({ resena, reportada, onReportar, onEditar, onBorrar }: ResenaCardProps) {
   return (
-    <article className="rounded-2xl border border-[#E4E3F1] bg-white p-6">
+    <article className="rounded-2xl border border-linea bg-white p-6">
       <div className="flex items-start justify-between gap-4">
         <Stars rating={resena.rating} size={18} />
         {resena.esMia && (
-          <span className="rounded-full bg-[#EEEDFC] px-3 py-1 text-[13px] font-bold text-[#3730A3]">Tu reseña</span>
+          <span className="rounded-full bg-tinte px-3 py-1 text-[13px] font-bold text-marca">Tu reseña</span>
         )}
       </div>
-      <p className="mt-2 text-[13px] text-[#4A4A68]">
+      <p className="mt-2 text-[13px] text-pizarra">
         {resena.autor}
         {resena.creadoEn && ` · ${fecha.format(new Date(resena.creadoEn))}`}
       </p>
       {resena.comentario ? (
-        <p className="mt-3 text-[15px] text-[#12122B]">{resena.comentario}</p>
+        <p className="mt-3 text-[15px] text-tinta">{resena.comentario}</p>
       ) : (
-        <p className="mt-3 text-[15px] italic text-[#4A4A68]">Sin comentario, solo calificación.</p>
+        <p className="mt-3 text-[15px] italic text-pizarra">Sin comentario, solo calificación.</p>
       )}
       <div className="mt-4 flex items-center justify-between">
         {resena.verificada ? (
@@ -50,7 +50,7 @@ export default function ResenaCard({ resena, reportada, onReportar, onEditar, on
               <button
                 type="button"
                 onClick={onEditar}
-                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-[#3730A3] hover:underline"
+                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-marca hover:underline"
               >
                 Editar
               </button>
@@ -71,7 +71,7 @@ export default function ResenaCard({ resena, reportada, onReportar, onEditar, on
             type="button"
             onClick={onReportar}
             disabled={reportada}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[13px] font-bold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] disabled:cursor-not-allowed disabled:text-[#8C8AA8] disabled:no-underline"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[13px] font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:text-[#8C8AA8] disabled:no-underline"
           >
             <Flag size={14} aria-hidden="true" />
             {reportada ? "Reportada" : "Reportar"}

@@ -37,7 +37,7 @@ export function GoogleCallback() {
     return (
       <div role="alert" className="mt-6 w-full rounded-[12px] border border-[#B42318] bg-[#FEF3F2] p-4 text-[14px] text-[#7A271A]">
         <p className="font-medium">{error}</p>
-        <Link href="/login" className="mt-2 inline-block font-bold text-[#3730A3] underline">
+        <Link href="/login" className="mt-2 inline-block font-bold text-marca underline">
           Volver a iniciar sesión
         </Link>
       </div>
@@ -45,7 +45,7 @@ export function GoogleCallback() {
   }
 
   return (
-    <p className="mt-6 text-[14px] text-[#4A4A68]" aria-live="polite">
+    <p className="mt-6 text-[14px] text-pizarra" aria-live="polite">
       Confirmando tu sesión…
     </p>
   );

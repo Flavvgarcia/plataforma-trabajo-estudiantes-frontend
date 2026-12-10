@@ -18,7 +18,7 @@ export function GapSection({
       <section aria-labelledby="heading-coincides">
         <h2
           id="heading-coincides"
-          className="text-base font-bold text-[#12122B] sm:text-lg"
+          className="text-base font-bold text-tinta sm:text-lg"
           style={{
             fontFamily:
               'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
@@ -39,11 +39,11 @@ export function GapSection({
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
                   strokeWidth={2.5}
                 />
-                <h3 className="text-sm font-bold text-[#12122B]">
+                <h3 className="text-sm font-bold text-tinta">
                   {hab.nombre}
                 </h3>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#4A4A68]">
+              <p className="mt-1.5 text-xs leading-relaxed text-pizarra">
                 {hab.evidencia}
               </p>
             </div>
@@ -55,7 +55,7 @@ export function GapSection({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2
             id="heading-falta"
-            className="text-base font-bold text-[#12122B] sm:text-lg"
+            className="text-base font-bold text-tinta sm:text-lg"
             style={{
               fontFamily:
                 'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
@@ -67,7 +67,7 @@ export function GapSection({
           <button
             type="button"
             onClick={onOpenReport}
-            className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#3730A3] bg-white px-4 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] sm:text-sm"
+            className="inline-flex min-h-10 items-center justify-center rounded-full border border-marca bg-white px-4 text-xs font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca sm:text-sm"
           >
             <span className="sm:hidden">Reportar</span>
             <span className="hidden sm:inline">
@@ -76,7 +76,7 @@ export function GapSection({
           </button>
         </div>
 
-        <p className="mt-1 text-xs text-[#4A4A68] sm:text-sm">
+        <p className="mt-1 text-xs text-pizarra sm:text-sm">
           La vacante lo pide, pero tu perfil aún no lo demuestra.
         </p>
 
@@ -95,17 +95,17 @@ export function GapSection({
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
                       strokeWidth={2.2}
                     />
-                    <h3 className="text-sm font-bold text-[#12122B]">
+                    <h3 className="text-sm font-bold text-tinta">
                       {gap.nombre}
                     </h3>
                   </div>
                   {isDisputado && (
-                    <span className="shrink-0 rounded-full bg-[#EEEDFC] px-2 py-0.5 text-[11px] font-semibold text-[#3730A3]">
+                    <span className="shrink-0 rounded-full bg-tinte px-2 py-0.5 text-[11px] font-semibold text-marca">
                       En revisión
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#4A4A68]">
+                <p className="mt-1.5 text-xs leading-relaxed text-pizarra">
                   {gap.motivo_vacante}
                 </p>
                 {gap.cursos_sugeridos && gap.cursos_sugeridos.length > 0 ? (
@@ -118,7 +118,7 @@ export function GapSection({
                         <li key={curso.id_externo}>
                           <Link
                             href={`/mis-cursos?curso=${encodeURIComponent(curso.id_externo)}`}
-                            className="text-xs font-semibold text-[#3730A3] underline-offset-2 hover:underline"
+                            className="text-xs font-semibold text-marca underline-offset-2 hover:underline"
                           >
                             {curso.titulo}
                           </Link>

@@ -26,7 +26,7 @@ export default function ResenasEmpresaLista({
 
   if (resenas.length === 0) {
     return (
-      <p className="rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+      <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
         Aún no hay reseñas de tu empresa.
       </p>
     );

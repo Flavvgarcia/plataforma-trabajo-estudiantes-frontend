@@ -36,7 +36,7 @@ export function AttentionSection({ items }: AttentionSectionProps) {
     <section aria-labelledby="attention-title" className="space-y-3.5">
       <h2
         id="attention-title"
-        className="text-lg font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]"
+        className="text-lg font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]"
       >
         Requiere atención
       </h2>
@@ -66,7 +66,7 @@ export function AttentionSection({ items }: AttentionSectionProps) {
               </div>
 
               <div className="mt-4">
-                <h3 className="text-sm font-bold text-[#12122B] sm:text-[15px]">
+                <h3 className="text-sm font-bold text-tinta sm:text-[15px]">
                   {item.title}
                 </h3>
                 <p className="mt-0.5 text-xs text-[#6B7280]">

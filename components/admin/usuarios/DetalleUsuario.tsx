@@ -16,18 +16,18 @@ export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCom
   return (
     <aside
       aria-label="Detalle del usuario"
-      className="h-fit rounded-2xl border border-[#E4E3F1] bg-white p-5 xl:sticky xl:top-6"
+      className="h-fit rounded-2xl border border-linea bg-white p-5 xl:sticky xl:top-6"
     >
-      <h2 className="text-[20px] font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <h2 className="text-[20px] font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Detalle del usuario
       </h2>
 
       {!usuario ? (
-        <p className="mt-3 text-[14px] text-[#4A4A68]">Selecciona un usuario de la tabla para ver su detalle.</p>
+        <p className="mt-3 text-[14px] text-pizarra">Selecciona un usuario de la tabla para ver su detalle.</p>
       ) : (
         <>
-          <p className="mt-3 text-[16px] font-bold text-[#12122B]">{usuario.nombre}</p>
-          <p className="text-[14px] text-[#4A4A68]">{usuario.correo}</p>
+          <p className="mt-3 text-[16px] font-bold text-tinta">{usuario.nombre}</p>
+          <p className="text-[14px] text-pizarra">{usuario.correo}</p>
 
           <dl className="mt-4 space-y-3 text-[14px]">
             <Dato label="Tipo" valor={ETIQUETA_ROL[usuario.rol]} />
@@ -52,14 +52,14 @@ export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCom
             <button
               type="button"
               onClick={() => onVerPerfilCompleto(usuario)}
-              className="h-11 rounded-xl bg-[#3730A3] text-[15px] font-semibold text-white hover:bg-[#2E2889]"
+              className="h-11 rounded-xl bg-marca text-[15px] font-semibold text-white hover:bg-[#2E2889]"
             >
               Ver perfil completo
             </button>
             <button
               type="button"
               onClick={() => onRestablecerContrasena(usuario)}
-              className="h-11 rounded-xl border-2 border-[#3730A3] text-[15px] font-semibold text-[#3730A3] hover:bg-[#EEEDFC]"
+              className="h-11 rounded-xl border-2 border-marca text-[15px] font-semibold text-marca hover:bg-tinte"
             >
               Restablecer contraseña
             </button>
@@ -92,8 +92,8 @@ export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCom
 function Dato({ label, valor }: { label: string; valor: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <dt className="text-[#4A4A68]">{label}</dt>
-      <dd className="text-right text-[15px] font-bold text-[#12122B]">{valor}</dd>
+      <dt className="text-pizarra">{label}</dt>
+      <dd className="text-right text-[15px] font-bold text-tinta">{valor}</dd>
     </div>
   );
 }

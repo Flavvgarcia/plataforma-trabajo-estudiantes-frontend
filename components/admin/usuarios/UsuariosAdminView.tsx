@@ -174,10 +174,10 @@ export function UsuariosAdminView() {
     <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[32px] font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+          <h1 className="text-[32px] font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
             Usuarios
           </h1>
-          <p className="mt-1 text-[15px] text-[#4A4A68]">
+          <p className="mt-1 text-[15px] text-pizarra">
             Estudiantes y empresas registrados
           </p>
         </div>
@@ -185,7 +185,7 @@ export function UsuariosAdminView() {
           type="button"
           onClick={exportar}
           disabled={ocupado || total === 0}
-          className="h-11 rounded-xl border-2 border-[#3730A3] bg-white px-5 text-[14px] font-semibold text-[#3730A3] hover:bg-[#EEEDFC] disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-11 rounded-xl border-2 border-marca bg-white px-5 text-[14px] font-semibold text-marca hover:bg-tinte disabled:cursor-not-allowed disabled:opacity-40"
         >
           Exportar lista
         </button>
@@ -217,7 +217,7 @@ export function UsuariosAdminView() {
         </div>
       )}
 
-      <p role="status" aria-live="polite" className={aviso ? "mt-4 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[14px] text-[#3730A3]" : "sr-only"}>
+      <p role="status" aria-live="polite" className={aviso ? "mt-4 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}>
         {aviso}
       </p>
 

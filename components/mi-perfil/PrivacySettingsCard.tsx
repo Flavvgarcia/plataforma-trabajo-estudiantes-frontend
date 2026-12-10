@@ -36,18 +36,18 @@ export function PrivacySettingsCard({
   return (
     <section
       aria-labelledby="privacy-heading"
-      className="lg:bg-white lg:border lg:border-[#E4E3F1] lg:rounded-2xl lg:p-4"
+      className="lg:bg-white lg:border lg:border-linea lg:rounded-2xl lg:p-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2
           id="privacy-heading"
-          className="text-[18.72px] font-bold text-[#12122B]"
+          className="text-[18.72px] font-bold text-tinta"
           style={{ fontFamily: "var(--font-talented-grotesk), sans-serif" }}
         >
           ¿Qué ven las empresas?
         </h2>
         {isSaving ? (
-          <span className="text-[12px] font-medium text-[#4A4A68]">
+          <span className="text-[12px] font-medium text-pizarra">
             Actualizando…
           </span>
         ) : null}
@@ -69,11 +69,11 @@ export function PrivacySettingsCard({
               aria-label={`${label}: ${isPublic ? "Público" : "Privado"}`}
               disabled={disabled || isSaving}
               onClick={() => onToggle(key)}
-              className="min-h-[54px] bg-white border border-[#E4E3F1] rounded-xl px-4 py-2.5 flex items-center justify-between text-left hover:border-[#3730A3]/40 disabled:opacity-60 transition-colors cursor-pointer"
+              className="min-h-[54px] bg-white border border-linea rounded-xl px-4 py-2.5 flex items-center justify-between text-left hover:border-marca/40 disabled:opacity-60 transition-colors cursor-pointer"
             >
               <div>
-                <p className="text-[13px] font-bold text-[#12122B]">{label}</p>
-                <p className="text-[13px] font-bold text-[#4A4A68]">
+                <p className="text-[13px] font-bold text-tinta">{label}</p>
+                <p className="text-[13px] font-bold text-pizarra">
                   {isPublic ? "Público" : "Privado"}
                 </p>
               </div>

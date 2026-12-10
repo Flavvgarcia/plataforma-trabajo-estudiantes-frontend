@@ -43,8 +43,8 @@ export function DistributionSection({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Vacantes por modalidad */}
-      <div className="flex flex-col justify-between rounded-2xl border border-[#E4E3F1] bg-white p-6 shadow-2xs">
-        <h3 className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <div className="flex flex-col justify-between rounded-2xl border border-linea bg-white p-6 shadow-2xs">
+        <h3 className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
           Vacantes por modalidad
         </h3>
 
@@ -90,9 +90,9 @@ export function DistributionSection({
                   style={{ backgroundColor: item.color }}
                   className="size-3 shrink-0 rounded-xs"
                 />
-                <span className="font-medium text-[#4A4A68]">
+                <span className="font-medium text-pizarra">
                   {item.name} <span className="text-[#8B8BA7]">·</span>{" "}
-                  <strong className="text-[#12122B]">
+                  <strong className="text-tinta">
                     {item.percentage} %
                   </strong>
                 </span>
@@ -103,8 +103,8 @@ export function DistributionSection({
       </div>
 
       {/* Fuente de las vacantes */}
-      <div className="flex flex-col justify-between rounded-2xl border border-[#E4E3F1] bg-white p-6 shadow-2xs">
-        <h3 className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <div className="flex flex-col justify-between rounded-2xl border border-linea bg-white p-6 shadow-2xs">
+        <h3 className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
           Fuente de las vacantes
         </h3>
 
@@ -112,18 +112,18 @@ export function DistributionSection({
           {sources.map((source) => (
             <div key={source.name} className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-sm">
-                <span className="font-medium text-[#12122B]">
+                <span className="font-medium text-tinta">
                   {source.name}
                 </span>
-                <span className="font-bold text-[#12122B]">
+                <span className="font-bold text-tinta">
                   {source.percentage} %
                 </span>
               </div>
 
-              <div className="h-2 w-full rounded-full bg-[#EEEDFC]">
+              <div className="h-2 w-full rounded-full bg-tinte">
                 <div
                   style={{ width: `${source.percentage}%` }}
-                  className="h-2 rounded-full bg-[#3730A3]"
+                  className="h-2 rounded-full bg-marca"
                 />
               </div>
             </div>

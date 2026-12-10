@@ -29,7 +29,7 @@ export function UsuariosFiltros({ busqueda, onBusqueda, filtro, onFiltro }: Prop
           value={busqueda}
           onChange={(e) => onBusqueda(e.target.value)}
           placeholder="Buscar por nombre o correo"
-          className="h-11 w-full rounded-full border border-[#CFCDE3] bg-white pl-10 pr-4 text-[14px] text-[#12122B] placeholder:text-[#8A8AA3] outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/20"
+          className="h-11 w-full rounded-full border border-[#CFCDE3] bg-white pl-10 pr-4 text-[14px] text-tinta placeholder:text-[#8A8AA3] outline-none focus:border-marca focus:ring-2 focus:ring-marca/20"
         />
       </label>
 
@@ -44,8 +44,8 @@ export function UsuariosFiltros({ busqueda, onBusqueda, filtro, onFiltro }: Prop
               onClick={() => onFiltro(valor)}
               className={`h-10 rounded-xl border-2 px-4 text-[14px] font-semibold transition-colors ${
                 activo
-                  ? "border-[#3730A3] bg-[#3730A3] text-white"
-                  : "border-[#3730A3] bg-white text-[#3730A3] hover:bg-[#EEEDFC]"
+                  ? "border-marca bg-marca text-white"
+                  : "border-marca bg-white text-marca hover:bg-tinte"
               }`}
             >
               {label}

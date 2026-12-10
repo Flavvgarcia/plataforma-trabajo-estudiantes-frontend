@@ -111,7 +111,7 @@ export function MisInsigniasView() {
 
         {state.status === "success" && !currentInsignia ? (
           <section className={styles.empty}>
-            <Award size={36} className="text-[#3730A3]" aria-hidden="true" />
+            <Award size={36} className="text-marca" aria-hidden="true" />
             <h2>Aún no tienes insignias emitidas</h2>
             <p>Completa y aprueba un curso para obtener tu primera insignia de dominio.</p>
             <Link href="/mis-cursos" className={styles.primary}>

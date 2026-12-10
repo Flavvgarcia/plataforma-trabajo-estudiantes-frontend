@@ -18,7 +18,7 @@ export function AuthShell({
           <Link
             href="/login"
             aria-label="Talented, ir al inicio de sesión"
-            className="rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3730A3]"
+            className="rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marca"
           >
             <Image
               src={talentedLogo}
@@ -31,7 +31,7 @@ export function AuthShell({
           </Link>
 
           <h1
-            className="mt-3 text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-[#12122B] sm:text-[38px]"
+            className="mt-3 text-[36px] leading-[1.15] font-bold tracking-[-0.02em] text-tinta sm:text-[38px]"
             style={{
               fontFamily:
                 'var(--font-auth-heading), "Space Grotesk", Arial, Helvetica, sans-serif',
@@ -40,22 +40,22 @@ export function AuthShell({
             Talented
           </h1>
 
-          <p className="mt-1.5 text-[13px] leading-[1.4] text-[#4A4A68] sm:text-[15px]">
+          <p className="mt-1.5 text-[13px] leading-[1.4] text-pizarra sm:text-[15px]">
             {subtitle}
           </p>
         </header>
 
         <section
           aria-label="Formulario de acceso"
-          className="mt-7 w-full sm:rounded-[14px] sm:border sm:border-[#E4E3F1] sm:bg-white sm:p-[33px]"
+          className="mt-7 w-full sm:rounded-[14px] sm:border sm:border-linea sm:bg-white sm:p-[33px]"
         >
           {children}
         </section>
 
-        <footer className="mt-6 max-w-[320px] text-center text-[13px] leading-[1.45] text-[#4A4A68] sm:max-w-[440px]">
+        <footer className="mt-6 max-w-[320px] text-center text-[13px] leading-[1.45] text-pizarra sm:max-w-[440px]">
           Al continuar aceptas los{" "}
-          <span className="font-medium text-[#4A4A68]">Términos</span> y el{" "}
-          <span className="font-medium text-[#4A4A68]">
+          <span className="font-medium text-pizarra">Términos</span> y el{" "}
+          <span className="font-medium text-pizarra">
             Aviso de Privacidad
           </span>
           .

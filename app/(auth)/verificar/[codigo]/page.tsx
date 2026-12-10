@@ -15,7 +15,7 @@ async function Resultado({ params }: { params: Promise<{ codigo: string }> }) {
 export default function VerificarCodigoPage({ params }: { params: Promise<{ codigo: string }> }) {
   return (
     <AuthShell subtitle="Verificación de insignia">
-      <Suspense fallback={<p className="mt-6 text-[14px] text-[#4A4A68]">Verificando…</p>}>
+      <Suspense fallback={<p className="mt-6 text-[14px] text-pizarra">Verificando…</p>}>
         <Resultado params={params} />
       </Suspense>
     </AuthShell>

@@ -81,17 +81,17 @@ export function VacantesListView() {
     <div className="mx-auto w-full max-w-6xl">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
             Vacantes
           </h1>
-          <p className="mt-1 text-sm text-[#4A4A68]">
+          <p className="mt-1 text-sm text-pizarra">
             Administra las ofertas de tu empresa
           </p>
         </div>
 
         <Link
           href="/empresa/vacantes/nueva"
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-semibold text-white transition hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
         >
           Publicar vacante
         </Link>
@@ -114,7 +114,7 @@ export function VacantesListView() {
               setPage(1);
             }}
             placeholder="Buscar vacante"
-            className="min-h-11 w-full rounded-full border border-[#C7C5DF] bg-white px-4 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="min-h-11 w-full rounded-full border border-[#C7C5DF] bg-white px-4 text-sm text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           />
         </div>
 
@@ -134,10 +134,10 @@ export function VacantesListView() {
                   setStatusFilter(value);
                   setPage(1);
                 }}
-                className={`min-h-10 rounded-xl px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] ${
+                className={`min-h-10 rounded-xl px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca ${
                   active
-                    ? 'bg-[#3730A3] text-white'
-                    : 'border border-[#3730A3] bg-white text-[#3730A3] hover:bg-[#EEEDFC]'
+                    ? 'bg-marca text-white'
+                    : 'border border-marca bg-white text-marca hover:bg-tinte'
                 }`}
               >
                 {label}
@@ -149,12 +149,12 @@ export function VacantesListView() {
 
       <section
         aria-label="Listado de vacantes"
-        className="mt-5 overflow-hidden rounded-2xl border border-[#E4E3F1] bg-white"
+        className="mt-5 overflow-hidden rounded-2xl border border-linea bg-white"
       >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E4E3F1] text-xs font-semibold text-[#4A4A68]">
+              <tr className="border-b border-linea text-xs font-semibold text-pizarra">
                 <th scope="col" className="px-5 py-3.5">
                   Vacante
                 </th>
@@ -187,7 +187,7 @@ export function VacantesListView() {
                       <td className="px-5 py-3.5">
                         <Link
                           href={`/empresa/vacantes/${vacante.id}`}
-                          className="font-bold text-[#12122B] hover:text-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                          className="font-bold text-tinta hover:text-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                         >
                           {vacante.titulo}
                         </Link>
@@ -202,26 +202,26 @@ export function VacantesListView() {
                           {estado.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-[#12122B]">
+                      <td className="px-4 py-3.5 font-medium text-tinta">
                         {TIPO_LABELS[vacante.tipo]}
                       </td>
-                      <td className="px-4 py-3.5 text-[#12122B]">
+                      <td className="px-4 py-3.5 text-tinta">
                         {formatVacanteDate(vacante.publicadaEn.slice(0, 10))}
                       </td>
-                      <td className="px-4 py-3.5 text-[#12122B]">
+                      <td className="px-4 py-3.5 text-tinta">
                         {formatVacanteDate(vacante.venceEn)}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/empresa/vacantes/${vacante.id}`}
-                            className="inline-flex min-h-9 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-3.5 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                            className="inline-flex min-h-9 items-center justify-center rounded-xl border border-marca bg-white px-3.5 text-xs font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                           >
                             Ver
                           </Link>
                           <Link
                             href={`/empresa/vacantes/${vacante.id}/editar`}
-                            className="inline-flex min-h-9 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-3.5 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                            className="inline-flex min-h-9 items-center justify-center rounded-xl border border-marca bg-white px-3.5 text-xs font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                           >
                             Editar
                           </Link>
@@ -234,7 +234,7 @@ export function VacantesListView() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-5 py-10 text-center text-sm text-[#4A4A68]"
+                    className="px-5 py-10 text-center text-sm text-pizarra"
                   >
                     {cargando
                       ? 'Cargando vacantes…'
@@ -250,7 +250,7 @@ export function VacantesListView() {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEBF6] px-5 py-3.5 text-xs text-[#4A4A68]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEBF6] px-5 py-3.5 text-xs text-pizarra">
           <p role="status" aria-live="polite">
             {filtered.length === 0
               ? 'Mostrando 0 de 0'
@@ -262,7 +262,7 @@ export function VacantesListView() {
               type="button"
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="min-h-9 rounded-xl border border-[#C7C5DF] bg-white px-4 text-xs font-semibold text-[#12122B] transition hover:bg-[#F7F6FC] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="min-h-9 rounded-xl border border-[#C7C5DF] bg-white px-4 text-xs font-semibold text-tinta transition hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Anterior
             </button>
@@ -270,7 +270,7 @@ export function VacantesListView() {
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="min-h-9 rounded-xl border border-[#3730A3] bg-white px-4 text-xs font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="min-h-9 rounded-xl border border-marca bg-white px-4 text-xs font-semibold text-marca transition hover:bg-tinte disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Siguiente
             </button>

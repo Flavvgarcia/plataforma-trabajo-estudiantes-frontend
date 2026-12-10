@@ -19,10 +19,10 @@ const indicadores = [
   { etiqueta: "Eventos hoy (UTC)", campo: "eventosHoy" },
   { etiqueta: "Tipos de acción registrados", campo: "tiposAccion" },
 ] as const;
-const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
-const boton = "cursor-pointer rounded-xl border-2 border-[#3730A3] font-bold transition-colors";
-const selector = `${boton} ${foco} h-10 appearance-none bg-white pr-7 pl-4 text-[15px] text-[#3730A3] hover:bg-[#EEEDFC]`;
-const iconoSelector = "pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[#3730A3]";
+const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
+const boton = "cursor-pointer rounded-xl border-2 border-marca font-bold transition-colors";
+const selector = `${boton} ${foco} h-10 appearance-none bg-white pr-7 pl-4 text-[15px] text-marca hover:bg-tinte`;
+const iconoSelector = "pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-marca";
 const ordenEntidad = new Intl.Collator("es-MX");
 
 type Resultado<T> = { datos: T; error?: never } | { error: string; datos?: never };
@@ -123,13 +123,13 @@ export function AuditoriaView() {
           <h1 className="text-[32px] leading-[38px] font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
             Auditoría
           </h1>
-          <p className="text-[13px] leading-[17px] text-[#4A4A68]">Quién hizo qué y cuándo</p>
+          <p className="text-[13px] leading-[17px] text-pizarra">Quién hizo qué y cuándo</p>
         </div>
         <button
           type="button"
           onClick={descargarCsv}
           disabled={exportando || !resultado?.datos?.total}
-          className={`${boton} ${foco} h-9 bg-white px-3 text-[13px] text-[#3730A3] enabled:hover:bg-[#EEEDFC] disabled:cursor-default disabled:opacity-50`}
+          className={`${boton} ${foco} h-9 bg-white px-3 text-[13px] text-marca enabled:hover:bg-tinte disabled:cursor-default disabled:opacity-50`}
         >
           {exportando ? "Exportando…" : "Exportar CSV"}
         </button>
@@ -140,12 +140,12 @@ export function AuditoriaView() {
         {indicadores.map(({ etiqueta, campo }) => (
           <div
             key={etiqueta}
-            className="flex min-w-0 flex-col justify-between gap-1 rounded-[14px] border border-[#E4E3F1] bg-white p-2.5 sm:p-4"
+            className="flex min-w-0 flex-col justify-between gap-1 rounded-[14px] border border-linea bg-white p-2.5 sm:p-4"
           >
-            <dt className="text-xs leading-[18px] wrap-break-word text-[#4A4A68] sm:text-[13px] sm:leading-5">
+            <dt className="text-xs leading-[18px] wrap-break-word text-pizarra sm:text-[13px] sm:leading-5">
               {etiqueta}
             </dt>
-            <dd className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-[#3730A3] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+            <dd className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-marca [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
               {resumenActual?.datos ? formatoNumero.format(resumenActual.datos[campo]) : "—"}
             </dd>
           </div>
@@ -156,7 +156,7 @@ export function AuditoriaView() {
           <p role="alert" className="text-[#9F1239]">No se pudo cargar el resumen. {resumenActual.error}</p>
           <button
             type="button"
-            className={`${foco} cursor-pointer font-bold text-[#3730A3] underline`}
+            className={`${foco} cursor-pointer font-bold text-marca underline`}
             onClick={() => setIntentoResumen((intento) => intento + 1)}
           >
             Reintentar resumen
@@ -214,16 +214,16 @@ export function AuditoriaView() {
       {resultado?.datos ? (
         <TablaEventos datos={resultado.datos} onPaginaChange={setPagina} onVerDetalle={setEventoActivo} />
       ) : (
-        <section aria-label="Registro de auditoría" className="rounded-[14px] border border-[#E4E3F1] bg-white p-8 text-center">
+        <section aria-label="Registro de auditoría" className="rounded-[14px] border border-linea bg-white p-8 text-center">
           {resultado?.error ? (
             <>
               <p role="alert" className="text-sm text-[#9F1239]">{resultado.error}</p>
-              <button type="button" className={`${boton} ${foco} mt-3 px-3 py-2 text-sm text-[#3730A3]`} onClick={reintentar}>
+              <button type="button" className={`${boton} ${foco} mt-3 px-3 py-2 text-sm text-marca`} onClick={reintentar}>
                 Reintentar
               </button>
             </>
           ) : (
-            <p role="status" className="text-sm text-[#4A4A68]">Cargando eventos de auditoría…</p>
+            <p role="status" className="text-sm text-pizarra">Cargando eventos de auditoría…</p>
           )}
         </section>
       )}

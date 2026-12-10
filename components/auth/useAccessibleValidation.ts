@@ -5,7 +5,7 @@ import { useEffect, type RefObject } from "react";
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export const AUTH_INPUT_CLASS =
-  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20 [&.user-invalid-fallback]:border-[#B42318] [&.user-invalid-fallback]:bg-[#FEF3F2] user-valid:border-[#15803D] [&.user-valid-fallback]:border-[#15803D]";
+  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-tinta placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-marca focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-marca/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20 [&.user-invalid-fallback]:border-[#B42318] [&.user-invalid-fallback]:bg-[#FEF3F2] user-valid:border-[#15803D] [&.user-valid-fallback]:border-[#15803D]";
 
 export const AUTH_ERROR_CLASS =
   "mt-1.5 hidden items-start gap-1.5 text-[13px] leading-[1.35] text-[#B42318] group-has-[input:user-invalid]:flex group-has-[input.user-invalid-fallback]:flex";

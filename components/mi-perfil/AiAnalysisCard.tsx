@@ -53,8 +53,8 @@ export function AiAnalysisCard({
             : "0 % · sube un archivo PDF para autocompletar tu perfil";
 
   return (
-    <div className="bg-white border border-[#E4E3F1] rounded-2xl p-4">
-      <p className="text-[16px] font-bold text-[#12122B]">{title}</p>
+    <div className="bg-white border border-linea rounded-2xl p-4">
+      <p className="text-[16px] font-bold text-tinta">{title}</p>
 
       <div
         role="progressbar"
@@ -62,11 +62,11 @@ export function AiAnalysisCard({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Progreso de análisis de CV"
-        className="mt-3 h-2 w-full rounded-full bg-[#EEEDFC] overflow-hidden"
+        className="mt-3 h-2 w-full rounded-full bg-tinte overflow-hidden"
       >
         <div
           className={`h-full rounded-full transition-all duration-500 ease-out ${
-            status === "error" ? "bg-[#B42318]" : "bg-[#3730A3]"
+            status === "error" ? "bg-[#B42318]" : "bg-marca"
           }`}
           style={{ width: `${clamped}%` }}
         />
@@ -74,7 +74,7 @@ export function AiAnalysisCard({
 
       <p
         className={`mt-2.5 text-[13px] ${
-          status === "error" ? "font-medium text-[#B42318]" : "text-[#4A4A68]"
+          status === "error" ? "font-medium text-[#B42318]" : "text-pizarra"
         }`}
       >
         {subtitle}

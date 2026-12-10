@@ -171,7 +171,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
       />
 
       {completando ? (
-        <p className="mt-4 rounded-[10px] bg-[#EEEDFC] px-3.5 py-2.5 text-[13px] leading-[1.45] text-[#12122B]">
+        <p className="mt-4 rounded-[10px] bg-tinte px-3.5 py-2.5 text-[13px] leading-[1.45] text-tinta">
           Ya iniciaste sesión{email ? <> como <strong>{email}</strong></> : null}. Solo faltan tus datos para usar Talented.
         </p>
       ) : (
@@ -183,11 +183,11 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
           />
 
           <div className="my-5 flex items-center gap-3" role="separator">
-            <span className="h-px flex-1 bg-[#E4E3F1]" aria-hidden="true" />
-            <span className="text-[13px] whitespace-nowrap text-[#4A4A68]">
+            <span className="h-px flex-1 bg-linea" aria-hidden="true" />
+            <span className="text-[13px] whitespace-nowrap text-pizarra">
               o con tu correo
             </span>
-            <span className="h-px flex-1 bg-[#E4E3F1]" aria-hidden="true" />
+            <span className="h-px flex-1 bg-linea" aria-hidden="true" />
           </div>
         </>
       )}
@@ -197,7 +197,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
           <div className="group flex flex-col">
             <label
               htmlFor="company-name"
-              className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+              className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
             >
               Nombre de la empresa
             </label>
@@ -236,7 +236,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
         <div className="group flex flex-col">
           <label
             htmlFor="full-name"
-            className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+            className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
           >
             {role === "empresa" ? "Nombre de contacto" : "Nombre completo"}
           </label>
@@ -276,7 +276,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
             <div className="group flex flex-col">
               <label
                 htmlFor="institution"
-                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
               >
                 Institución educativa
               </label>
@@ -316,7 +316,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
             <div className="group flex flex-col">
               <label
                 htmlFor="career"
-                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
               >
                 Carrera
               </label>
@@ -353,7 +353,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
             <div className="group flex flex-col">
               <label
                 htmlFor="birth-date"
-                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
               >
                 Fecha de nacimiento
               </label>
@@ -374,7 +374,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
                 data-error="register-birth-error"
                 className={AUTH_INPUT_CLASS}
               />
-              <p id="birth-date-hint" className="mt-1 text-[12px] leading-[1.4] text-[#4A4A68]">
+              <p id="birth-date-hint" className="mt-1 text-[12px] leading-[1.4] text-pizarra">
                 Si eres menor de edad, algunas funciones piden el permiso de tu madre, padre o tutor.
               </p>
               <div id="register-birth-error" className={AUTH_ERROR_CLASS}>
@@ -392,7 +392,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
         <div className="group flex flex-col">
           <label
             htmlFor="email"
-            className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+            className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
           >
             Correo electrónico
           </label>
@@ -450,7 +450,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
           hintContent={
             <p
               id="register-password-rules"
-              className="mb-2 text-[12px] leading-[1.4] text-[#4A4A68]"
+              className="mb-2 text-[12px] leading-[1.4] text-pizarra"
             >
               Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.
             </p>
@@ -478,7 +478,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
             />
             <span className={privacyStyles.text}>
               Acepto el{" "}
-              <strong className="font-semibold text-[#12122B]">
+              <strong className="font-semibold text-tinta">
                 aviso de privacidad
               </strong>{" "}
               de Talented para crear mi cuenta.
@@ -502,7 +502,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
               <p className="mt-1">
                 <Link
                   href="/login"
-                  className="font-bold text-[#3730A3] underline"
+                  className="font-bold text-marca underline"
                 >
                   Ir a iniciar sesión
                 </Link>
@@ -514,7 +514,7 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-[#3730A3] bg-white px-4 text-[15px] leading-none font-bold text-[#3730A3] transition-colors hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] disabled:cursor-not-allowed disabled:opacity-65"
+          className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-marca bg-white px-4 text-[15px] leading-none font-bold text-marca transition-colors hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isSubmitting
             ? "Guardando..."
@@ -524,11 +524,11 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
         </button>
       </form>
 
-      <p className="mt-4 text-center text-[13px] leading-[1.4] text-[#4A4A68]">
+      <p className="mt-4 text-center text-[13px] leading-[1.4] text-pizarra">
         ¿Ya tienes cuenta?{" "}
         <Link
           href="/login"
-          className="inline-flex min-h-[44px] items-center font-bold text-[#3730A3] hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+          className="inline-flex min-h-[44px] items-center font-bold text-marca hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
         >
           Iniciar sesión
         </Link>

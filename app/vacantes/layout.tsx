@@ -1,21 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-talented-grotesk",
-  display: "swap",
-});
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-talented-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Vacantes | Talented",
@@ -26,7 +13,7 @@ export const metadata: Metadata = {
 export default function VacantesLayout({ children }: { children: ReactNode }) {
   return (
     <div
-      className={`${spaceGrotesk.variable} ${inter.variable} min-h-screen bg-[#F7F6FC] text-[#12122B] antialiased [color-scheme:light]`}
+      className={`min-h-screen bg-fondo text-tinta antialiased [color-scheme:light]`}
       style={{ fontFamily: "var(--font-talented-inter), Inter, sans-serif" }}
     >
       <Suspense fallback={null}>

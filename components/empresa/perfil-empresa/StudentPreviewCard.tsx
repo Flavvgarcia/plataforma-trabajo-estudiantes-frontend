@@ -33,17 +33,17 @@ export function StudentPreviewCard({
       className="flex flex-col gap-4"
     >
       <Card className="!gap-3 !p-5">
-        <p className="text-[13px] leading-[1.35] font-normal tracking-[0.02em] text-[#4A4A68] uppercase">
+        <p className="text-[13px] leading-[1.35] font-normal tracking-[0.02em] text-pizarra uppercase">
           Así te ven los estudiantes
         </p>
 
         <div className="flex items-center gap-3">
           <CompanyAvatar name={trimmedName} logoUrl={logoUrl} size="md" />
           <div className="min-w-0">
-            <h2 className="truncate text-[18.72px] leading-[1.25] font-bold text-[#12122B]">
+            <h2 className="truncate text-[18.72px] leading-[1.25] font-bold text-tinta">
               {displayName}
             </h2>
-            <p className="mt-0.5 truncate text-[13px] leading-[1.35] text-[#4A4A68]">
+            <p className="mt-0.5 truncate text-[13px] leading-[1.35] text-pizarra">
               {displayMeta}
             </p>
           </div>
@@ -68,12 +68,12 @@ export function StudentPreviewCard({
               );
             })}
           </div>
-          <span className="text-[16px] leading-none font-bold text-[#12122B]">
+          <span className="text-[16px] leading-none font-bold text-tinta">
             {rating.toFixed(1)}
           </span>
         </div>
 
-        <p className="text-[13px] leading-[1.35] text-[#4A4A68]">
+        <p className="text-[13px] leading-[1.35] text-pizarra">
           {reviewsCount === 1
             ? "1 reseña verificada"
             : `${reviewsCount} reseñas verificadas`}
@@ -84,14 +84,14 @@ export function StudentPreviewCard({
         {verified ? (
           <>
             <Chip tone="ok">Empresa verificada</Chip>
-            <p className="text-[13px] leading-[1.45] text-[#4A4A68]">
+            <p className="text-[13px] leading-[1.45] text-pizarra">
               Tu empresa fue verificada por el equipo de Talented.
             </p>
           </>
         ) : (
           <>
             <Chip tone="gap">Verificación pendiente</Chip>
-            <p className="text-[13px] leading-[1.45] text-[#4A4A68]">
+            <p className="text-[13px] leading-[1.45] text-pizarra">
               Tu perfil está en revisión por el equipo de Talented.
             </p>
           </>

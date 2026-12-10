@@ -485,7 +485,7 @@ export function MiPerfilView() {
   };
 
   return (
-    <div className="text-[#12122B]">
+    <div className="text-tinta">
       <main className="flex-1 min-w-0">
         <div className="mx-auto max-w-[1040px] px-4 py-4 lg:px-7 lg:py-6">
           {/* Mobile Header (< lg) */}
@@ -494,12 +494,12 @@ export function MiPerfilView() {
               <Link
                 href="/vacantes"
                 aria-label="Volver a vacantes"
-                className="inline-flex items-center justify-center h-10 w-10 -ml-2 rounded-xl text-[#12122B] hover:bg-[#EEEDFC]"
+                className="inline-flex items-center justify-center h-10 w-10 -ml-2 rounded-xl text-tinta hover:bg-tinte"
               >
                 <ArrowLeftIcon />
               </Link>
               <h1
-                className="text-[18px] font-bold text-[#12122B]"
+                className="text-[18px] font-bold text-tinta"
                 style={{
                   fontFamily: "var(--font-talented-grotesk), sans-serif",
                 }}
@@ -508,18 +508,18 @@ export function MiPerfilView() {
               </h1>
             </div>
 
-            <div className="mt-2 bg-white border border-[#E4E3F1] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div className="mt-2 bg-white border border-linea rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="rounded-full bg-[#EEEDFC] px-2.5 py-1 text-[12px] font-bold text-[#2E2785] whitespace-nowrap">
+                <span className="rounded-full bg-tinte px-2.5 py-1 text-[12px] font-bold text-marca-oscuro whitespace-nowrap">
                   Paso 2 de 9
                 </span>
-                <span className="text-[13px] text-[#4A4A68] truncate">
+                <span className="text-[13px] text-pizarra truncate">
                   Perfil y CV
                 </span>
               </div>
-              <div className="w-[72px] h-2 rounded-full bg-[#EEEDFC] overflow-hidden shrink-0">
+              <div className="w-[72px] h-2 rounded-full bg-tinte overflow-hidden shrink-0">
                 <div
-                  className="h-full bg-[#3730A3] rounded-full"
+                  className="h-full bg-marca rounded-full"
                   style={{ width: "22%" }}
                 />
               </div>
@@ -530,7 +530,7 @@ export function MiPerfilView() {
           <header className="hidden lg:flex items-center justify-between gap-4 mb-5">
             <div>
               <h1
-                className="text-[28px] font-bold text-[#12122B]"
+                className="text-[28px] font-bold text-tinta"
                 style={{
                   fontFamily: "var(--font-talented-grotesk), sans-serif",
                 }}
@@ -538,7 +538,7 @@ export function MiPerfilView() {
                 Perfil y CV
               </h1>
               {profile.nombre ? (
-                <p className="text-[13px] text-[#4A4A68]">
+                <p className="text-[13px] text-pizarra">
                   {profile.nombre}
                   {profile.correo ? ` · ${profile.correo}` : ""}
                 </p>
@@ -563,7 +563,7 @@ export function MiPerfilView() {
                   type="button"
                   disabled={controlsDisabled || isSavingNotes}
                   onClick={() => void handleSaveNotes()}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#3730A3] text-white text-[14px] font-bold hover:bg-[#2E2785] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-xl bg-marca text-white text-[14px] font-bold hover:bg-marca-oscuro disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {isSavingNotes ? "Guardando…" : "Guardar cambios"}
                 </button>
@@ -575,7 +575,7 @@ export function MiPerfilView() {
           {isLoading ? (
             <div
               role="status"
-              className="mb-4 rounded-2xl border border-[#E4E3F1] bg-white px-4 py-3 text-[14px] text-[#4A4A68]"
+              className="mb-4 rounded-2xl border border-linea bg-white px-4 py-3 text-[14px] text-pizarra"
             >
               Cargando tu perfil desde el servidor…
             </div>
@@ -584,22 +584,22 @@ export function MiPerfilView() {
           {loadError ? (
             <div
               role="alert"
-              className="mb-4 rounded-2xl border border-[#3730A3] bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              className="mb-4 rounded-2xl border border-marca bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
             >
               <div>
-                <p className="text-[14px] font-bold text-[#12122B]">
+                <p className="text-[14px] font-bold text-tinta">
                   {authBlocked
                     ? "Sesión de estudiante requerida"
                     : "No se pudo conectar con el backend"}
                 </p>
-                <p className="text-[13px] text-[#4A4A68] mt-0.5">
+                <p className="text-[13px] text-pizarra mt-0.5">
                   {loadError.message}
                 </p>
               </div>
               {authBlocked ? (
                 <Link
                   href="/login"
-                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-[#3730A3] text-white text-[14px] font-bold hover:bg-[#2E2785] shrink-0"
+                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-marca text-white text-[14px] font-bold hover:bg-marca-oscuro shrink-0"
                 >
                   Ir a iniciar sesión
                 </Link>
@@ -607,7 +607,7 @@ export function MiPerfilView() {
                 <button
                   type="button"
                   onClick={() => void loadAll()}
-                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl border border-[#3730A3] bg-white text-[#3730A3] text-[14px] font-bold hover:bg-[#EEEDFC] shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl border border-marca bg-white text-marca text-[14px] font-bold hover:bg-tinte shrink-0 cursor-pointer"
                 >
                   Reintentar
                 </button>
@@ -667,7 +667,7 @@ export function MiPerfilView() {
 
             <div className="lg:col-start-2 lg:row-start-1 lg:row-span-4">
               <h2
-                className="lg:hidden text-[18.72px] font-bold text-[#12122B] mb-2.5 mt-1"
+                className="lg:hidden text-[18.72px] font-bold text-tinta mb-2.5 mt-1"
                 style={{
                   fontFamily: "var(--font-talented-grotesk), sans-serif",
                 }}
@@ -703,7 +703,7 @@ export function MiPerfilView() {
               <div className="flex items-center justify-between gap-2 mb-2">
                 <label
                   htmlFor="profile-notes"
-                  className="block text-[13px] font-bold text-[#12122B]"
+                  className="block text-[13px] font-bold text-tinta"
                 >
                   Notas: proyectos o intereses
                 </label>
@@ -712,7 +712,7 @@ export function MiPerfilView() {
                     type="button"
                     disabled={controlsDisabled || isSavingNotes}
                     onClick={() => void handleSaveNotes()}
-                    className="hidden lg:inline-block text-[12px] font-bold text-[#3730A3] hover:underline disabled:opacity-60 cursor-pointer"
+                    className="hidden lg:inline-block text-[12px] font-bold text-marca hover:underline disabled:opacity-60 cursor-pointer"
                   >
                     {isSavingNotes ? "Guardando…" : "Guardar notas"}
                   </button>
@@ -729,7 +729,7 @@ export function MiPerfilView() {
                   setStatusFeedback(null);
                 }}
                 placeholder="Ej. Hackatón 2025, interés en datos"
-                className="w-full min-h-[84px] rounded-2xl border border-[#E4E3F1] bg-white px-3.5 py-2.5 text-[15px] text-[#12122B] placeholder:text-[#6B6A8A] disabled:bg-[#F7F6FC] focus:outline-none focus:border-[#3730A3] resize-y"
+                className="w-full min-h-[84px] rounded-2xl border border-linea bg-white px-3.5 py-2.5 text-[15px] text-tinta placeholder:text-[#6B6A8A] disabled:bg-fondo focus:outline-none focus:border-marca resize-y"
               />
             </div>
 
@@ -748,7 +748,7 @@ export function MiPerfilView() {
               <section
                 id="insignias"
                 aria-labelledby="insignias-heading"
-                className="rounded-2xl border border-[#E4E3F1] bg-white p-4"
+                className="rounded-2xl border border-linea bg-white p-4"
               >
                 <h2 id="insignias-heading" className="mb-3 text-lg font-bold">
                   Insignias
@@ -758,12 +758,12 @@ export function MiPerfilView() {
                     <Link
                       key={item.id}
                       href="/mis-insignias"
-                      className="flex items-center gap-3 rounded-xl border border-[#E4E3F1] p-3 text-sm hover:bg-[#F7F6FC]"
+                      className="flex items-center gap-3 rounded-xl border border-linea p-3 text-sm hover:bg-fondo"
                     >
                       <Award
                         size={24}
                         aria-hidden="true"
-                        className="shrink-0 text-[#3730A3]"
+                        className="shrink-0 text-marca"
                       />
                       <span className="min-w-0 flex-1">
                         <strong className="block truncate">
@@ -771,7 +771,7 @@ export function MiPerfilView() {
                             item.habilidad_nombre ||
                             "Insignia acreditada"}
                         </strong>
-                        <span className="text-[#4A4A68]">
+                        <span className="text-pizarra">
                           {item.habilidad_nombre
                             ? `${item.habilidad_nombre}`
                             : "Ver insignia"}
@@ -798,7 +798,7 @@ export function MiPerfilView() {
               type="button"
               disabled={controlsDisabled || isSavingNotes}
               onClick={() => void handleSaveNotes()}
-              className="w-full min-h-[46px] rounded-xl bg-[#3730A3] text-white text-[15px] font-bold hover:bg-[#2E2785] disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full min-h-[46px] rounded-xl bg-marca text-white text-[15px] font-bold hover:bg-marca-oscuro disabled:opacity-60 transition-colors cursor-pointer"
             >
               {isSavingNotes ? "Guardando…" : "Guardar perfil"}
             </button>

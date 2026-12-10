@@ -43,7 +43,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 const ESTADO_META: Record<EstadoAdminVacante, { label: string; clase: string }> = {
   vigente: { label: "Activa", clase: "border-[#BBF7D0] bg-[#EEF8F0] text-[#15803D]" },
   pausada: { label: "Pausada", clase: "border-[#FDE68A] bg-[#FFF8EA] text-[#B45309]" },
-  vencida: { label: "Vencida", clase: "border-[#E4E3F1] bg-[#F3F2F8] text-[#4A4A68]" },
+  vencida: { label: "Vencida", clase: "border-linea bg-[#F3F2F8] text-pizarra" },
   retirada: { label: "Retirada", clase: "border-[#FECACA] bg-[#FEF2F2] text-[#B42318]" },
 };
 
@@ -257,16 +257,16 @@ export function AdminVacanteView() {
   const stats = [
     { label: "Activas", value: conteos.vigente ?? 0, color: "text-[#15803D]" },
     { label: "Pausadas", value: conteos.pausada ?? 0, color: "text-[#B45309]" },
-    { label: "Vencidas", value: conteos.vencida ?? 0, color: "text-[#4A4A68]" },
+    { label: "Vencidas", value: conteos.vencida ?? 0, color: "text-pizarra" },
     { label: "Retiradas", value: conteos.retirada ?? 0, color: "text-[#B42318]" },
   ];
 
   return (
-    <div lang="es" className="mx-auto w-full max-w-6xl text-[#12122B]">
+    <div lang="es" className="mx-auto w-full max-w-6xl text-tinta">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-[28px] leading-tight font-bold tracking-tight">Revisión de vacantes</h1>
-          <p className="mt-1 text-sm text-[#4A4A68]">
+          <p className="mt-1 text-sm text-pizarra">
             Todas las vacantes de empresas y fuentes externas: cambia su estado, revisa candidatos o elimínalas.
           </p>
         </div>
@@ -275,8 +275,8 @@ export function AdminVacanteView() {
 
       <dl className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="rounded-2xl border border-[#E4E3F1] bg-white p-3.5">
-            <dt className="text-xs font-medium text-[#4A4A68] sm:text-sm">{s.label}</dt>
+          <div key={s.label} className="rounded-2xl border border-linea bg-white p-3.5">
+            <dt className="text-xs font-medium text-pizarra sm:text-sm">{s.label}</dt>
             <dd className={`mt-1 text-2xl font-bold ${s.color}`}>{s.value}</dd>
           </div>
         ))}
@@ -293,7 +293,7 @@ export function AdminVacanteView() {
                 setFilter(f.value);
                 setError("");
               }}
-              className="cursor-pointer rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-sm font-medium text-[#4A4A68] transition hover:bg-[#EEEDFC] aria-pressed:border-[#3730A3] aria-pressed:bg-[#3730A3] aria-pressed:text-white"
+              className="cursor-pointer rounded-xl border border-linea bg-white px-3 py-1.5 text-sm font-medium text-pizarra transition hover:bg-tinte aria-pressed:border-marca aria-pressed:bg-marca aria-pressed:text-white"
             >
               {f.label}
             </button>
@@ -303,7 +303,7 @@ export function AdminVacanteView() {
         <label className="relative block w-full sm:w-64">
           <span className="sr-only">Buscar vacante</span>
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A4A68]"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pizarra"
             aria-hidden="true"
           />
           <input
@@ -311,14 +311,14 @@ export function AdminVacanteView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por título..."
-            className="w-full rounded-xl border border-[#E4E3F1] bg-white py-2 pr-3 pl-9 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus:border-[#3730A3] focus:outline-none"
+            className="w-full rounded-xl border border-linea bg-white py-2 pr-3 pl-9 text-sm text-tinta placeholder:text-[#6B6A8A] focus:border-marca focus:outline-none"
           />
         </label>
       </div>
 
       <p
         role="status"
-        className="mb-4 rounded-xl bg-[#EEEDFC] px-3.5 py-2 text-sm font-medium text-[#3730A3] empty:hidden"
+        className="mb-4 rounded-xl bg-tinte px-3.5 py-2 text-sm font-medium text-marca empty:hidden"
       >
         {notice}
       </p>
@@ -331,7 +331,7 @@ export function AdminVacanteView() {
               <button
                 type="button"
                 onClick={() => setRecarga((n) => n + 1)}
-                className="mt-2 rounded-xl bg-[#3730A3] px-3 py-1.5 text-xs font-semibold text-white"
+                className="mt-2 rounded-xl bg-marca px-3 py-1.5 text-xs font-semibold text-white"
               >
                 Reintentar
               </button>
@@ -355,18 +355,18 @@ export function AdminVacanteView() {
                 aria-current={isSelected ? "true" : undefined}
                 className={`w-full cursor-pointer rounded-2xl border bg-white p-4 text-left transition ${
                   isSelected
-                    ? "border-[#3730A3] ring-1 ring-inset ring-[#3730A3]"
-                    : "border-[#E4E3F1] hover:border-[#3730A3]/50"
+                    ? "border-marca ring-1 ring-inset ring-marca"
+                    : "border-linea hover:border-marca/50"
                 }`}
               >
                 <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#4A4A68]">{v.fuente}</span>
+                  <span className="text-xs font-semibold text-pizarra">{v.fuente}</span>
                   <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.clase}`}>
                     {meta.label}
                   </span>
                 </div>
-                <p className="font-bold text-[#12122B]">{v.titulo}</p>
-                <p className="mt-0.5 text-sm text-[#4A4A68]">{v.empresa}</p>
+                <p className="font-bold text-tinta">{v.titulo}</p>
+                <p className="mt-0.5 text-sm text-pizarra">{v.empresa}</p>
                 <p className="mt-2 text-xs text-[#6B6A8A]">
                   {MODALIDAD[v.modalidad]} · {v.coincidencias} coincidencias calculadas
                 </p>
@@ -375,16 +375,16 @@ export function AdminVacanteView() {
           })}
 
           {!cargando && !errorLista && vacantes.length === 0 && (
-            <p className="rounded-2xl border border-[#E4E3F1] bg-white p-5 text-sm text-[#4A4A68]">
+            <p className="rounded-2xl border border-linea bg-white p-5 text-sm text-pizarra">
               No hay vacantes que coincidan con el filtro actual.
             </p>
           )}
-          {cargando && <p className="p-3 text-sm text-[#4A4A68]">Cargando vacantes…</p>}
+          {cargando && <p className="p-3 text-sm text-pizarra">Cargando vacantes…</p>}
           {vacantes.length < total && (
             <button
               type="button"
               onClick={cargarMas}
-              className="rounded-xl border border-[#3730A3] bg-white px-4 py-2 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC]"
+              className="rounded-xl border border-marca bg-white px-4 py-2 text-sm font-semibold text-marca hover:bg-tinte"
             >
               Cargar más ({vacantes.length} de {total})
             </button>
@@ -394,21 +394,21 @@ export function AdminVacanteView() {
         {detalle && (
           <article
             aria-label={`Detalle de ${detalle.titulo}`}
-            className="rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6"
+            className="rounded-2xl border border-linea bg-white p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4E3F1] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-linea pb-4">
               <div>
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${ESTADO_META[detalle.estado].clase}`}
                 >
                   {ESTADO_META[detalle.estado].label}
                 </span>
-                <h2 className="mt-1.5 text-xl font-bold text-[#12122B]">{detalle.titulo}</h2>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#4A4A68]">
+                <h2 className="mt-1.5 text-xl font-bold text-tinta">{detalle.titulo}</h2>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-pizarra">
                   <Building2 className="h-4 w-4" aria-hidden="true" />
                   {detalle.empresa}
                   {detalle.empresaVerificada && (
-                    <BadgeCheck className="h-4 w-4 text-[#3730A3]" aria-label="Empresa verificada" />
+                    <BadgeCheck className="h-4 w-4 text-marca" aria-label="Empresa verificada" />
                   )}
                 </p>
                 {detalle.publicadaPor && (
@@ -420,7 +420,7 @@ export function AdminVacanteView() {
                   href={detalle.enlaceAplicar}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-semibold text-[#3730A3] hover:underline"
+                  className="text-sm font-semibold text-marca hover:underline"
                 >
                   Ver publicación original
                 </a>
@@ -435,7 +435,7 @@ export function AdminVacanteView() {
                   role="tab"
                   aria-selected={pestana === t}
                   onClick={() => setPestana(t)}
-                  className="rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-sm font-semibold text-[#4A4A68] aria-selected:border-[#3730A3] aria-selected:bg-[#EEEDFC] aria-selected:text-[#3730A3]"
+                  className="rounded-xl border border-linea px-3 py-1.5 text-sm font-semibold text-pizarra aria-selected:border-marca aria-selected:bg-tinte aria-selected:text-marca"
                 >
                   {t === "detalle" ? "Detalle" : "Candidatos"}
                 </button>
@@ -445,15 +445,15 @@ export function AdminVacanteView() {
             {pestana === "detalle" ? (
               <>
                 <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                  <div className="rounded-xl bg-[#F7F6FC] p-3">
-                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                  <div className="rounded-xl bg-fondo p-3">
+                    <dt className="flex items-center gap-1 text-xs text-pizarra">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                       Ubicación
                     </dt>
                     <dd className="mt-1 font-semibold">{ubicacion(detalle)}</dd>
                   </div>
-                  <div className="rounded-xl bg-[#F7F6FC] p-3">
-                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                  <div className="rounded-xl bg-fondo p-3">
+                    <dt className="flex items-center gap-1 text-xs text-pizarra">
                       <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
                       Modalidad
                     </dt>
@@ -461,15 +461,15 @@ export function AdminVacanteView() {
                       {MODALIDAD[detalle.modalidad]} · {TIPO[detalle.tipo]}
                     </dd>
                   </div>
-                  <div className="rounded-xl bg-[#F7F6FC] p-3">
-                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                  <div className="rounded-xl bg-fondo p-3">
+                    <dt className="flex items-center gap-1 text-xs text-pizarra">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                       Vence
                     </dt>
                     <dd className="mt-1 font-semibold">{fecha(detalle.venceEn)}</dd>
                   </div>
-                  <div className="rounded-xl bg-[#F7F6FC] p-3">
-                    <dt className="flex items-center gap-1 text-xs text-[#4A4A68]">
+                  <div className="rounded-xl bg-fondo p-3">
+                    <dt className="flex items-center gap-1 text-xs text-pizarra">
                       <Users className="h-3.5 w-3.5" aria-hidden="true" />
                       Coincidencias
                     </dt>
@@ -478,14 +478,14 @@ export function AdminVacanteView() {
                 </dl>
 
                 <section className="mt-5">
-                  <h3 className="text-sm font-bold text-[#12122B]">Descripción</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-[#4A4A68]">
+                  <h3 className="text-sm font-bold text-tinta">Descripción</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-pizarra">
                     {detalle.descripcion || "Sin descripción."}
                   </p>
                 </section>
 
                 <section className="mt-4">
-                  <h3 className="text-sm font-bold text-[#12122B]">Habilidades solicitadas</h3>
+                  <h3 className="text-sm font-bold text-tinta">Habilidades solicitadas</h3>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {detalle.habilidades.length === 0 && (
                       <li className="text-xs text-[#6B6A8A]">Sin habilidades registradas.</li>
@@ -493,7 +493,7 @@ export function AdminVacanteView() {
                     {detalle.habilidades.map((h) => (
                       <li
                         key={h.id}
-                        className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#2E2785]"
+                        className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca-oscuro"
                       >
                         {h.nombre}
                         {h.obligatoria ? "" : " (deseable)"}
@@ -505,21 +505,21 @@ export function AdminVacanteView() {
             ) : (
               <section className="mt-4" aria-label="Candidatos por coincidencia">
                 {candidatos === null ? (
-                  <p className="text-sm text-[#4A4A68]">Calculando coincidencias…</p>
+                  <p className="text-sm text-pizarra">Calculando coincidencias…</p>
                 ) : candidatos.length === 0 ? (
-                  <p className="text-sm text-[#4A4A68]">Ningún estudiante activo coincide todavía con esta vacante.</p>
+                  <p className="text-sm text-pizarra">Ningún estudiante activo coincide todavía con esta vacante.</p>
                 ) : (
                   <ul className="divide-y divide-[#ECEBF6]">
                     {candidatos.map((c) => (
                       <li key={c.usuarioId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                         <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#12122B]">{c.nombre}</p>
+                          <p className="truncate font-semibold text-tinta">{c.nombre}</p>
                           <p className="truncate text-xs text-[#6B6A8A]">
                             {[c.carrera, c.institucion].filter(Boolean).join(" · ") || c.correo}
                           </p>
                         </div>
-                        <div className="shrink-0 text-right text-xs text-[#4A4A68]">
-                          <p className="text-base font-bold text-[#3730A3]">{c.porcentaje} %</p>
+                        <div className="shrink-0 text-right text-xs text-pizarra">
+                          <p className="text-base font-bold text-marca">{c.porcentaje} %</p>
                           <p>
                             {c.brechas} brechas · {c.insignias} insignias
                           </p>
@@ -531,8 +531,8 @@ export function AdminVacanteView() {
               </section>
             )}
 
-            <section className="mt-5 border-t border-[#E4E3F1] pt-4">
-              <label htmlFor="admin-vacante-nota" className="block text-sm font-bold text-[#12122B]">
+            <section className="mt-5 border-t border-linea pt-4">
+              <label htmlFor="admin-vacante-nota" className="block text-sm font-bold text-tinta">
                 Motivo
               </label>
               <textarea
@@ -545,7 +545,7 @@ export function AdminVacanteView() {
                   if (error) setError("");
                 }}
                 placeholder="Obligatorio para cualquier cambio; queda en la bitácora de auditoría."
-                className="mt-1.5 w-full rounded-xl border border-[#E4E3F1] bg-[#F7F6FC] p-2.5 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus:border-[#3730A3] focus:bg-white focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-linea bg-fondo p-2.5 text-sm text-tinta placeholder:text-[#6B6A8A] focus:border-marca focus:bg-white focus:outline-none"
               />
               {error && (
                 <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B42318]">
@@ -559,7 +559,7 @@ export function AdminVacanteView() {
                     type="button"
                     disabled={trabajando}
                     onClick={() => cambiarEstado("vigente", "Vacante reactivada.")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#3730A3] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#2E2785] disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-marca px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-marca-oscuro disabled:opacity-60"
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     Reactivar
@@ -570,7 +570,7 @@ export function AdminVacanteView() {
                     type="button"
                     disabled={trabajando}
                     onClick={() => cambiarEstado("pausada", "Vacante pausada.")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#E4E3F1] bg-white px-3.5 py-2 text-sm font-semibold text-[#12122B] transition hover:bg-[#EEEDFC] disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-linea bg-white px-3.5 py-2 text-sm font-semibold text-tinta transition hover:bg-tinte disabled:opacity-60"
                   >
                     <PauseCircle className="h-4 w-4" aria-hidden="true" />
                     Pausar
@@ -616,7 +616,7 @@ export function AdminVacanteView() {
                     <button
                       type="button"
                       onClick={() => setConfirmarBorrar(false)}
-                      className="rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-xs font-semibold"
+                      className="rounded-xl border border-linea bg-white px-3 py-1.5 text-xs font-semibold"
                     >
                       Cancelar
                     </button>
@@ -625,17 +625,17 @@ export function AdminVacanteView() {
               )}
             </section>
 
-            <section className="mt-5 border-t border-[#E4E3F1] pt-4">
-              <h3 className="text-sm font-bold text-[#12122B]">Historial (auditoría)</h3>
+            <section className="mt-5 border-t border-linea pt-4">
+              <h3 className="text-sm font-bold text-tinta">Historial (auditoría)</h3>
               {historial.length === 0 ? (
                 <p className="mt-2 text-xs text-[#6B6A8A]">Sin movimientos registrados.</p>
               ) : (
-                <ol className="mt-2 grid gap-2 text-xs text-[#4A4A68]">
+                <ol className="mt-2 grid gap-2 text-xs text-pizarra">
                   {historial.map((h) => (
-                    <li key={h.id} className="rounded-xl bg-[#F7F6FC] px-3 py-2">
-                      <span className="font-semibold text-[#12122B]">{h.accion.replace(/_/g, " ")}</span> · {h.actor}{" "}
+                    <li key={h.id} className="rounded-xl bg-fondo px-3 py-2">
+                      <span className="font-semibold text-tinta">{h.accion.replace(/_/g, " ")}</span> · {h.actor}{" "}
                       · {fecha(h.creadoEn, true)}
-                      {h.motivo && <p className="mt-0.5 text-[#4A4A68]">{h.motivo}</p>}
+                      {h.motivo && <p className="mt-0.5 text-pizarra">{h.motivo}</p>}
                     </li>
                   ))}
                 </ol>

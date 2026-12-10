@@ -42,7 +42,7 @@ export const TIPO_LABELS: Record<TipoVacante, string> = {
 
 export const ESTADO_META: Record<EstadoVacante, { label: string; className: string }> = {
   vigente: { label: 'Activa', className: 'bg-[#E9F7EF] text-[#15803D]' },
-  pausada: { label: 'Pausada', className: 'bg-[#EEEDFC] text-[#4A4A68]' },
+  pausada: { label: 'Pausada', className: 'bg-tinte text-pizarra' },
   vencida: { label: 'Vencida', className: 'bg-[#FEF6EB] text-[#B45309]' },
   retirada: { label: 'Retirada', className: 'bg-[#FEE2E2] text-[#B91C1C]' },
 };

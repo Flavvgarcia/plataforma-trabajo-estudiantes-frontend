@@ -24,7 +24,7 @@ export const statusLabels: Record<EstadoSeguimiento, string> = {
 };
 
 export const statusStyles: Record<EstadoSeguimiento, string> = {
-  nuevo: "bg-[#EEEDFC] text-[#2E2785]",
+  nuevo: "bg-tinte text-marca-oscuro",
   guardado: "bg-[#EEF8F0] text-[#14532D]",
   descartado: "bg-[#FDECEC] text-[#B42318]",
 };
@@ -103,12 +103,12 @@ export function CandidatosView() {
   }
 
   return (
-    <div className="w-full text-[#12122B]">
+    <div className="w-full text-tinta">
       <header className="mb-5">
         <h1 className="text-4xl leading-tight font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
           Candidatos
         </h1>
-        <p className="mt-1 text-[13px] leading-5 text-[#4A4A68]">
+        <p className="mt-1 text-[13px] leading-5 text-pizarra">
           Estudiantes que coinciden con tus vacantes. Solo ves lo que cada uno decidió compartir.
         </p>
       </header>
@@ -124,7 +124,7 @@ export function CandidatosView() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar por nombre, carrera o vacante"
-            className="min-h-11 w-full rounded-full border border-[#8B89A6] bg-white px-4 text-[15px] outline-none placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:ring-2 focus-visible:ring-[#3730A3]/20 xl:w-[280px]"
+            className="min-h-11 w-full rounded-full border border-[#8B89A6] bg-white px-4 text-[15px] outline-none placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:ring-2 focus-visible:ring-marca/20 xl:w-[280px]"
           />
 
           <label className="relative block w-full xl:w-auto">
@@ -132,7 +132,7 @@ export function CandidatosView() {
             <select
               value={vacancy}
               onChange={(event) => setVacancy(event.target.value)}
-              className="min-h-11 w-full appearance-none rounded-xl border-2 border-[#3730A3] bg-white py-2 pr-10 pl-4 text-[15px] font-bold whitespace-nowrap text-[#3730A3] outline-none xl:w-[240px]"
+              className="min-h-11 w-full appearance-none rounded-xl border-2 border-marca bg-white py-2 pr-10 pl-4 text-[15px] font-bold whitespace-nowrap text-marca outline-none xl:w-[240px]"
             >
               <option value="todas">Todas las vacantes</option>
               {vacantes.map((v) => (
@@ -143,7 +143,7 @@ export function CandidatosView() {
             </select>
             <ChevronDown
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#3730A3]"
+              className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-marca"
             />
           </label>
 
@@ -154,8 +154,8 @@ export function CandidatosView() {
                 type="button"
                 aria-pressed={status === filter.value}
                 onClick={() => setStatus(filter.value)}
-                className={`min-h-11 rounded-xl border-2 border-[#3730A3] px-4 text-[15px] font-bold transition-colors ${
-                  status === filter.value ? "bg-[#3730A3] text-white" : "bg-white text-[#3730A3] hover:bg-[#EEEDFC]"
+                className={`min-h-11 rounded-xl border-2 border-marca px-4 text-[15px] font-bold transition-colors ${
+                  status === filter.value ? "bg-marca text-white" : "bg-white text-marca hover:bg-tinte"
                 }`}
               >
                 {filter.label}
@@ -165,24 +165,24 @@ export function CandidatosView() {
           </div>
         </div>
 
-        <p role="status" className="mb-3 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[13px] text-[#3730A3] empty:hidden">
+        <p role="status" className="mb-3 rounded-xl bg-tinte px-4 py-2 text-[13px] text-marca empty:hidden">
           {aviso}
         </p>
 
         {error ? (
           <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
             <p className="font-semibold">{error}</p>
-            <button type="button" onClick={() => setIntento((n) => n + 1)} className="mt-2 font-semibold text-[#3730A3] underline">
+            <button type="button" onClick={() => setIntento((n) => n + 1)} className="mt-2 font-semibold text-marca underline">
               Reintentar
             </button>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-[#E4E3F1] bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-linea bg-white shadow-sm">
             <div className="overflow-x-auto px-3 sm:px-4">
               <table className="w-full min-w-[720px] border-collapse text-left">
                 <caption className="sr-only">Candidatos que coinciden con las vacantes de la empresa</caption>
                 <thead>
-                  <tr className="h-10 border-b border-[#E4E3F1] text-[13px] font-bold text-[#4A4A68]">
+                  <tr className="h-10 border-b border-linea text-[13px] font-bold text-pizarra">
                     <th scope="col" className="px-1.5 pt-3 pb-2">Candidato</th>
                     <th scope="col" className="px-1.5 pt-3 pb-2">Vacante</th>
                     <th scope="col" className="px-1.5 pt-3 pb-2">Match</th>
@@ -194,7 +194,7 @@ export function CandidatosView() {
                 <tbody>
                   {datos === null && (
                     <tr>
-                      <td colSpan={6} className="px-1.5 py-8 text-center text-sm text-[#4A4A68]">
+                      <td colSpan={6} className="px-1.5 py-8 text-center text-sm text-pizarra">
                         Calculando coincidencias…
                       </td>
                     </tr>
@@ -203,20 +203,20 @@ export function CandidatosView() {
                     <tr key={`${c.estudianteId}-${c.vacanteId}`} className="border-b border-[#ECEBF6] last:border-0">
                       <td className="px-1.5 py-3">
                         <div className="flex items-center gap-2.5">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#EEEDFC] text-xs font-bold text-[#3730A3]">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-tinte text-xs font-bold text-marca">
                             {iniciales(c.nombre)}
                           </span>
                           <div className="min-w-0">
                             <p className="truncate text-[15px] font-bold">{c.nombre}</p>
-                            <p className="truncate text-[12px] text-[#4A4A68]">{titular(c)}</p>
+                            <p className="truncate text-[12px] text-pizarra">{titular(c)}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-1.5 py-3 text-[13px]">{c.vacante}</td>
                       <td className="px-1.5 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="h-2 w-16 overflow-hidden rounded-full bg-[#E4E3F1]" aria-hidden="true">
-                            <div className="h-full rounded-full bg-[#3730A3]" style={{ width: `${c.porcentaje}%` }} />
+                          <div className="h-2 w-16 overflow-hidden rounded-full bg-linea" aria-hidden="true">
+                            <div className="h-full rounded-full bg-marca" style={{ width: `${c.porcentaje}%` }} />
                           </div>
                           <span className="text-[13px] font-bold">{c.porcentaje} %</span>
                         </div>
@@ -224,7 +224,7 @@ export function CandidatosView() {
                           {c.brechas === 0 ? "Sin brechas" : c.brechas === 1 ? "1 brecha" : `${c.brechas} brechas`}
                         </p>
                       </td>
-                      <td className="px-1.5 py-3 text-[12px] text-[#4A4A68]">
+                      <td className="px-1.5 py-3 text-[12px] text-pizarra">
                         {[
                           c.insignias ? `${c.insignias} insignia${c.insignias === 1 ? "" : "s"}` : null,
                           c.comparteBigFive ? "Big Five" : null,
@@ -252,7 +252,7 @@ export function CandidatosView() {
                       <td className="px-1.5 py-3">
                         <Link
                           href={`/empresa/candidatos/${c.estudianteId}?vacante=${c.vacanteId}`}
-                          className="inline-flex min-h-9 items-center justify-center rounded-xl border-2 border-[#3730A3] px-3 text-[13px] font-bold text-[#3730A3] hover:bg-[#EEEDFC]"
+                          className="inline-flex min-h-9 items-center justify-center rounded-xl border-2 border-marca px-3 text-[13px] font-bold text-marca hover:bg-tinte"
                         >
                           Ver perfil
                         </Link>
@@ -261,7 +261,7 @@ export function CandidatosView() {
                   ))}
                   {datos !== null && filtrados.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-1.5 py-8 text-center text-sm text-[#4A4A68]">
+                      <td colSpan={6} className="px-1.5 py-8 text-center text-sm text-pizarra">
                         {datos.candidatos.length === 0
                           ? "Todavía no hay estudiantes que coincidan con tus vacantes vigentes."
                           : "No hay candidatos con esos filtros."}

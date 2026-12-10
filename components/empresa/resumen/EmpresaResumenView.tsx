@@ -167,7 +167,7 @@ export function EmpresaResumenView() {
         <Card className={s.sectionCard}>
           <h2 className={s.cardTitle}>Candidatos por vacante</h2>
           {porVacante.length === 0 ? (
-            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Aún no hay candidatos para tus vacantes."}</p>
+            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Aún no hay candidatos para tus vacantes."}</p>
           ) : (
             <ul className={s.breakdownList}>
               {porVacante.map((v) => (
@@ -194,7 +194,7 @@ export function EmpresaResumenView() {
           </Link>
         </div>
         {destacados.length === 0 ? (
-          <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Sin candidatos por ahora."}</p>
+          <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Sin candidatos por ahora."}</p>
         ) : (
           <div tabIndex={0} role="region" aria-labelledby="candidatos-destacados-heading" className={s.tableWrapper}>
             <table className={s.table}>
@@ -254,7 +254,7 @@ export function EmpresaResumenView() {
             </Link>
           </div>
           {porVencer.length === 0 ? (
-            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "No tienes vacantes activas con fecha de cierre."}</p>
+            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "No tienes vacantes activas con fecha de cierre."}</p>
           ) : (
             <ul className={s.expiringList}>
               {porVencer.map((v) => (
@@ -277,7 +277,7 @@ export function EmpresaResumenView() {
         <Card className={s.sectionCard}>
           <div className={s.cardHeader}>
             <h2 className={s.cardTitle}>Reseña reciente</h2>
-            <span className="text-xs text-[#4A4A68]">{totalResenas} en total</span>
+            <span className="text-xs text-pizarra">{totalResenas} en total</span>
           </div>
           {resena ? (
             <>
@@ -287,7 +287,7 @@ export function EmpresaResumenView() {
               <p className={s.reviewText}>{resena.comentario ?? "Sin comentario, solo calificación."}</p>
             </>
           ) : (
-            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Aún no hay reseñas de tu empresa."}</p>
+            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Aún no hay reseñas de tu empresa."}</p>
           )}
           <div className={s.reviewFooter}>
             <Link href="/empresa/resenas" className={cx(s.linkBtn, s.secondaryLink, s.fullLink)}>

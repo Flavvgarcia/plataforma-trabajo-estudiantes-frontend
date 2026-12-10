@@ -14,7 +14,7 @@ import {
 import type { EmpresaVista, OpcionEmpresa } from "../data/types";
 
 const campo =
-  "min-h-11 rounded-xl border border-[#C7C5DF] bg-white px-3 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
+  "min-h-11 rounded-xl border border-[#C7C5DF] bg-white px-3 text-sm text-tinta focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 interface Estado {
   recarga: number;
@@ -94,17 +94,17 @@ export default function EmpresasListView() {
 
   return (
     <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <h1 className="text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <h1 className="text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Empresas
       </h1>
-      <p className="mt-2 text-[15px] text-[#4A4A68]">
+      <p className="mt-2 text-[15px] text-pizarra">
         Consulta las reseñas de empresas y comparte tu experiencia.
       </p>
 
       <AclaracionesPendientes />
 
       <search aria-label="Filtrar empresas" className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold text-[#12122B]">
+        <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold text-tinta">
           Buscar
           <input
             type="search"
@@ -115,7 +115,7 @@ export default function EmpresasListView() {
           />
         </label>
         {opciones.sectores.length > 0 && (
-          <label className="flex flex-col gap-1 text-xs font-bold text-[#12122B]">
+          <label className="flex flex-col gap-1 text-xs font-bold text-tinta">
             Sector
             <select value={sector} onChange={(e) => setSector(e.target.value)} className={campo}>
               <option value="">Todos</option>
@@ -128,7 +128,7 @@ export default function EmpresasListView() {
           </label>
         )}
         {opciones.tamanos.length > 0 && (
-          <label className="flex flex-col gap-1 text-xs font-bold text-[#12122B]">
+          <label className="flex flex-col gap-1 text-xs font-bold text-tinta">
             Tamaño
             <select value={tamano} onChange={(e) => setTamano(e.target.value)} className={campo}>
               <option value="">Todos</option>
@@ -140,12 +140,12 @@ export default function EmpresasListView() {
             </select>
           </label>
         )}
-        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-[#12122B]">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-tinta">
           <input
             type="checkbox"
             checked={conVacantes}
             onChange={(e) => setConVacantes(e.target.checked)}
-            className="size-4 accent-[#3730A3]"
+            className="size-4 accent-marca"
           />
           Con vacantes vigentes
         </label>
@@ -158,7 +158,7 @@ export default function EmpresasListView() {
               setTamano("");
               setConVacantes(false);
             }}
-            className="min-h-11 rounded-xl px-3 text-sm font-semibold text-[#3730A3] hover:underline"
+            className="min-h-11 rounded-xl px-3 text-sm font-semibold text-marca hover:underline"
           >
             Limpiar
           </button>
@@ -168,13 +168,13 @@ export default function EmpresasListView() {
       <p
         role="status"
         aria-live="polite"
-        className={aviso ? "mt-4 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[14px] text-[#3730A3]" : "sr-only"}
+        className={aviso ? "mt-4 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}
       >
         {aviso}
       </p>
 
       {cargando && !datos && (
-        <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]" aria-busy>
+        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
           Cargando empresas…
         </p>
       )}
@@ -196,7 +196,7 @@ export default function EmpresasListView() {
       )}
 
       {datos && empresas.length === 0 && (
-        <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
           {hayFiltros ? "No hay empresas con esos filtros." : "Todavía no hay empresas registradas."}
         </p>
       )}
@@ -215,7 +215,7 @@ export default function EmpresasListView() {
             type="button"
             onClick={verMas}
             disabled={cargandoMas}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#3730A3] px-5 text-sm font-bold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
           >
             {cargandoMas ? "Cargando…" : `Ver más empresas (${POR_PAGINA_EMPRESAS} más)`}
           </button>

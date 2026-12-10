@@ -83,23 +83,23 @@ export default function ResenasEmpresaView() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <h1 className="text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Reseñas
       </h1>
-      <p className="mt-2 text-[15px] text-[#4A4A68]">
+      <p className="mt-2 text-[15px] text-pizarra">
         Lo que dicen los estudiantes de tu empresa
       </p>
 
       <p
         role="status"
         aria-live="polite"
-        className={aviso ? "mt-4 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[14px] text-[#3730A3]" : "sr-only"}
+        className={aviso ? "mt-4 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}
       >
         {aviso}
       </p>
 
       {cargando && !datos && (
-        <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]" aria-busy>
+        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
           Cargando reseñas…
         </p>
       )}
@@ -140,7 +140,7 @@ export default function ResenasEmpresaView() {
                 type="button"
                 onClick={verMas}
                 disabled={cargandoMas}
-                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-[#3730A3] px-5 text-sm font-bold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
               >
                 {cargandoMas ? "Cargando…" : `Ver más reseñas (${POR_PAGINA} más)`}
               </button>

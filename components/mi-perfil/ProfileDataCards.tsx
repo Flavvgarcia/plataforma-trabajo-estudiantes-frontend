@@ -410,9 +410,9 @@ export function ProfileDataCards({
   return (
     <div className="flex flex-col gap-3.5">
       {/* ESTUDIOS */}
-      <section className="bg-white border border-[#E4E3F1] rounded-2xl p-4">
+      <section className="bg-white border border-linea rounded-2xl p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-normal uppercase tracking-wide text-[#4A4A68]">
+          <h3 className="text-[13px] font-normal uppercase tracking-wide text-pizarra">
             ESTUDIOS
           </h3>
           <div className="flex items-center gap-3">
@@ -421,7 +421,7 @@ export function ProfileDataCards({
                 type="button"
                 disabled={disabled}
                 onClick={openAcademicEditor}
-                className="text-[13px] font-bold text-[#3730A3] hover:underline disabled:opacity-50 cursor-pointer"
+                className="text-[13px] font-bold text-marca hover:underline disabled:opacity-50 cursor-pointer"
               >
                 Editar
               </button>
@@ -431,7 +431,7 @@ export function ProfileDataCards({
                 type="button"
                 disabled={disabled}
                 onClick={openAddStudy}
-                className="text-[13px] font-bold text-[#3730A3] hover:underline disabled:opacity-50 cursor-pointer"
+                className="text-[13px] font-bold text-marca hover:underline disabled:opacity-50 cursor-pointer"
               >
                 + Agregar
               </button>
@@ -444,7 +444,7 @@ export function ProfileDataCards({
             <div>
               <label
                 htmlFor="acad-institucion"
-                className="block text-[12px] font-bold text-[#4A4A68] mb-1"
+                className="block text-[12px] font-bold text-pizarra mb-1"
               >
                 Institución principal
               </label>
@@ -455,7 +455,7 @@ export function ProfileDataCards({
                 value={acadInst}
                 onChange={(event) => setAcadInst(event.target.value)}
                 placeholder="Ej. Instituto Tecnológico de Morelia"
-                className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[14px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea px-3 py-2 text-[14px] text-tinta focus:outline-none focus:border-marca"
               />
             </div>
 
@@ -463,7 +463,7 @@ export function ProfileDataCards({
               <div>
                 <label
                   htmlFor="acad-carrera"
-                  className="block text-[12px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[12px] font-bold text-pizarra mb-1"
                 >
                   Carrera
                 </label>
@@ -474,14 +474,14 @@ export function ProfileDataCards({
                   value={acadCareer}
                   onChange={(event) => setAcadCareer(event.target.value)}
                   placeholder="Ej. Ing. en Sistemas"
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[14px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-2 text-[14px] text-tinta focus:outline-none focus:border-marca"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="acad-semestre"
-                  className="block text-[12px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[12px] font-bold text-pizarra mb-1"
                 >
                   Semestre (1–20)
                 </label>
@@ -494,14 +494,14 @@ export function ProfileDataCards({
                   value={acadSemestre}
                   onChange={(event) => setAcadSemestre(event.target.value)}
                   placeholder="Ej. 7"
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[14px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-2 text-[14px] text-tinta focus:outline-none focus:border-marca"
                 />
               </div>
             </div>
 
             <label
               htmlFor="acad-egresado"
-              className="inline-flex items-center gap-2 text-[13px] text-[#12122B] cursor-pointer"
+              className="inline-flex items-center gap-2 text-[13px] text-tinta cursor-pointer"
             >
               <input
                 id="acad-egresado"
@@ -509,7 +509,7 @@ export function ProfileDataCards({
                 type="checkbox"
                 checked={acadEgresado}
                 onChange={(event) => setAcadEgresado(event.target.checked)}
-                className="h-4 w-4 accent-[#3730A3]"
+                className="h-4 w-4 accent-marca"
               />
               <span>Soy egresado / egresada</span>
             </label>
@@ -524,14 +524,14 @@ export function ProfileDataCards({
               <button
                 type="button"
                 onClick={() => setEditingAcademic(false)}
-                className="min-h-[36px] px-3 rounded-lg border border-[#E4E3F1] text-[13px] font-bold text-[#4A4A68] cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-linea text-[13px] font-bold text-pizarra cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingAcad}
-                className="min-h-[36px] px-4 rounded-lg bg-[#3730A3] text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-4 rounded-lg bg-marca text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 {savingAcad ? "Guardando…" : "Guardar"}
               </button>
@@ -539,17 +539,17 @@ export function ProfileDataCards({
           </form>
         ) : (
           <div className="mt-2">
-            <p className="text-[16px] font-bold text-[#12122B]">
+            <p className="text-[16px] font-bold text-tinta">
               {academic.institucion || "Sin institución registrada"}
             </p>
-            <p className="mt-0.5 text-[13px] text-[#4A4A68]">
+            <p className="mt-0.5 text-[13px] text-pizarra">
               {academicSubtitle || "Agrega tu carrera y semestre actual"}
             </p>
           </div>
         )}
 
         {estudios.length > 0 ? (
-          <ul className="mt-3 pt-3 border-t border-[#E4E3F1] space-y-2.5">
+          <ul className="mt-3 pt-3 border-t border-linea space-y-2.5">
             {estudios.map((item) => {
               const range = formatDateRange(
                 item.fecha_inicio,
@@ -563,22 +563,22 @@ export function ProfileDataCards({
               return (
                 <li
                   key={item.id}
-                  className="rounded-xl bg-[#F7F6FC] border border-[#E4E3F1] px-3 py-2.5"
+                  className="rounded-xl bg-fondo border border-linea px-3 py-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-[14px] font-bold text-[#12122B]">
+                        <p className="text-[14px] font-bold text-tinta">
                           {item.institucion}
                         </p>
                         {item.origen === "extraido_cv" ? (
-                          <span className="rounded-full bg-[#DCD9FA] px-2 py-0.5 text-[11px] font-bold text-[#3730A3]">
+                          <span className="rounded-full bg-[#DCD9FA] px-2 py-0.5 text-[11px] font-bold text-marca">
                             Extraído del CV
                           </span>
                         ) : null}
                       </div>
                       {item.titulo || nivelLabel ? (
-                        <p className="text-[13px] text-[#4A4A68]">
+                        <p className="text-[13px] text-pizarra">
                           {[nivelLabel, item.titulo].filter(Boolean).join(" · ")}
                         </p>
                       ) : null}
@@ -593,7 +593,7 @@ export function ProfileDataCards({
                         type="button"
                         disabled={disabled}
                         onClick={() => openEditStudy(item)}
-                        className="font-bold text-[#3730A3] hover:underline cursor-pointer"
+                        className="font-bold text-marca hover:underline cursor-pointer"
                       >
                         Editar
                       </button>
@@ -616,9 +616,9 @@ export function ProfileDataCards({
         {studyFormMode !== "closed" ? (
           <form
             onSubmit={handleSaveStudy}
-            className="mt-3 pt-3 border-t border-[#E4E3F1] space-y-2.5"
+            className="mt-3 pt-3 border-t border-linea space-y-2.5"
           >
-            <p className="text-[13px] font-bold text-[#12122B]">
+            <p className="text-[13px] font-bold text-tinta">
               {studyFormMode === "add" ? "Nuevo estudio" : "Editar estudio"}
             </p>
             <input
@@ -631,7 +631,7 @@ export function ProfileDataCards({
               }
               aria-label="Institución del estudio"
               placeholder="Institución (obligatorio)"
-              className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+              className="w-full rounded-xl border border-linea px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
@@ -644,7 +644,7 @@ export function ProfileDataCards({
                 }
                 aria-label="Título o carrera"
                 placeholder="Título o carrera"
-                className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
               />
               <select
                 id="study-nivel"
@@ -657,7 +657,7 @@ export function ProfileDataCards({
                   })
                 }
                 aria-label="Nivel de estudio"
-                className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea bg-white px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
               >
                 <option value="">Nivel (opcional)</option>
                 {Object.entries(NIVEL_ESTUDIO_LABELS).map(([val, label]) => (
@@ -671,7 +671,7 @@ export function ProfileDataCards({
               <div>
                 <label
                   htmlFor="study-inicio"
-                  className="block text-[11px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[11px] font-bold text-pizarra mb-1"
                 >
                   Fecha de inicio
                 </label>
@@ -686,13 +686,13 @@ export function ProfileDataCards({
                       fecha_inicio: event.target.value || null,
                     })
                   }
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
                 />
               </div>
               <div>
                 <label
                   htmlFor="study-fin"
-                  className="block text-[11px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[11px] font-bold text-pizarra mb-1"
                 >
                   Fecha de fin
                 </label>
@@ -708,13 +708,13 @@ export function ProfileDataCards({
                       fecha_fin: event.target.value || null,
                     })
                   }
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-[13px] text-[#12122B] disabled:bg-[#F7F6FC] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-1.5 text-[13px] text-tinta disabled:bg-fondo focus:outline-none focus:border-marca"
                 />
               </div>
             </div>
             <label
               htmlFor="study-en-curso"
-              className="inline-flex items-center gap-2 text-[13px] text-[#12122B] cursor-pointer"
+              className="inline-flex items-center gap-2 text-[13px] text-tinta cursor-pointer"
             >
               <input
                 id="study-en-curso"
@@ -728,7 +728,7 @@ export function ProfileDataCards({
                     fecha_fin: event.target.checked ? null : studyDraft.fecha_fin,
                   })
                 }
-                className="h-4 w-4 accent-[#3730A3]"
+                className="h-4 w-4 accent-marca"
               />
               <span>Actualmente en curso</span>
             </label>
@@ -741,14 +741,14 @@ export function ProfileDataCards({
               <button
                 type="button"
                 onClick={() => setStudyFormMode("closed")}
-                className="min-h-[36px] px-3 rounded-lg border border-[#E4E3F1] text-[13px] font-bold text-[#4A4A68] cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-linea text-[13px] font-bold text-pizarra cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingStudy}
-                className="min-h-[36px] px-4 rounded-lg bg-[#3730A3] text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-4 rounded-lg bg-marca text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 {savingStudy ? "Guardando…" : "Guardar estudio"}
               </button>
@@ -758,9 +758,9 @@ export function ProfileDataCards({
       </section>
 
       {/* EXPERIENCIA */}
-      <section className="bg-white border border-[#E4E3F1] rounded-2xl p-4">
+      <section className="bg-white border border-linea rounded-2xl p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-normal uppercase tracking-wide text-[#4A4A68]">
+          <h3 className="text-[13px] font-normal uppercase tracking-wide text-pizarra">
             EXPERIENCIA
           </h3>
           {expFormMode === "closed" ? (
@@ -768,7 +768,7 @@ export function ProfileDataCards({
               type="button"
               disabled={disabled}
               onClick={openAddExp}
-              className="text-[13px] font-bold text-[#3730A3] hover:underline disabled:opacity-50 cursor-pointer"
+              className="text-[13px] font-bold text-marca hover:underline disabled:opacity-50 cursor-pointer"
             >
               + Agregar
             </button>
@@ -785,28 +785,28 @@ export function ProfileDataCards({
               return (
                 <li
                   key={exp.id}
-                  className="rounded-xl bg-[#F7F6FC] border border-[#E4E3F1] px-3 py-2.5"
+                  className="rounded-xl bg-fondo border border-linea px-3 py-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-[15px] font-bold text-[#12122B]">
+                        <p className="text-[15px] font-bold text-tinta">
                           {exp.puesto
                             ? `${tipoLabel} · ${exp.puesto}`
                             : exp.organizacion}
                         </p>
                         {exp.origen === "extraido_cv" ? (
-                          <span className="rounded-full bg-[#DCD9FA] px-2 py-0.5 text-[11px] font-bold text-[#3730A3]">
+                          <span className="rounded-full bg-[#DCD9FA] px-2 py-0.5 text-[11px] font-bold text-marca">
                             Extraído del CV
                           </span>
                         ) : null}
                       </div>
-                      <p className="text-[13px] text-[#4A4A68]">
+                      <p className="text-[13px] text-pizarra">
                         {exp.organizacion}
                         {range ? ` · ${range}` : ""}
                       </p>
                       {exp.descripcion ? (
-                        <p className="mt-1 text-[12px] text-[#4A4A68]">
+                        <p className="mt-1 text-[12px] text-pizarra">
                           {exp.descripcion}
                         </p>
                       ) : null}
@@ -816,7 +816,7 @@ export function ProfileDataCards({
                         type="button"
                         disabled={disabled}
                         onClick={() => openEditExp(exp)}
-                        className="font-bold text-[#3730A3] hover:underline cursor-pointer"
+                        className="font-bold text-marca hover:underline cursor-pointer"
                       >
                         Editar
                       </button>
@@ -835,7 +835,7 @@ export function ProfileDataCards({
             })}
           </ul>
         ) : (
-          <p className="mt-2 text-[13px] text-[#4A4A68]">
+          <p className="mt-2 text-[13px] text-pizarra">
             Aún no registras experiencias, residencias o proyectos.
           </p>
         )}
@@ -843,9 +843,9 @@ export function ProfileDataCards({
         {expFormMode !== "closed" ? (
           <form
             onSubmit={handleSaveExp}
-            className="mt-3 pt-3 border-t border-[#E4E3F1] space-y-2.5"
+            className="mt-3 pt-3 border-t border-linea space-y-2.5"
           >
-            <p className="text-[13px] font-bold text-[#12122B]">
+            <p className="text-[13px] font-bold text-tinta">
               {expFormMode === "add"
                 ? "Nueva experiencia"
                 : "Editar experiencia"}
@@ -861,7 +861,7 @@ export function ProfileDataCards({
                 }
                 aria-label="Organización o empresa"
                 placeholder="Organización (obligatorio)"
-                className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
               />
               <input
                 id="exp-puesto"
@@ -873,7 +873,7 @@ export function ProfileDataCards({
                 }
                 aria-label="Puesto o rol"
                 placeholder="Puesto (ej. Desarrollador web)"
-                className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
               />
             </div>
 
@@ -888,7 +888,7 @@ export function ProfileDataCards({
                 })
               }
               aria-label="Tipo de experiencia"
-              className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+              className="w-full rounded-xl border border-linea bg-white px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
             >
               {Object.entries(TIPO_EXPERIENCIA_LABELS).map(([val, label]) => (
                 <option key={val} value={val}>
@@ -901,7 +901,7 @@ export function ProfileDataCards({
               <div>
                 <label
                   htmlFor="exp-inicio"
-                  className="block text-[11px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[11px] font-bold text-pizarra mb-1"
                 >
                   Fecha de inicio
                 </label>
@@ -916,13 +916,13 @@ export function ProfileDataCards({
                       fecha_inicio: event.target.value || null,
                     })
                   }
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
                 />
               </div>
               <div>
                 <label
                   htmlFor="exp-fin"
-                  className="block text-[11px] font-bold text-[#4A4A68] mb-1"
+                  className="block text-[11px] font-bold text-pizarra mb-1"
                 >
                   Fecha de fin
                 </label>
@@ -937,7 +937,7 @@ export function ProfileDataCards({
                       fecha_fin: event.target.value || null,
                     })
                   }
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
                 />
               </div>
             </div>
@@ -952,7 +952,7 @@ export function ProfileDataCards({
               }
               aria-label="Descripción de la experiencia"
               placeholder="Descripción breve de actividades o logros (opcional)"
-              className="w-full rounded-xl border border-[#E4E3F1] px-3 py-2 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+              className="w-full rounded-xl border border-linea px-3 py-2 text-[13px] text-tinta focus:outline-none focus:border-marca"
             />
 
             {expError ? (
@@ -965,14 +965,14 @@ export function ProfileDataCards({
               <button
                 type="button"
                 onClick={() => setExpFormMode("closed")}
-                className="min-h-[36px] px-3 rounded-lg border border-[#E4E3F1] text-[13px] font-bold text-[#4A4A68] cursor-pointer"
+                className="min-h-[36px] px-3 rounded-lg border border-linea text-[13px] font-bold text-pizarra cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingExp}
-                className="min-h-[36px] px-4 rounded-lg bg-[#3730A3] text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
+                className="min-h-[36px] px-4 rounded-lg bg-marca text-[13px] font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 {savingExp ? "Guardando…" : "Guardar experiencia"}
               </button>
@@ -982,8 +982,8 @@ export function ProfileDataCards({
       </section>
 
       {/* HABILIDADES */}
-      <section className="bg-white border border-[#E4E3F1] rounded-2xl p-4">
-        <h3 className="text-[13px] font-normal uppercase tracking-wide text-[#4A4A68]">
+      <section className="bg-white border border-linea rounded-2xl p-4">
+        <h3 className="text-[13px] font-normal uppercase tracking-wide text-pizarra">
           HABILIDADES
         </h3>
 
@@ -991,7 +991,7 @@ export function ProfileDataCards({
           {habilidades.map((skill) => (
             <span
               key={skill.id}
-              className="group inline-flex items-center gap-1 rounded-full bg-[#EEEDFC] px-3 py-1 text-[12px] font-bold text-[#2E2785]"
+              className="group inline-flex items-center gap-1 rounded-full bg-tinte px-3 py-1 text-[12px] font-bold text-marca-oscuro"
             >
               <span>
                 {skill.nombre}
@@ -1002,7 +1002,7 @@ export function ProfileDataCards({
                 disabled={disabled}
                 onClick={() => void onRemoveHabilidad(skill.id)}
                 aria-label={`Quitar ${skill.nombre}`}
-                className="text-[#4A4A68] hover:text-[#B42318] opacity-70 group-hover:opacity-100 focus:opacity-100 cursor-pointer leading-none"
+                className="text-pizarra hover:text-[#B42318] opacity-70 group-hover:opacity-100 focus:opacity-100 cursor-pointer leading-none"
               >
                 ×
               </button>
@@ -1017,7 +1017,7 @@ export function ProfileDataCards({
                 setSkillError(null);
                 setAddingSkill(true);
               }}
-              className="inline-flex items-center rounded-full bg-[#EEEDFC] px-3 py-1 text-[12px] font-bold text-[#2E2785] hover:bg-[#DCD9FA] disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center rounded-full bg-tinte px-3 py-1 text-[12px] font-bold text-marca-oscuro hover:bg-[#DCD9FA] disabled:opacity-50 transition-colors cursor-pointer"
             >
               + Agregar
             </button>
@@ -1025,7 +1025,7 @@ export function ProfileDataCards({
         </div>
 
         {habilidades.length === 0 && !addingSkill ? (
-          <p className="mt-2 text-[12px] text-[#4A4A68]">
+          <p className="mt-2 text-[12px] text-pizarra">
             Agrega habilidades del catálogo o procesa tu CV en PDF.
           </p>
         ) : null}
@@ -1033,7 +1033,7 @@ export function ProfileDataCards({
         {addingSkill ? (
           <form
             onSubmit={handleAssignSkillSubmit}
-            className="mt-3 space-y-2 border-t border-[#E4E3F1] pt-3"
+            className="mt-3 space-y-2 border-t border-linea pt-3"
           >
             <input
               id="skill-search-input"
@@ -1044,7 +1044,7 @@ export function ProfileDataCards({
               onChange={(event) => setSkillQuery(event.target.value)}
               placeholder="Buscar en catálogo (ej. Python, React, SQL)…"
               aria-label="Buscar habilidad en el catálogo"
-              className="w-full rounded-xl border border-[#E4E3F1] px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+              className="w-full rounded-xl border border-linea px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1055,7 +1055,7 @@ export function ProfileDataCards({
                 disabled={loadingSkills || skillResults.length === 0}
                 onChange={(event) => setSelectedSkillId(event.target.value)}
                 aria-label="Seleccionar habilidad"
-                className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea bg-white px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
               >
                 {loadingSkills ? (
                   <option value="">Buscando…</option>
@@ -1076,7 +1076,7 @@ export function ProfileDataCards({
                 value={selectedSkillLevel}
                 onChange={(event) => setSelectedSkillLevel(event.target.value)}
                 aria-label="Nivel de habilidad"
-                className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea bg-white px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
               >
                 <option value="">Nivel (opcional)</option>
                 {SKILL_LEVELS.map((lvl) => (
@@ -1100,14 +1100,14 @@ export function ProfileDataCards({
                   setAddingSkill(false);
                   setSkillQuery("");
                 }}
-                className="min-h-[34px] px-3 rounded-lg border border-[#E4E3F1] text-[12px] font-bold text-[#4A4A68] cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg border border-linea text-[12px] font-bold text-pizarra cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingSkill || !selectedSkillId}
-                className="min-h-[34px] px-3 rounded-lg bg-[#3730A3] text-[12px] font-bold text-white disabled:opacity-60 cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg bg-marca text-[12px] font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 {savingSkill ? "Guardando…" : "Agregar"}
               </button>
@@ -1117,9 +1117,9 @@ export function ProfileDataCards({
       </section>
 
       {/* IDIOMAS */}
-      <section className="bg-white border border-[#E4E3F1] rounded-2xl p-4">
+      <section className="bg-white border border-linea rounded-2xl p-4">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-normal uppercase tracking-wide text-[#4A4A68]">
+          <h3 className="text-[13px] font-normal uppercase tracking-wide text-pizarra">
             IDIOMAS
           </h3>
           {!addingLanguage ? (
@@ -1130,7 +1130,7 @@ export function ProfileDataCards({
                 setLanguageError(null);
                 setAddingLanguage(true);
               }}
-              className="text-[13px] font-bold text-[#3730A3] hover:underline disabled:opacity-50 cursor-pointer"
+              className="text-[13px] font-bold text-marca hover:underline disabled:opacity-50 cursor-pointer"
             >
               + Agregar
             </button>
@@ -1141,7 +1141,7 @@ export function ProfileDataCards({
           {idiomas.map((lang) => (
             <span
               key={lang.id}
-              className="group inline-flex items-center gap-1.5 rounded-full bg-[#EEEDFC] px-3 py-1 text-[12px] font-bold text-[#2E2785]"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-tinte px-3 py-1 text-[12px] font-bold text-marca-oscuro"
             >
               <span>
                 {lang.nombre}
@@ -1152,7 +1152,7 @@ export function ProfileDataCards({
                 disabled={disabled}
                 onClick={() => void onRemoveHabilidad(lang.id)}
                 aria-label={`Quitar idioma ${lang.nombre}`}
-                className="text-[#4A4A68] hover:text-[#B42318] opacity-70 group-hover:opacity-100 focus:opacity-100 cursor-pointer leading-none"
+                className="text-pizarra hover:text-[#B42318] opacity-70 group-hover:opacity-100 focus:opacity-100 cursor-pointer leading-none"
               >
                 ×
               </button>
@@ -1161,7 +1161,7 @@ export function ProfileDataCards({
         </div>
 
         {idiomas.length === 0 && !addingLanguage ? (
-          <p className="mt-2 text-[12px] text-[#4A4A68]">
+          <p className="mt-2 text-[12px] text-pizarra">
             Aún no agregas idiomas con nivel MCER.
           </p>
         ) : null}
@@ -1169,7 +1169,7 @@ export function ProfileDataCards({
         {addingLanguage ? (
           <form
             onSubmit={handleAssignLanguageSubmit}
-            className="mt-3 space-y-2 border-t border-[#E4E3F1] pt-3"
+            className="mt-3 space-y-2 border-t border-linea pt-3"
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <select
@@ -1179,7 +1179,7 @@ export function ProfileDataCards({
                 disabled={loadingLanguages || languageCatalog.length === 0}
                 onChange={(event) => setSelectedLangId(event.target.value)}
                 aria-label="Seleccionar idioma"
-                className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea bg-white px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
               >
                 {loadingLanguages ? (
                   <option value="">Cargando idiomas…</option>
@@ -1202,7 +1202,7 @@ export function ProfileDataCards({
                   setSelectedLangLevel(Number(event.target.value))
                 }
                 aria-label="Nivel MCER"
-                className="w-full rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-[13px] text-[#12122B] focus:outline-none focus:border-[#3730A3]"
+                className="w-full rounded-xl border border-linea bg-white px-3 py-1.5 text-[13px] text-tinta focus:outline-none focus:border-marca"
               >
                 {MCER_LEVELS.map((lvl) => (
                   <option key={lvl.value} value={lvl.value}>
@@ -1222,14 +1222,14 @@ export function ProfileDataCards({
               <button
                 type="button"
                 onClick={() => setAddingLanguage(false)}
-                className="min-h-[34px] px-3 rounded-lg border border-[#E4E3F1] text-[12px] font-bold text-[#4A4A68] cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg border border-linea text-[12px] font-bold text-pizarra cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={savingLanguage || !selectedLangId}
-                className="min-h-[34px] px-3 rounded-lg bg-[#3730A3] text-[12px] font-bold text-white disabled:opacity-60 cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg bg-marca text-[12px] font-bold text-white disabled:opacity-60 cursor-pointer"
               >
                 {savingLanguage ? "Guardando…" : "Agregar"}
               </button>

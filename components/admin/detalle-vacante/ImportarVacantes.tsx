@@ -54,7 +54,7 @@ export function ImportarVacantes({ onImportadas }: { onImportadas: () => void })
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[#3730A3] bg-white px-3.5 py-2 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC]"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-marca bg-white px-3.5 py-2 text-sm font-semibold text-marca hover:bg-tinte"
       >
         <Download className="h-4 w-4" aria-hidden="true" />
         Importar vacantes
@@ -63,16 +63,16 @@ export function ImportarVacantes({ onImportadas }: { onImportadas: () => void })
   }
 
   return (
-    <section aria-labelledby="importar-titulo" className="w-full rounded-2xl border border-[#3730A3] bg-white p-4 text-sm">
+    <section aria-labelledby="importar-titulo" className="w-full rounded-2xl border border-marca bg-white p-4 text-sm">
       <div className="flex items-center justify-between gap-2">
         <h2 id="importar-titulo" className="font-bold">
           Importar vacantes externas
         </h2>
-        <button type="button" onClick={() => setAbierto(false)} className="font-semibold text-[#3730A3] hover:underline">
+        <button type="button" onClick={() => setAbierto(false)} className="font-semibold text-marca hover:underline">
           Cerrar
         </button>
       </div>
-      <p className="mt-1 text-[#4A4A68]">
+      <p className="mt-1 text-pizarra">
         Trae vacantes de la fuente, descarta las que no son para estudiantes y marca como vencidas las que ya pasaron.
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end">
@@ -111,7 +111,7 @@ export function ImportarVacantes({ onImportadas }: { onImportadas: () => void })
           type="button"
           disabled={trabajando}
           onClick={importar}
-          className="min-h-10 rounded-xl bg-[#3730A3] px-4 font-semibold text-white disabled:opacity-60"
+          className="min-h-10 rounded-xl bg-marca px-4 font-semibold text-white disabled:opacity-60"
         >
           {trabajando ? "Importando…" : "Importar"}
         </button>

@@ -16,7 +16,7 @@ export function CompanyAvatar({
 
   return (
     <div
-      className={`${dimensions} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#EEEDFC] text-[18px] font-bold text-[#3730A3]`}
+      className={`${dimensions} flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-tinte text-[18px] font-bold text-marca`}
     >
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

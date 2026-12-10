@@ -209,13 +209,13 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
   if (notFound) {
     return (
       <div className="mx-auto w-full max-w-4xl py-4">
-        <div className="rounded-2xl border border-[#E4E3F1] bg-white p-8 text-center">
-          <h1 className="text-xl font-bold text-[#12122B]">
+        <div className="rounded-2xl border border-linea bg-white p-8 text-center">
+          <h1 className="text-xl font-bold text-tinta">
             Vacante no encontrada
           </h1>
           <Link
             href="/empresa/vacantes"
-            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-[#3730A3] px-4 text-sm font-semibold text-white"
+            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-marca px-4 text-sm font-semibold text-white"
           >
             Volver a vacantes
           </Link>
@@ -229,10 +229,10 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
   return (
     <div className="mx-auto w-full max-w-6xl">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
           {mode === 'edit' ? 'Editar vacante' : 'Publicar vacante'}
         </h1>
-        <p className="mt-1 text-sm text-[#4A4A68]">
+        <p className="mt-1 text-sm text-pizarra">
           Completa los datos para que los estudiantes la encuentren
         </p>
       </header>
@@ -244,9 +244,9 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             void handleSave(false);
           }}
           noValidate
-          className="rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6"
+          className="rounded-2xl border border-linea bg-white p-5 sm:p-6"
         >
-          <h2 className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+          <h2 className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
             Datos de la vacante
           </h2>
 
@@ -263,7 +263,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             <div>
               <label
                 htmlFor={`${baseId}-titulo`}
-                className="block text-xs font-bold text-[#12122B]"
+                className="block text-xs font-bold text-tinta"
               >
                 Título de la vacante
               </label>
@@ -274,7 +274,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
                 placeholder="Ej. Desarrollador/a Frontend Jr."
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-tinta focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
               />
             </div>
 
@@ -282,7 +282,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               <div>
                 <label
                   htmlFor={`${baseId}-ciudad`}
-                  className="block text-xs font-bold text-[#12122B]"
+                  className="block text-xs font-bold text-tinta"
                 >
                   Ciudad
                 </label>
@@ -294,14 +294,14 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   onChange={(e) => setCiudad(e.target.value)}
                   placeholder={modalidad === 'remoto' ? 'No aplica (remoto)' : 'Morelia'}
                   maxLength={100}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] disabled:bg-[#F7F6FC] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-tinta disabled:bg-fondo focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`${baseId}-estado`}
-                  className="block text-xs font-bold text-[#12122B]"
+                  className="block text-xs font-bold text-tinta"
                 >
                   Estado
                 </label>
@@ -313,14 +313,14 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   onChange={(e) => setEstadoMx(e.target.value)}
                   placeholder={modalidad === 'remoto' ? 'No aplica (remoto)' : 'Michoacán'}
                   maxLength={60}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] disabled:bg-[#F7F6FC] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-tinta disabled:bg-fondo focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor={`${baseId}-cierre`}
-                  className="block text-xs font-bold text-[#12122B]"
+                  className="block text-xs font-bold text-tinta"
                 >
                   Fecha de cierre
                 </label>
@@ -330,21 +330,21 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   min={enDias(1)}
                   value={fechaCierre}
                   onChange={(e) => setFechaCierre(e.target.value)}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-tinta focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <fieldset>
-                <legend className="text-xs font-bold text-[#12122B]">
+                <legend className="text-xs font-bold text-tinta">
                   Modalidad
                 </legend>
                 <div className="mt-2 space-y-2">
                   {MODALIDAD_OPTIONS.map((opt) => (
                     <label
                       key={opt}
-                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#12122B]"
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-tinta"
                     >
                       <input
                         type="radio"
@@ -352,7 +352,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                         value={opt}
                         checked={modalidad === opt}
                         onChange={() => setModalidad(opt)}
-                        className="size-4 accent-[#3730A3]"
+                        className="size-4 accent-marca"
                       />
                       <span>{MODALIDAD_LABELS[opt]}</span>
                     </label>
@@ -361,14 +361,14 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               </fieldset>
 
               <fieldset>
-                <legend className="text-xs font-bold text-[#12122B]">
+                <legend className="text-xs font-bold text-tinta">
                   Tipo
                 </legend>
                 <div className="mt-2 space-y-2">
                   {TIPO_OPTIONS.map((opt) => (
                     <label
                       key={opt}
-                      className="flex cursor-pointer items-center gap-2.5 text-sm text-[#12122B]"
+                      className="flex cursor-pointer items-center gap-2.5 text-sm text-tinta"
                     >
                       <input
                         type="radio"
@@ -376,7 +376,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                         value={opt}
                         checked={tipo === opt}
                         onChange={() => setTipo(opt)}
-                        className="size-4 accent-[#3730A3]"
+                        className="size-4 accent-marca"
                       />
                       <span>{TIPO_LABELS[opt]}</span>
                     </label>
@@ -388,7 +388,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             <div>
               <label
                 htmlFor={`${baseId}-enlace`}
-                className="block text-xs font-bold text-[#12122B]"
+                className="block text-xs font-bold text-tinta"
               >
                 Dónde postularse
               </label>
@@ -401,7 +401,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                 placeholder="https://tuempresa.com/empleos/123 o mailto:rh@tuempresa.com"
                 maxLength={500}
                 aria-describedby={`${baseId}-enlace-ayuda`}
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-[#12122B] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[#C7C5DF] bg-white px-3.5 text-sm text-tinta focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
               />
               <p id={`${baseId}-enlace-ayuda`} className="mt-1 text-xs text-[#6B6A8A]">
                 Los estudiantes se postulan en este enlace o correo.
@@ -411,7 +411,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             <div>
               <label
                 htmlFor={`${baseId}-desc`}
-                className="block text-xs font-bold text-[#12122B]"
+                className="block text-xs font-bold text-tinta"
               >
                 Descripción
               </label>
@@ -422,12 +422,12 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                 value={descripcion}
                 onChange={(e) => setDescripcion(e.target.value)}
                 placeholder="Describe las actividades y el equipo"
-                className="mt-1.5 w-full rounded-xl border border-[#C7C5DF] bg-white p-3.5 text-sm text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                className="mt-1.5 w-full rounded-xl border border-[#C7C5DF] bg-white p-3.5 text-sm text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
               />
             </div>
 
             <div>
-              <p className="text-xs font-bold text-[#12122B]">
+              <p className="text-xs font-bold text-tinta">
                 Habilidades requeridas
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -435,7 +435,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   <span
                     key={skill.id}
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
-                      skill.obligatoria ? 'bg-[#3730A3] text-white' : 'bg-[#EEEDFC] text-[#3730A3]'
+                      skill.obligatoria ? 'bg-marca text-white' : 'bg-tinte text-marca'
                     }`}
                   >
                     <button
@@ -477,7 +477,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                       placeholder="Ej. SQL"
                       aria-label="Nueva habilidad"
                       autoFocus
-                      className="h-8 w-40 rounded-full border border-[#3730A3] px-3 text-xs text-[#12122B] focus-visible:outline-none"
+                      className="h-8 w-40 rounded-full border border-marca px-3 text-xs text-tinta focus-visible:outline-none"
                       list={`${baseId}-sugerencias`}
                     />
                     <datalist id={`${baseId}-sugerencias`}>
@@ -488,7 +488,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                     <button
                       type="button"
                       onClick={handleAddSkill}
-                      className="h-8 rounded-full bg-[#3730A3] px-3 text-xs font-semibold text-white"
+                      className="h-8 rounded-full bg-marca px-3 text-xs font-semibold text-white"
                     >
                       Añadir
                     </button>
@@ -497,7 +497,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   <button
                     type="button"
                     onClick={() => setAddingSkill(true)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3] hover:bg-[#DBD8FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="inline-flex items-center gap-1 rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca hover:bg-[#DBD8FA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                     Agregar
@@ -510,12 +510,12 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             </div>
 
             <div>
-              <label htmlFor={`${baseId}-carrera`} className="block text-xs font-bold text-[#12122B]">
+              <label htmlFor={`${baseId}-carrera`} className="block text-xs font-bold text-tinta">
                 Carreras (opcional)
               </label>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {carreras.map((c) => (
-                  <span key={c} className="inline-flex items-center gap-1 rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+                  <span key={c} className="inline-flex items-center gap-1 rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
                     {c}
                     <button
                       type="button"
@@ -541,7 +541,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   onBlur={agregarCarrera}
                   placeholder="Ej. Ingeniería en Sistemas"
                   maxLength={100}
-                  className="h-8 min-w-48 rounded-full border border-[#C7C5DF] px-3 text-xs text-[#12122B]"
+                  className="h-8 min-w-48 rounded-full border border-[#C7C5DF] px-3 text-xs text-tinta"
                 />
               </div>
               <p className="mt-1 text-xs text-[#6B6A8A]">Sin carreras, la vacante se muestra a estudiantes de cualquier carrera.</p>
@@ -552,7 +552,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             <button
               type="submit"
               disabled={guardando}
-              className="min-h-11 disabled:opacity-60 rounded-xl bg-[#3730A3] px-4 text-sm font-semibold text-white transition hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="min-h-11 disabled:opacity-60 rounded-xl bg-marca px-4 text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               {guardando ? 'Guardando…' : mode === 'edit' ? 'Guardar cambios' : 'Publicar vacante'}
             </button>
@@ -560,7 +560,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
               type="button"
               disabled={guardando}
               onClick={() => void handleSave(true)}
-              className="min-h-11 rounded-xl border border-[#3730A3] bg-white px-4 text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="min-h-11 rounded-xl border border-marca bg-white px-4 text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Guardar en pausa
             </button>
@@ -570,7 +570,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
                   ? `/empresa/vacantes/${vacanteId}`
                   : '/empresa/vacantes'
               }
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-marca bg-white px-4 text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Cancelar
             </Link>
@@ -578,23 +578,23 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
         </form>
 
         <aside aria-label="Vista previa de la vacante" className="space-y-4">
-          <div className="rounded-2xl border border-[#E4E3F1] bg-white p-5">
+          <div className="rounded-2xl border border-linea bg-white p-5">
             <p className="text-xs font-semibold tracking-wider text-[#6B6A8A] uppercase">
               VISTA PREVIA
             </p>
-            <p className="mt-2 text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+            <p className="mt-2 text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
               {titulo.trim() || 'Título de la vacante'}
             </p>
-            <p className="mt-1 text-xs text-[#4A4A68]">
+            <p className="mt-1 text-xs text-pizarra">
               {nombreEmpresa} · {previewCity}
               {modalidad !== 'remoto' ? ` · ${MODALIDAD_LABELS[modalidad]}` : ''}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+              <span className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
                 {MODALIDAD_LABELS[modalidad]}
               </span>
-              <span className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+              <span className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
                 {TIPO_LABELS[tipo]}
               </span>
             </div>
@@ -604,7 +604,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#D99B52] bg-[#FEF6EB] p-4 text-xs leading-relaxed text-[#12122B]">
+          <div className="rounded-xl border border-[#D99B52] bg-[#FEF6EB] p-4 text-xs leading-relaxed text-tinta">
             <strong className="font-bold">Calculado con IA.</strong> El
             porcentaje de coincidencia se calcula con las habilidades que
             indiques.

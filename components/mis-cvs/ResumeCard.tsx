@@ -1,6 +1,6 @@
 import { joinFields, resumeSections, type Resume } from "./resume";
 
-const badge = "inline-flex rounded-full bg-[#eeedfc] px-2.5 py-1 text-xs font-bold text-[#3730a3]";
+const badge = "inline-flex rounded-full bg-tinte px-2.5 py-1 text-xs font-bold text-marca";
 
 export default function ResumeCard({ cv }: { cv: Resume }) {
   const { datos } = cv.contenido;

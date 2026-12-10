@@ -96,11 +96,11 @@ export function VacantesListClient() {
   const hayMas = vacantes.length < total;
 
   return (
-    <div className="min-h-screen bg-[#F7F6FC] text-[#12122B]">
+    <div className="min-h-screen bg-fondo text-tinta">
       <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <header className="mb-6">
           <h1
-            className="text-2xl font-bold tracking-tight text-[#12122B] sm:text-3xl"
+            className="text-2xl font-bold tracking-tight text-tinta sm:text-3xl"
             style={{
               fontFamily:
                 'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
@@ -135,7 +135,7 @@ export function VacantesListClient() {
                   autoCapitalize="none"
                   spellCheck={false}
                   enterKeyHint="search"
-                  className="min-h-12 w-full rounded-full border border-[#E4E3F1] bg-white px-5 text-base text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                  className="min-h-12 w-full rounded-full border border-linea bg-white px-5 text-base text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                 />
               </div>
 
@@ -161,7 +161,7 @@ export function VacantesListClient() {
                       setLoading(true);
                       setIntento((n) => n + 1);
                     }}
-                    className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-[#3730A3] px-4 font-semibold text-white hover:bg-[#2E2785]"
+                    className="mt-3 inline-flex min-h-10 items-center rounded-xl bg-marca px-4 font-semibold text-white hover:bg-marca-oscuro"
                   >
                     Reintentar
                   </button>
@@ -171,7 +171,7 @@ export function VacantesListClient() {
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
-                      className="h-36 animate-pulse rounded-2xl border border-[#E4E3F1] bg-white p-5"
+                      className="h-36 animate-pulse rounded-2xl border border-linea bg-white p-5"
                     />
                   ))}
                 </div>
@@ -180,7 +180,7 @@ export function VacantesListClient() {
                   {filteredVacantes.map((vacante) => (
                     <VacanteCard key={vacante.id} vacante={vacante} />
                   ))}
-                  <p className="pt-1 text-center text-xs text-[#4A4A68]">
+                  <p className="pt-1 text-center text-xs text-pizarra">
                     Mostrando {vacantes.length} de {total} vacantes
                   </p>
                   {hayMas ? (
@@ -189,7 +189,7 @@ export function VacantesListClient() {
                         type="button"
                         onClick={cargarMas}
                         disabled={cargandoMas}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-5 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-marca bg-white px-5 text-sm font-semibold text-marca hover:bg-tinte disabled:opacity-60"
                       >
                         {cargandoMas ? 'Cargando…' : 'Cargar más vacantes'}
                       </button>
@@ -197,17 +197,17 @@ export function VacantesListClient() {
                   ) : null}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#E4E3F1] bg-white p-8 text-center">
-                  <p className="text-base font-semibold text-[#12122B]">
+                <div className="rounded-2xl border border-linea bg-white p-8 text-center">
+                  <p className="text-base font-semibold text-tinta">
                     No encontramos vacantes con esos filtros
                   </p>
-                  <p className="mt-1 text-sm text-[#4A4A68]">
+                  <p className="mt-1 text-sm text-pizarra">
                     Prueba limpiando los filtros o buscando otra palabra clave.
                   </p>
                   <button
                     type="button"
                     onClick={resetAll}
-                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-semibold text-white hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-semibold text-white hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   >
                     Limpiar filtros
                   </button>

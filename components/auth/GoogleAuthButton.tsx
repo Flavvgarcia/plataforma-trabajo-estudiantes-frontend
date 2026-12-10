@@ -19,7 +19,7 @@ export function GoogleAuthButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="mt-4 flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-3 rounded-[12px] border-2 border-[#3730A3] bg-[#3730A3] px-4 text-[16px] leading-none font-bold text-white transition-colors hover:border-[#2E2785] hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] disabled:cursor-not-allowed disabled:opacity-65"
+      className="mt-4 flex min-h-[54px] w-full cursor-pointer items-center justify-center gap-3 rounded-[12px] border-2 border-marca bg-marca px-4 text-[16px] leading-none font-bold text-white transition-colors hover:border-marca-oscuro hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:opacity-65"
     >
       <span
         aria-hidden="true"

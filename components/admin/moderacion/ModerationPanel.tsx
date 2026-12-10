@@ -20,7 +20,7 @@ const VISTAS: { value: Vista; label: string }[] = [
 
 const ESTADO: Record<EstadoReporte, { label: string; clase: string }> = {
   abierto: { label: "Pendiente", clase: "bg-[#fff3dc] text-[#714000]" },
-  aclaracion_solicitada: { label: "En aclaración", clase: "bg-[#eeedfc] text-[#3730A3]" },
+  aclaracion_solicitada: { label: "En aclaración", clase: "bg-tinte text-marca" },
   mantenida: { label: "Reseña mantenida", clase: "bg-[#EEF8F0] text-[#15803D]" },
   eliminada: { label: "Reseña eliminada", clase: "bg-[#FEF2F2] text-[#B42318]" },
 };
@@ -32,9 +32,9 @@ const ACCIONES: Record<AccionModeracion, { label: string; ayuda: string }> = {
 };
 
 const outline =
-  "cursor-pointer rounded-xl border-2 border-[#3730A3] bg-white px-3 py-2 font-bold text-[#3730A3] hover:bg-[#eeedfc] disabled:cursor-default disabled:opacity-50";
+  "cursor-pointer rounded-xl border-2 border-marca bg-white px-3 py-2 font-bold text-marca hover:bg-tinte disabled:cursor-default disabled:opacity-50";
 const primary =
-  "cursor-pointer rounded-xl border-2 border-[#3730A3] bg-[#3730A3] px-3 py-2 font-bold text-white hover:bg-[#29237e] disabled:opacity-50";
+  "cursor-pointer rounded-xl border-2 border-marca bg-marca px-3 py-2 font-bold text-white hover:bg-[#29237e] disabled:opacity-50";
 
 const fechaCorta = new Intl.DateTimeFormat("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 const MENSAJE_MIN = 5;
@@ -121,7 +121,7 @@ export default function ModerationPanel() {
   }
 
   return (
-    <div lang="es" className="leading-snug text-[#12122B]">
+    <div lang="es" className="leading-snug text-tinta">
       <div className="mx-auto w-full max-w-[1600px]">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -134,16 +134,16 @@ export default function ModerationPanel() {
         </header>
 
         <dl className="mb-4 grid grid-cols-2 gap-2 sm:max-w-md sm:gap-3">
-          <div className="rounded-2xl border border-[#e4e3f1] bg-white p-3 sm:p-4">
+          <div className="rounded-2xl border border-linea bg-white p-3 sm:p-4">
             <dt className="text-xs text-[#525270] sm:text-sm">
               {vista === "pendientes" ? "Pendientes" : VISTAS.find((v) => v.value === vista)?.label}
             </dt>
             <dd className="mt-1 text-2xl font-bold text-[#bf5300] sm:text-3xl">{total}</dd>
           </div>
           {vista === "pendientes" && (
-            <div className="rounded-2xl border border-[#e4e3f1] bg-white p-3 sm:p-4">
+            <div className="rounded-2xl border border-linea bg-white p-3 sm:p-4">
               <dt className="text-xs text-[#525270] sm:text-sm">En aclaración (esta página)</dt>
-              <dd className="mt-1 text-2xl font-bold text-[#3730A3] sm:text-3xl">{enAclaracion}</dd>
+              <dd className="mt-1 text-2xl font-bold text-marca sm:text-3xl">{enAclaracion}</dd>
             </div>
           )}
         </dl>
@@ -160,14 +160,14 @@ export default function ModerationPanel() {
                 setAviso("");
                 setAccion(null);
               }}
-              className={outline + " text-sm aria-pressed:bg-[#3730A3] aria-pressed:text-white"}
+              className={outline + " text-sm aria-pressed:bg-marca aria-pressed:text-white"}
             >
               {v.label}
             </button>
           ))}
         </div>
 
-        <p role="status" className="mb-3 rounded-lg bg-[#eeedfc] px-3 py-2 text-sm text-[#3730A3] empty:hidden">
+        <p role="status" className="mb-3 rounded-lg bg-tinte px-3 py-2 text-sm text-marca empty:hidden">
           {aviso}
         </p>
 
@@ -176,7 +176,7 @@ export default function ModerationPanel() {
             {error ? (
               <div role="alert" className="rounded-xl border border-[#B42318] bg-[#FEF3F2] p-4 text-sm text-[#7A271A]">
                 <p className="font-semibold">{error}</p>
-                <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 font-semibold text-[#3730A3] underline">
+                <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 font-semibold text-marca underline">
                   Reintentar
                 </button>
               </div>
@@ -186,7 +186,7 @@ export default function ModerationPanel() {
                 <li
                   key={r.id}
                   className={`rounded-2xl border bg-white p-4 ${
-                    seleccionado?.id === r.id ? "border-[#3730A3] ring-1 ring-inset ring-[#3730A3]" : "border-[#e4e3f1]"
+                    seleccionado?.id === r.id ? "border-marca ring-1 ring-inset ring-marca" : "border-linea"
                   }`}
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
@@ -217,7 +217,7 @@ export default function ModerationPanel() {
               ))}
             </ul>
             {!cargando && !error && reportes.length === 0 && (
-              <p className="rounded-xl border border-[#e4e3f1] bg-white p-5">
+              <p className="rounded-xl border border-linea bg-white p-5">
                 {vista === "pendientes" ? "No hay reportes pendientes. 🎉" : "No hay reportes en esta vista."}
               </p>
             )}
@@ -245,7 +245,7 @@ export default function ModerationPanel() {
           </section>
 
           {seleccionado && (
-            <aside aria-label="Detalle del reporte" className="rounded-2xl border-2 border-[#3730A3] bg-white p-4 min-[850px]:sticky min-[850px]:top-4">
+            <aside aria-label="Detalle del reporte" className="rounded-2xl border-2 border-marca bg-white p-4 min-[850px]:sticky min-[850px]:top-4">
               <div className="grid gap-3">
                 <h2 className="text-lg leading-tight font-bold">Reseña de {seleccionado.empresa}</h2>
                 <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${ESTADO[seleccionado.estado].clase}`}>
@@ -265,7 +265,7 @@ export default function ModerationPanel() {
                     <dd className="text-right font-bold">{seleccionado.motivo}</dd>
                   </div>
                 </dl>
-                <div className="rounded-xl bg-[#f7f6fc] p-3">
+                <div className="rounded-xl bg-fondo p-3">
                   <p className="mb-1 text-xs font-medium text-[#525270]">Texto de la reseña</p>
                   <p className="text-sm break-words whitespace-pre-line">“{seleccionado.comentario}”</p>
                   <dl className="mt-3 grid gap-1">
@@ -286,7 +286,7 @@ export default function ModerationPanel() {
                   </div>
                 )}
                 {seleccionado.resolucion && (
-                  <p className="rounded-lg bg-[#f7f6fc] p-2.5 text-sm">
+                  <p className="rounded-lg bg-fondo p-2.5 text-sm">
                     <strong>Resolución ({fecha(seleccionado.resueltoEn)}):</strong> {seleccionado.resolucion}
                   </p>
                 )}

@@ -54,11 +54,11 @@ export function DesktopVacanteFilters({
   return (
     <aside
       aria-label="Filtros de vacantes"
-      className="hidden rounded-2xl border border-[#E4E3F1] bg-white p-5 lg:block"
+      className="hidden rounded-2xl border border-linea bg-white p-5 lg:block"
     >
       <div className="flex items-center justify-between gap-2">
         <h2
-          className="text-base font-bold text-[#12122B]"
+          className="text-base font-bold text-tinta"
           style={{
             fontFamily:
               'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
@@ -70,7 +70,7 @@ export function DesktopVacanteFilters({
           <button
             type="button"
             onClick={onReset}
-            className="rounded text-xs font-semibold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="rounded text-xs font-semibold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Limpiar
           </button>
@@ -81,7 +81,7 @@ export function DesktopVacanteFilters({
         <div>
           <label
             htmlFor={ubicacionId}
-            className="block text-sm font-semibold text-[#12122B]"
+            className="block text-sm font-semibold text-tinta"
           >
             Ubicación
           </label>
@@ -97,12 +97,12 @@ export function DesktopVacanteFilters({
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="mt-1.5 min-h-11 w-full rounded-xl border border-[#E4E3F1] bg-white px-3.5 text-base text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="mt-1.5 min-h-11 w-full rounded-xl border border-linea bg-white px-3.5 text-base text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           />
         </div>
 
         <fieldset>
-          <legend className="text-sm font-semibold text-[#12122B]">
+          <legend className="text-sm font-semibold text-tinta">
             Modalidad
           </legend>
           <div className="mt-2.5 space-y-2.5">
@@ -118,11 +118,11 @@ export function DesktopVacanteFilters({
                     value={mod}
                     checked={checked}
                     onChange={() => elegirModalidad(mod)}
-                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   />
                   <label
                     htmlFor={id}
-                    className="cursor-pointer text-sm font-medium text-[#12122B]"
+                    className="cursor-pointer text-sm font-medium text-tinta"
                   >
                     {etiquetaModalidad(mod)}
                   </label>
@@ -133,7 +133,7 @@ export function DesktopVacanteFilters({
         </fieldset>
 
         <fieldset>
-          <legend className="text-sm font-semibold text-[#12122B]">Tipo</legend>
+          <legend className="text-sm font-semibold text-tinta">Tipo</legend>
           <div className="mt-2.5 space-y-2.5">
             {TIPOS.map((item) => {
               const id = `${ubicacionId}-tipo-${item.value}`;
@@ -146,11 +146,11 @@ export function DesktopVacanteFilters({
                     value={item.value}
                     checked={filters.tipo === item.value}
                     onChange={() => onChange({ ...filters, tipo: item.value })}
-                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   />
                   <label
                     htmlFor={id}
-                    className="cursor-pointer text-sm font-medium text-[#12122B]"
+                    className="cursor-pointer text-sm font-medium text-tinta"
                   >
                     {item.label}
                   </label>
@@ -184,10 +184,10 @@ export function MobileVacanteFilters({
   const modalidadActual: Modalidad | 'todas' = filters.modalidades[0] ?? 'todas';
 
   const pillClasses = (isActive: boolean, isOpen: boolean) =>
-    `inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] ${
+    `inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca ${
       isOpen || isActive
-        ? 'border-[#3730A3] bg-[#EEEDFC] text-[#3730A3]'
-        : 'border-[#3730A3]/70 bg-white text-[#3730A3]'
+        ? 'border-marca bg-tinte text-marca'
+        : 'border-marca/70 bg-white text-marca'
     }`;
 
   return (
@@ -246,7 +246,7 @@ export function MobileVacanteFilters({
               onReset();
               setOpenPanel(null);
             }}
-            className="ml-auto min-h-11 px-2 text-xs font-semibold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="ml-auto min-h-11 px-2 text-xs font-semibold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Limpiar
           </button>
@@ -256,13 +256,13 @@ export function MobileVacanteFilters({
       {openPanel && (
         <div
           id={panelId}
-          className="mt-3 rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm"
+          className="mt-3 rounded-2xl border border-linea bg-white p-4 shadow-sm"
         >
           {openPanel === 'ubicacion' && (
             <div>
               <label
                 htmlFor={`${baseId}-mobile-ubicacion`}
-                className="block text-sm font-semibold text-[#12122B]"
+                className="block text-sm font-semibold text-tinta"
               >
                 Ubicación
               </label>
@@ -278,14 +278,14 @@ export function MobileVacanteFilters({
                 autoCorrect="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                className="mt-1.5 min-h-12 w-full rounded-xl border border-[#E4E3F1] bg-white px-3.5 text-base text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                className="mt-1.5 min-h-12 w-full rounded-xl border border-linea bg-white px-3.5 text-base text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
               />
             </div>
           )}
 
           {openPanel === 'modalidad' && (
             <fieldset>
-              <legend className="text-sm font-semibold text-[#12122B]">
+              <legend className="text-sm font-semibold text-tinta">
                 Modalidad
               </legend>
               <div className="mt-2.5 space-y-1">
@@ -303,11 +303,11 @@ export function MobileVacanteFilters({
                         value={mod}
                         checked={modalidadActual === mod}
                         onChange={() => elegirModalidad(mod)}
-                        className="h-5 w-5 cursor-pointer border-[#6B6A8A] accent-[#3730A3]"
+                        className="h-5 w-5 cursor-pointer border-[#6B6A8A] accent-marca"
                       />
                       <label
                         htmlFor={id}
-                        className="cursor-pointer text-sm font-medium text-[#12122B]"
+                        className="cursor-pointer text-sm font-medium text-tinta"
                       >
                         {etiquetaModalidad(mod)}
                       </label>
@@ -320,7 +320,7 @@ export function MobileVacanteFilters({
 
           {openPanel === 'tipo' && (
             <fieldset>
-              <legend className="text-sm font-semibold text-[#12122B]">
+              <legend className="text-sm font-semibold text-tinta">
                 Tipo de vacante
               </legend>
               <div className="mt-2.5 space-y-1">
@@ -340,11 +340,11 @@ export function MobileVacanteFilters({
                         onChange={() =>
                           onChange({ ...filters, tipo: item.value })
                         }
-                        className="h-5 w-5 cursor-pointer border-[#6B6A8A] accent-[#3730A3]"
+                        className="h-5 w-5 cursor-pointer border-[#6B6A8A] accent-marca"
                       />
                       <label
                         htmlFor={id}
-                        className="cursor-pointer text-sm font-medium text-[#12122B]"
+                        className="cursor-pointer text-sm font-medium text-tinta"
                       >
                         {item.label}
                       </label>
@@ -359,7 +359,7 @@ export function MobileVacanteFilters({
             <button
               type="button"
               onClick={() => setOpenPanel(null)}
-              className="min-h-10 rounded-lg bg-[#3730A3] px-4 text-sm font-semibold text-white hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="min-h-10 rounded-lg bg-marca px-4 text-sm font-semibold text-white hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Listo
             </button>

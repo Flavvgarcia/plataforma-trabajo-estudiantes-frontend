@@ -19,7 +19,7 @@ export default function EditarVacantePage({
     <Suspense
       fallback={
         <div className="mx-auto w-full max-w-6xl">
-          <div className="h-8 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" />
+          <div className="h-8 w-64 animate-pulse rounded-lg bg-linea" />
         </div>
       }
     >

@@ -15,7 +15,7 @@ const columnas = [
   { nombre: "Detalle", ancho: "w-[15%]" },
 ];
 const estiloBoton =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border-2 border-[#3730A3] bg-white px-3 text-[13px] leading-4 font-bold text-[#3730A3] hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] disabled:cursor-default disabled:border-[#4A4A68] disabled:bg-white disabled:text-[#4A4A68] md:min-h-9";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-xl border-2 border-marca bg-white px-3 text-[13px] leading-4 font-bold text-marca hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-default disabled:border-pizarra disabled:bg-white disabled:text-pizarra md:min-h-9";
 
 function BotonDetalle({
   evento,
@@ -42,7 +42,7 @@ function RecursoEvento({ evento }: { evento: EventoAuditoria }) {
     <>
       <span className="block wrap-anywhere">{etiquetaObjeto(evento)}</span>
       {evento.entidad_id && (
-        <span title={evento.entidad_id} className="block font-mono text-xs text-[#4A4A68]">
+        <span title={evento.entidad_id} className="block font-mono text-xs text-pizarra">
           {evento.entidad_id.slice(0, 8)}…
         </span>
       )}
@@ -55,11 +55,11 @@ export function TablaEventos({ datos, onPaginaChange, onVerDetalle }: TablaEvent
   const inicio = (pagina - 1) * porPagina;
 
   return (
-    <section aria-label="Registro de auditoría" className="rounded-[14px] border border-[#E4E3F1] bg-white p-4 text-[#12122B]">
+    <section aria-label="Registro de auditoría" className="rounded-[14px] border border-linea bg-white p-4 text-tinta">
       {eventos.length > 0 ? (
         <>
           <table aria-label="Eventos de auditoría" className="hidden w-full table-fixed text-left text-sm leading-5 md:table">
-            <thead className="border-b border-[#E4E3F1] text-xs text-[#4A4A68]">
+            <thead className="border-b border-linea text-xs text-pizarra">
               <tr className="h-9">
                 {columnas.map(({ nombre, ancho }) => (
                   <th key={nombre} scope="col" className={`${ancho} px-2.5 font-bold`}>
@@ -68,7 +68,7 @@ export function TablaEventos({ datos, onPaginaChange, onVerDetalle }: TablaEvent
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E3F1]">
+            <tbody className="divide-y divide-linea">
               {eventos.map((evento) => (
                 <tr key={evento.id} className="h-[61px] [&>td]:px-2.5">
                   <td><time dateTime={evento.creado_en}>{formatearFechaAuditoria(evento.creado_en)}</time></td>
@@ -81,16 +81,16 @@ export function TablaEventos({ datos, onPaginaChange, onVerDetalle }: TablaEvent
             </tbody>
           </table>
 
-          <ul aria-label="Eventos de auditoría" className="divide-y divide-[#E4E3F1] md:hidden">
+          <ul aria-label="Eventos de auditoría" className="divide-y divide-linea md:hidden">
             {eventos.map((evento) => (
               <li key={evento.id} className="space-y-2 py-4 first:pt-0">
-                <time dateTime={evento.creado_en} className="text-xs text-[#4A4A68]">
+                <time dateTime={evento.creado_en} className="text-xs text-pizarra">
                   {formatearFechaAuditoria(evento.creado_en)} UTC
                 </time>
                 <p className="font-semibold wrap-anywhere">{etiquetaAuditoria(evento.accion)}</p>
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
-                  <dt className="text-[#4A4A68]">Quién</dt><dd className="wrap-anywhere">{evento.actor}</dd>
-                  <dt className="text-[#4A4A68]">Recurso</dt><dd><RecursoEvento evento={evento} /></dd>
+                  <dt className="text-pizarra">Quién</dt><dd className="wrap-anywhere">{evento.actor}</dd>
+                  <dt className="text-pizarra">Recurso</dt><dd><RecursoEvento evento={evento} /></dd>
                 </dl>
                 <BotonDetalle evento={evento} onVerDetalle={onVerDetalle} />
               </li>
@@ -100,14 +100,14 @@ export function TablaEventos({ datos, onPaginaChange, onVerDetalle }: TablaEvent
       ) : (
         <div className="py-12 text-center">
           <p className="font-semibold">No se encontraron eventos</p>
-          <p className="mt-1 text-sm text-[#4A4A68]">
+          <p className="mt-1 text-sm text-pizarra">
             {pagina > 1 ? "Puedes volver a la página anterior." : "Prueba con otra búsqueda o cambia los filtros."}
           </p>
         </div>
       )}
 
       <footer className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <p role="status" className="text-[13px] leading-5 text-[#4A4A68]">
+        <p role="status" className="text-[13px] leading-5 text-pizarra">
           {eventos.length > 0
             ? `Mostrando ${formatoNumero.format(inicio + 1)}–${formatoNumero.format(inicio + eventos.length)} de ${formatoNumero.format(total)}`
             : `${formatoNumero.format(total)} eventos`}

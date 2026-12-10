@@ -245,21 +245,21 @@ export function ReportarGapDrawer({
       aria-labelledby={titleId}
       onClose={handleDialogClose}
       {...({ closedby: 'any' } as Record<string, string>)}
-      className="m-0 h-dvh max-h-dvh w-full max-w-none flex-col bg-white p-0 text-[#12122B] shadow-2xl open:flex lg:ml-auto lg:mr-0 lg:w-full lg:max-w-[400px] [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:bg-[#12122B]/45 backdrop:overscroll-contain"
+      className="m-0 h-dvh max-h-dvh w-full max-w-none flex-col bg-white p-0 text-tinta shadow-2xl open:flex lg:ml-auto lg:mr-0 lg:w-full lg:max-w-[400px] [&:modal]:overscroll-contain backdrop:overflow-hidden backdrop:bg-tinta/45 backdrop:overscroll-contain"
     >
-      <div className="flex items-center gap-3 border-b border-[#E4E3F1] px-5 py-4 lg:border-b-0 lg:pb-1 lg:pt-6">
+      <div className="flex items-center gap-3 border-b border-linea px-5 py-4 lg:border-b-0 lg:pb-1 lg:pt-6">
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar reporte"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#4A4A68] hover:bg-[#F7F6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-pizarra hover:bg-fondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca lg:hidden"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <h1
           id={titleId}
-          className="text-lg font-bold text-[#12122B]"
+          className="text-lg font-bold text-tinta"
           style={{
             fontFamily:
               'var(--font-talented-grotesk), "Space Grotesk", sans-serif',
@@ -275,7 +275,7 @@ export function ReportarGapDrawer({
         noValidate
         className="flex flex-1 flex-col overflow-y-auto px-5 pb-6 pt-3 lg:pt-1"
       >
-        <p className="text-xs leading-relaxed text-[#4A4A68] sm:text-sm">
+        <p className="text-xs leading-relaxed text-pizarra sm:text-sm">
           Dinos si algún gap no es correcto o agrega evidencia para que lo
           revisemos.
         </p>
@@ -284,7 +284,7 @@ export function ReportarGapDrawer({
           className="mt-4"
           aria-describedby={gapsError ? gapsErrorId : undefined}
         >
-          <legend className="text-sm font-bold text-[#12122B]">
+          <legend className="text-sm font-bold text-tinta">
             ¿Sobre qué gap?
           </legend>
           <div className="mt-2 space-y-1.5">
@@ -302,11 +302,11 @@ export function ReportarGapDrawer({
                     checked={checked}
                     onChange={() => toggleGap(gap.id)}
                     aria-invalid={gapsError ? 'true' : undefined}
-                    className="h-5 w-5 cursor-pointer rounded border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="h-5 w-5 cursor-pointer rounded border-[#6B6A8A] accent-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   />
                   <label
                     htmlFor={checkboxId}
-                    className="cursor-pointer text-sm text-[#12122B]"
+                    className="cursor-pointer text-sm text-tinta"
                   >
                     {gap.nombre}
                   </label>
@@ -326,7 +326,7 @@ export function ReportarGapDrawer({
         </fieldset>
 
         <fieldset className="mt-4">
-          <legend className="text-sm font-bold text-[#12122B]">
+          <legend className="text-sm font-bold text-tinta">
             ¿Qué pasó?
           </legend>
           <div className="mt-2 space-y-1.5">
@@ -344,11 +344,11 @@ export function ReportarGapDrawer({
                     value={item.value}
                     checked={motivo === item.value}
                     onChange={() => setMotivo(item.value)}
-                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+                    className="h-4.5 w-4.5 cursor-pointer border-[#6B6A8A] accent-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
                   />
                   <label
                     htmlFor={radioId}
-                    className="cursor-pointer text-sm text-[#12122B]"
+                    className="cursor-pointer text-sm text-tinta"
                   >
                     {item.label}
                   </label>
@@ -361,7 +361,7 @@ export function ReportarGapDrawer({
         <div className="mt-4">
           <label
             htmlFor={urlId}
-            className="block text-sm font-bold text-[#12122B]"
+            className="block text-sm font-bold text-tinta"
           >
             Enlace a tu evidencia (opcional)
           </label>
@@ -385,7 +385,7 @@ export function ReportarGapDrawer({
             enterKeyHint="next"
             aria-invalid={urlError ? 'true' : undefined}
             aria-describedby={urlError ? urlErrorId : undefined}
-            className="mt-1.5 min-h-12 w-full rounded-xl border border-[#E4E3F1] bg-white px-3.5 text-base text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="mt-1.5 min-h-12 w-full rounded-xl border border-linea bg-white px-3.5 text-base text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           />
           {urlError && (
             <p
@@ -412,19 +412,19 @@ export function ReportarGapDrawer({
             />
             <label
               htmlFor={fileId}
-              className="flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#3730A3]/70 bg-white px-4 py-3 text-center transition hover:bg-[#F7F6FC] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#3730A3]"
+              className="flex min-h-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-marca/70 bg-white px-4 py-3 text-center transition hover:bg-fondo peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-marca"
             >
-              <span className="text-sm font-bold text-[#12122B]">
+              <span className="text-sm font-bold text-tinta">
                 Adjuntar archivo
               </span>
-              <span className="mt-0.5 text-xs text-[#4A4A68]">
+              <span className="mt-0.5 text-xs text-pizarra">
                 {archivo ? archivo.name : 'PDF o imagen · máx. 5 MB'}
               </span>
             </label>
           </div>
 
           {archivo && (
-            <div className="mt-1.5 flex items-center justify-between text-xs text-[#4A4A68]">
+            <div className="mt-1.5 flex items-center justify-between text-xs text-pizarra">
               <span className="truncate">{archivo.name}</span>
               <button
                 type="button"
@@ -433,7 +433,7 @@ export function ReportarGapDrawer({
                   setFileError(null);
                   if (fileInputRef.current) fileInputRef.current.value = '';
                 }}
-                className="ml-2 shrink-0 font-semibold text-[#3730A3] hover:underline"
+                className="ml-2 shrink-0 font-semibold text-marca hover:underline"
               >
                 Quitar
               </button>
@@ -454,7 +454,7 @@ export function ReportarGapDrawer({
         <div className="mt-4">
           <label
             htmlFor={commentId}
-            className="block text-sm font-bold text-[#12122B]"
+            className="block text-sm font-bold text-tinta"
           >
             Comentario
           </label>
@@ -465,21 +465,21 @@ export function ReportarGapDrawer({
             value={comentario}
             onChange={(e) => setComentario(e.target.value)}
             placeholder="Explica brevemente qué debería cambiar"
-            className="mt-1.5 w-full rounded-xl border border-[#E4E3F1] bg-white p-3.5 text-base text-[#12122B] placeholder:text-[#6B6A8A] focus-visible:border-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="mt-1.5 w-full rounded-xl border border-linea bg-white p-3.5 text-base text-tinta placeholder:text-[#6B6A8A] focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           />
         </div>
 
         <div className="mt-5 space-y-2.5">
           <button
             type="submit"
-            className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#3730A3] px-4 text-sm font-semibold text-white transition hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="flex min-h-12 w-full items-center justify-center rounded-xl bg-marca px-4 text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Enviar reporte
           </button>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="flex min-h-12 w-full items-center justify-center rounded-xl border border-[#3730A3] bg-white px-4 text-sm font-semibold text-[#3730A3] transition hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="flex min-h-12 w-full items-center justify-center rounded-xl border border-marca bg-white px-4 text-sm font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Cancelar
           </button>

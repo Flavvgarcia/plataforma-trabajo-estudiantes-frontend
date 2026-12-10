@@ -22,15 +22,15 @@ import {
 const POR_PAGINA = 10;
 const NIVEL: Record<Nivel, { texto: string; clase: string }> = {
   bajo: { texto: "Bajo", clase: "bg-[#FEF6EB] text-[#B45309]" },
-  medio: { texto: "Medio", clase: "bg-[#EEEDFC] text-[#3730A3]" },
+  medio: { texto: "Medio", clase: "bg-tinte text-marca" },
   alto: { texto: "Alto", clase: "bg-[#E9F7EF] text-[#15803D]" },
 };
 
-const tarjeta = "rounded-2xl border border-[#E4E3F1] bg-white p-5 sm:p-6";
+const tarjeta = "rounded-2xl border border-linea bg-white p-5 sm:p-6";
 const primario =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-semibold text-white hover:bg-[#2E2785] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-semibold text-white hover:bg-marca-oscuro disabled:opacity-60";
 const secundario =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#3730A3] bg-white px-5 text-sm font-semibold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-marca bg-white px-5 text-sm font-semibold text-marca hover:bg-tinte disabled:opacity-60";
 
 function fecha(iso: string): string {
   return new Date(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
@@ -69,31 +69,31 @@ function Requisitos({
 
   return (
     <section aria-labelledby="requisitos" className={tarjeta}>
-      <h2 id="requisitos" className="text-lg font-bold text-[#12122B]">
+      <h2 id="requisitos" className="text-lg font-bold text-tinta">
         Antes de empezar
       </h2>
-      <p className="mt-1 text-sm text-[#4A4A68]">
+      <p className="mt-1 text-sm text-pizarra">
         Tus respuestas de personalidad son datos sensibles. Solo tú ves tus puntajes; las empresas nunca ven tus respuestas.
       </p>
 
       {estado.faltaFechaNacimiento && (
         <div className="mt-4 rounded-xl bg-[#FFF8EB] p-4 text-sm">
           <p className="font-semibold">Falta tu fecha de nacimiento.</p>
-          <p className="mt-1 text-[#4A4A68]">La necesitamos para saber si se requiere la autorización de tu madre, padre o tutor.</p>
-          <Link href="/mi-perfil" className="mt-2 inline-block font-semibold text-[#3730A3] underline">
+          <p className="mt-1 text-pizarra">La necesitamos para saber si se requiere la autorización de tu madre, padre o tutor.</p>
+          <Link href="/mi-perfil" className="mt-2 inline-block font-semibold text-marca underline">
             Agregarla en Mi perfil
           </Link>
         </div>
       )}
 
       {!estado.faltaFechaNacimiento && estado.faltaConsentimiento && (
-        <div className="mt-4 rounded-xl bg-[#F7F6FC] p-4 text-sm">
+        <div className="mt-4 rounded-xl bg-fondo p-4 text-sm">
           <label className="flex items-start gap-2.5">
             <input
               type="checkbox"
               checked={acepto}
               onChange={(e) => setAcepto(e.target.checked)}
-              className="mt-0.5 size-4 accent-[#3730A3]"
+              className="mt-0.5 size-4 accent-marca"
             />
             <span>
               Acepto que Talented guarde mis respuestas y resultados de personalidad como datos sensibles, con el único fin
@@ -113,7 +113,7 @@ function Requisitos({
 
       {!estado.faltaFechaNacimiento && !estado.faltaConsentimiento && estado.faltaTutor && (
         <form
-          className="mt-4 grid gap-3 rounded-xl bg-[#F7F6FC] p-4 text-sm"
+          className="mt-4 grid gap-3 rounded-xl bg-fondo p-4 text-sm"
           onSubmit={(e) => {
             e.preventDefault();
             if (nombreTutor.trim().length < 5) {
@@ -124,7 +124,7 @@ function Requisitos({
           }}
         >
           <p className="font-semibold">Eres menor de edad: tu madre, padre o tutor debe autorizarlo.</p>
-          <p className="text-[#4A4A68]">Llena esto junto con él o ella.</p>
+          <p className="text-pizarra">Llena esto junto con él o ella.</p>
           <label className="grid gap-1 font-semibold">
             Nombre completo
             <input
@@ -151,7 +151,7 @@ function Requisitos({
               type="checkbox"
               checked={autorizaTutor}
               onChange={(e) => setAutorizaTutor(e.target.checked)}
-              className="mt-0.5 size-4 accent-[#3730A3]"
+              className="mt-0.5 size-4 accent-marca"
             />
             <span>Como madre, padre o tutor, autorizo que conteste el cuestionario.</span>
           </label>
@@ -217,32 +217,32 @@ function CuestionarioBigFive({ onTerminado, onCancelar }: { onTerminado: (e: Eva
   return (
     <section aria-labelledby="cuestionario" className={tarjeta}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="cuestionario" className="text-lg font-bold text-[#12122B]">
+        <h2 id="cuestionario" className="text-lg font-bold text-tinta">
           Cuestionario ({contestadas} de {total})
         </h2>
         {onCancelar && (
-          <button type="button" onClick={onCancelar} className="text-sm font-semibold text-[#3730A3] hover:underline">
+          <button type="button" onClick={onCancelar} className="text-sm font-semibold text-marca hover:underline">
             Cancelar
           </button>
         )}
       </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E4E3F1]" aria-hidden="true">
-        <div className="h-full rounded-full bg-[#3730A3] transition-all" style={{ width: `${(contestadas / total) * 100}%` }} />
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-linea" aria-hidden="true">
+        <div className="h-full rounded-full bg-marca transition-all" style={{ width: `${(contestadas / total) * 100}%` }} />
       </div>
-      <p className="mt-3 text-sm text-[#4A4A68]">{cuestionario.instrucciones}</p>
+      <p className="mt-3 text-sm text-pizarra">{cuestionario.instrucciones}</p>
 
       <ol className="mt-4 grid gap-4" start={pagina * POR_PAGINA + 1}>
         {visibles.map((r, i) => (
           <li key={r.id} className="rounded-xl border border-[#ECEBF6] p-3">
             <fieldset>
-              <legend className="text-sm font-semibold text-[#12122B]">
+              <legend className="text-sm font-semibold text-tinta">
                 {pagina * POR_PAGINA + i + 1}. {r.texto}
               </legend>
               <div className="mt-2 grid gap-1.5 sm:grid-cols-5">
                 {cuestionario.escala.map((op) => (
                   <label
                     key={op.valor}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E4E3F1] px-2.5 py-2 text-xs has-[:checked]:border-[#3730A3] has-[:checked]:bg-[#EEEDFC] has-[:checked]:font-semibold"
+                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-linea px-2.5 py-2 text-xs has-[:checked]:border-marca has-[:checked]:bg-tinte has-[:checked]:font-semibold"
                   >
                     <input
                       type="radio"
@@ -250,7 +250,7 @@ function CuestionarioBigFive({ onTerminado, onCancelar }: { onTerminado: (e: Eva
                       value={op.valor}
                       checked={respuestas[r.id] === op.valor}
                       onChange={() => setRespuestas((prev) => ({ ...prev, [r.id]: op.valor }))}
-                      className="accent-[#3730A3]"
+                      className="accent-marca"
                     />
                     {op.texto}
                   </label>
@@ -338,10 +338,10 @@ function Resultados({
 
   return (
     <section aria-labelledby="resultados" className={tarjeta}>
-      <h2 id="resultados" className="text-lg font-bold text-[#12122B]">
+      <h2 id="resultados" className="text-lg font-bold text-tinta">
         Tus resultados · {fecha(evaluacion.creadoEn)}
       </h2>
-      <p className="mt-1 text-sm text-[#4A4A68]">{evaluacion.aviso}</p>
+      <p className="mt-1 text-sm text-pizarra">{evaluacion.aviso}</p>
       {evaluacion.avisosConsistencia.length > 0 && (
         <ul className="mt-3 rounded-xl bg-[#FFF8EB] p-3 text-sm text-[#7A4B00]">
           {evaluacion.avisosConsistencia.map((a) => (
@@ -354,25 +354,25 @@ function Resultados({
         {evaluacion.resultados.map((r) => (
           <li key={r.rasgo}>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#12122B]">{r.nombre}</span>
+              <span className="font-semibold text-tinta">{r.nombre}</span>
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${NIVEL[r.nivel].clase}`}>
                 {NIVEL[r.nivel].texto} · {Math.round(r.puntaje)}
               </span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E4E3F1]" role="img" aria-label={`${r.nombre}: ${Math.round(r.puntaje)} de 100`}>
-              <div className="h-full rounded-full bg-[#3730A3]" style={{ width: `${r.puntaje}%` }} />
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-linea" role="img" aria-label={`${r.nombre}: ${Math.round(r.puntaje)} de 100`}>
+              <div className="h-full rounded-full bg-marca" style={{ width: `${r.puntaje}%` }} />
             </div>
-            <p className="mt-1.5 text-sm text-[#4A4A68]">{r.interpretacion}</p>
+            <p className="mt-1.5 text-sm text-pizarra">{r.interpretacion}</p>
           </li>
         ))}
       </ul>
 
-      <div className="mt-6 rounded-xl bg-[#F7F6FC] p-4 text-sm">
+      <div className="mt-6 rounded-xl bg-fondo p-4 text-sm">
         <p className="flex items-center gap-1.5 font-semibold">
-          <ShieldCheck size={16} aria-hidden="true" className="text-[#3730A3]" />
+          <ShieldCheck size={16} aria-hidden="true" className="text-marca" />
           {evaluacion.privada ? "Privada: solo tú la ves." : "Compartida: las empresas ven solo el nivel (bajo, medio o alto) de cada rasgo."}
         </p>
-        <p className="mt-1 text-[#4A4A68]">
+        <p className="mt-1 text-pizarra">
           Compartirla es opcional y no cambia tu coincidencia con las vacantes. Solo puede haber una evaluación compartida.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -470,22 +470,22 @@ export function AutoconocimientoView() {
   const evaluacion = evaluaciones.find((e) => e.id === seleccionada) ?? null;
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-5 py-2 text-[#12122B]">
+    <div className="mx-auto grid w-full max-w-4xl gap-5 py-2 text-tinta">
       <header>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Autoconocimiento</h1>
-        <p className="mt-1 text-sm text-[#4A4A68]">
+        <p className="mt-1 text-sm text-pizarra">
           Conoce tus rasgos de personalidad con el cuestionario Big Five (50 afirmaciones, unos 10 minutos).
         </p>
       </header>
 
-      <p role="status" className="rounded-xl bg-[#EEEDFC] px-4 py-2 text-sm text-[#3730A3] empty:hidden">
+      <p role="status" className="rounded-xl bg-tinte px-4 py-2 text-sm text-marca empty:hidden">
         {aviso}
       </p>
 
       {error && (
         <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-4 text-sm text-[#7A271A]">
           <p className="font-semibold">{error}</p>
-          <button type="button" onClick={cargar} className="mt-2 font-semibold text-[#3730A3] underline">
+          <button type="button" onClick={cargar} className="mt-2 font-semibold text-marca underline">
             Reintentar
           </button>
         </div>
@@ -540,7 +540,7 @@ export function AutoconocimientoView() {
                     type="button"
                     aria-current={e.id === seleccionada ? "true" : undefined}
                     onClick={() => setSeleccionada(e.id)}
-                    className="flex w-full justify-between rounded-xl px-3 py-2 text-left hover:bg-[#F7F6FC] aria-[current=true]:bg-[#EEEDFC] aria-[current=true]:font-semibold"
+                    className="flex w-full justify-between rounded-xl px-3 py-2 text-left hover:bg-fondo aria-[current=true]:bg-tinte aria-[current=true]:font-semibold"
                   >
                     <span>{fecha(e.creadoEn)}</span>
                     <span className="text-xs text-[#6B6A8A]">{e.privada ? "Privada" : "Compartida"}</span>
@@ -553,8 +553,8 @@ export function AutoconocimientoView() {
       )}
 
       {estado?.consentimientoEn && (
-        <section className="rounded-2xl border border-[#E4E3F1] bg-white p-4 text-sm">
-          <p className="text-[#4A4A68]">
+        <section className="rounded-2xl border border-linea bg-white p-4 text-sm">
+          <p className="text-pizarra">
             Diste tu consentimiento el {fecha(estado.consentimientoEn)}
             {estado.tutor?.nombre ? ` y te autorizó ${estado.tutor.nombre}` : ""}.
           </p>

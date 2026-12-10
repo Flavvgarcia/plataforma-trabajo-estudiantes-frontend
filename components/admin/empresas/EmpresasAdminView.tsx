@@ -114,10 +114,10 @@ export function EmpresasAdminView() {
   }
 
   return (
-    <div lang="es" className="mx-auto w-full max-w-6xl text-[#12122B]">
+    <div lang="es" className="mx-auto w-full max-w-6xl text-tinta">
       <header className="mb-4">
         <h1 className="text-[28px] leading-tight font-bold tracking-tight">Empresas</h1>
-        <p className="mt-1 text-sm text-[#4A4A68]">Verifica empresas y suspende las que incumplan las reglas.</p>
+        <p className="mt-1 text-sm text-pizarra">Verifica empresas y suspende las que incumplan las reglas.</p>
       </header>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -128,7 +128,7 @@ export function EmpresasAdminView() {
               type="button"
               aria-pressed={filtro === f.value}
               onClick={() => setFiltro(f.value)}
-              className="rounded-xl border border-[#E4E3F1] bg-white px-3 py-1.5 text-sm font-medium text-[#4A4A68] hover:bg-[#EEEDFC] aria-pressed:border-[#3730A3] aria-pressed:bg-[#3730A3] aria-pressed:text-white"
+              className="rounded-xl border border-linea bg-white px-3 py-1.5 text-sm font-medium text-pizarra hover:bg-tinte aria-pressed:border-marca aria-pressed:bg-marca aria-pressed:text-white"
             >
               {f.label}
             </button>
@@ -136,18 +136,18 @@ export function EmpresasAdminView() {
         </div>
         <label className="relative block w-full sm:w-64">
           <span className="sr-only">Buscar empresa</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#4A4A68]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pizarra" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por nombre..."
-            className="w-full rounded-xl border border-[#E4E3F1] bg-white py-2 pr-3 pl-9 text-sm placeholder:text-[#6B6A8A] focus:border-[#3730A3] focus:outline-none"
+            className="w-full rounded-xl border border-linea bg-white py-2 pr-3 pl-9 text-sm placeholder:text-[#6B6A8A] focus:border-marca focus:outline-none"
           />
         </label>
       </div>
 
-      <p role="status" className="mb-4 rounded-xl bg-[#EEEDFC] px-3.5 py-2 text-sm font-medium text-[#3730A3] empty:hidden">
+      <p role="status" className="mb-4 rounded-xl bg-tinte px-3.5 py-2 text-sm font-medium text-marca empty:hidden">
         {aviso}
       </p>
 
@@ -155,12 +155,12 @@ export function EmpresasAdminView() {
         <section
           role="dialog"
           aria-labelledby="accion-empresa-titulo"
-          className="mb-4 rounded-2xl border border-[#3730A3] bg-white p-4"
+          className="mb-4 rounded-2xl border border-marca bg-white p-4"
         >
           <h2 id="accion-empresa-titulo" className="font-bold">
             {TEXTO_ACCION[accion.tipo].titulo}: {accion.empresa.nombre}
           </h2>
-          <p className="mt-1 text-sm text-[#4A4A68]">{TEXTO_ACCION[accion.tipo].ayuda}</p>
+          <p className="mt-1 text-sm text-pizarra">{TEXTO_ACCION[accion.tipo].ayuda}</p>
           <label htmlFor="motivo-empresa" className="mt-3 block text-sm font-semibold">
             Motivo
           </label>
@@ -173,7 +173,7 @@ export function EmpresasAdminView() {
               setMotivo(e.target.value);
               setErrorAccion("");
             }}
-            className="mt-1 w-full rounded-xl border border-[#E4E3F1] bg-[#F7F6FC] p-2.5 text-sm focus:border-[#3730A3] focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-linea bg-fondo p-2.5 text-sm focus:border-marca focus:outline-none"
           />
           {errorAccion && (
             <p role="alert" className="mt-1 text-xs font-semibold text-[#B42318]">
@@ -185,7 +185,7 @@ export function EmpresasAdminView() {
               type="button"
               disabled={guardando}
               onClick={confirmar}
-              className="rounded-xl bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              className="rounded-xl bg-marca px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
             >
               {guardando ? "Guardando…" : TEXTO_ACCION[accion.tipo].boton}
             </button>
@@ -196,7 +196,7 @@ export function EmpresasAdminView() {
                 setMotivo("");
                 setErrorAccion("");
               }}
-              className="rounded-xl border border-[#E4E3F1] bg-white px-4 py-2 text-sm font-semibold"
+              className="rounded-xl border border-linea bg-white px-4 py-2 text-sm font-semibold"
             >
               Cancelar
             </button>
@@ -204,11 +204,11 @@ export function EmpresasAdminView() {
         </section>
       )}
 
-      <section aria-label="Listado de empresas" className="overflow-hidden rounded-2xl border border-[#E4E3F1] bg-white">
+      <section aria-label="Listado de empresas" className="overflow-hidden rounded-2xl border border-linea bg-white">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E4E3F1] text-xs font-semibold text-[#4A4A68]">
+              <tr className="border-b border-linea text-xs font-semibold text-pizarra">
                 <th scope="col" className="px-4 py-3">Empresa</th>
                 <th scope="col" className="px-3 py-3">Estado</th>
                 <th scope="col" className="px-3 py-3">Vacantes</th>
@@ -223,7 +223,7 @@ export function EmpresasAdminView() {
                   <td className="px-4 py-3">
                     <p className="flex items-center gap-1 font-bold">
                       {e.nombre}
-                      {e.verificada && <BadgeCheck className="h-4 w-4 text-[#3730A3]" aria-label="Verificada" />}
+                      {e.verificada && <BadgeCheck className="h-4 w-4 text-marca" aria-label="Verificada" />}
                     </p>
                     <p className="text-xs text-[#6B6A8A]">
                       {[e.ubicacion, e.sector?.replace(/_/g, " ")].filter(Boolean).join(" · ") || "Sin datos"} ·{" "}
@@ -251,7 +251,7 @@ export function EmpresasAdminView() {
                       <button
                         type="button"
                         onClick={() => setAccion({ empresa: e, tipo: e.verificada ? "quitar_verificacion" : "verificar" })}
-                        className="rounded-xl border border-[#3730A3] px-3 py-1 text-xs font-semibold text-[#3730A3] hover:bg-[#EEEDFC]"
+                        className="rounded-xl border border-marca px-3 py-1 text-xs font-semibold text-marca hover:bg-tinte"
                       >
                         {e.verificada ? "Quitar verificación" : "Verificar"}
                       </button>
@@ -272,7 +272,7 @@ export function EmpresasAdminView() {
               ))}
               {!cargando && empresas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-[#4A4A68]">
+                  <td colSpan={6} className="px-4 py-10 text-center text-pizarra">
                     {error ?? "No hay empresas con ese filtro."}
                   </td>
                 </tr>
@@ -280,20 +280,20 @@ export function EmpresasAdminView() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-[#ECEBF6] px-4 py-3 text-xs text-[#4A4A68]">
+        <div className="flex items-center justify-between gap-3 border-t border-[#ECEBF6] px-4 py-3 text-xs text-pizarra">
           <span>{cargando ? "Cargando…" : `Mostrando ${empresas.length} de ${total}`}</span>
           {error && empresas.length > 0 && <span role="alert" className="text-[#B42318]">{error}</span>}
           {empresas.length < total && (
             <button
               type="button"
               onClick={cargarMas}
-              className="rounded-xl border border-[#3730A3] bg-white px-3 py-1 font-semibold text-[#3730A3]"
+              className="rounded-xl border border-marca bg-white px-3 py-1 font-semibold text-marca"
             >
               Cargar más
             </button>
           )}
           {error && empresas.length === 0 && (
-            <button type="button" onClick={() => setRecarga((n) => n + 1)} className="font-semibold text-[#3730A3]">
+            <button type="button" onClick={() => setRecarga((n) => n + 1)} className="font-semibold text-marca">
               Reintentar
             </button>
           )}

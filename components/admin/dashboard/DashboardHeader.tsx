@@ -94,7 +94,7 @@ export function DashboardHeader({
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#12122B] sm:text-[28px] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+        <h1 className="text-2xl font-bold tracking-tight text-tinta sm:text-[28px] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
           Panel de administración
         </h1>
         <p className="mt-0.5 text-sm text-[#6B7280]">
@@ -106,7 +106,7 @@ export function DashboardHeader({
         <button
           type="button"
           onClick={handleExportCsv}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#2F298D]"
+          className="flex cursor-pointer items-center gap-2 rounded-xl bg-marca px-4 py-2 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-[#2F298D]"
         >
           <Download size={16} />
           <span>Exportar reporte</span>

@@ -42,11 +42,11 @@ export function AiNoticeBanner({
 
   return (
     <>
-      <div className="bg-[#DCD9FA] border border-[#3730A3] rounded-xl px-4 py-3 text-[13px] leading-snug">
-        <strong className="font-bold text-[#3730A3]">
+      <div className="bg-[#DCD9FA] border border-marca rounded-xl px-4 py-3 text-[13px] leading-snug">
+        <strong className="font-bold text-marca">
           Extraído de tu CV.
         </strong>{" "}
-        <span className="text-[#4A4A68]">
+        <span className="text-pizarra">
           Revisa y corrige los datos que detectamos automáticamente.
         </span>
 
@@ -60,7 +60,7 @@ export function AiNoticeBanner({
               type="button"
               disabled={disabled || isConfirmingReview}
               onClick={() => void onConfirmReviewed()}
-              className="min-h-[32px] rounded-lg bg-[#3730A3] px-3 text-[12px] font-bold text-white hover:bg-[#2E2785] disabled:opacity-60 cursor-pointer"
+              className="min-h-[32px] rounded-lg bg-marca px-3 text-[12px] font-bold text-white hover:bg-marca-oscuro disabled:opacity-60 cursor-pointer"
             >
               {isConfirmingReview ? "Confirmando…" : "Marcar como revisado"}
             </button>
@@ -69,7 +69,7 @@ export function AiNoticeBanner({
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="font-bold text-[#3730A3] hover:underline cursor-pointer"
+            className="font-bold text-marca hover:underline cursor-pointer"
           >
             Reportar error
           </button>
@@ -88,17 +88,17 @@ export function AiNoticeBanner({
           role="dialog"
           aria-modal="true"
           aria-labelledby="ai-error-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#12122B]/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/40 p-4"
         >
-          <div className="w-full max-w-md bg-white border-[1.5px] border-[#3730A3] rounded-2xl p-5 shadow-xl">
+          <div className="w-full max-w-md bg-white border-[1.5px] border-marca rounded-2xl p-5 shadow-xl">
             <h3
               id="ai-error-modal-title"
-              className="text-[18px] font-bold text-[#12122B]"
+              className="text-[18px] font-bold text-tinta"
               style={{ fontFamily: "var(--font-talented-grotesk), sans-serif" }}
             >
               Reportar error de extracción
             </h3>
-            <p className="mt-1 text-[13px] text-[#4A4A68]">
+            <p className="mt-1 text-[13px] text-pizarra">
               Cuéntanos qué dato se detectó mal para tenerlo en cuenta y
               mejorar el extractor.
             </p>
@@ -107,7 +107,7 @@ export function AiNoticeBanner({
               <div>
                 <label
                   htmlFor="ai-error-details"
-                  className="block text-[13px] font-bold text-[#12122B] mb-1.5"
+                  className="block text-[13px] font-bold text-tinta mb-1.5"
                 >
                   Descripción del error
                 </label>
@@ -119,7 +119,7 @@ export function AiNoticeBanner({
                   value={details}
                   onChange={(event) => setDetails(event.target.value)}
                   placeholder="Ej. Mi semestre actual es 7.º, no 5.º"
-                  className="w-full rounded-xl border border-[#E4E3F1] px-3.5 py-2.5 text-[14px] text-[#12122B] placeholder:text-[#6B6A8A] focus:outline-none focus:border-[#3730A3]"
+                  className="w-full rounded-xl border border-linea px-3.5 py-2.5 text-[14px] text-tinta placeholder:text-[#6B6A8A] focus:outline-none focus:border-marca"
                 />
               </div>
 
@@ -127,14 +127,14 @@ export function AiNoticeBanner({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] px-4 rounded-xl border border-[#E4E3F1] bg-white text-[14px] font-bold text-[#4A4A68] hover:bg-[#F7F6FC] cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl border border-linea bg-white text-[14px] font-bold text-pizarra hover:bg-fondo cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={!details.trim()}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#3730A3] text-white text-[14px] font-bold hover:bg-[#2E2785] disabled:opacity-60 cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-xl bg-marca text-white text-[14px] font-bold hover:bg-marca-oscuro disabled:opacity-60 cursor-pointer"
                 >
                   Confirmar
                 </button>

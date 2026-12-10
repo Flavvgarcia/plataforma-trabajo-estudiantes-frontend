@@ -49,12 +49,12 @@ export function ForgotPasswordDialog({
           dialogRef.current.close();
         }
       }}
-      className="m-auto w-[min(420px,calc(100%-32px))] overflow-visible rounded-[14px] border-2 border-[#3730A3] bg-white p-6 text-[#12122B] shadow-[0_20px_50px_rgba(18,18,43,0.18)] backdrop:bg-[#12122B]/45 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[min(420px,calc(100%-32px))] overflow-visible rounded-[14px] border-2 border-marca bg-white p-6 text-tinta shadow-[0_20px_50px_rgba(18,18,43,0.18)] backdrop:bg-tinta/45 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-start justify-between gap-3">
         <h2
           id={titleId}
-          className="text-[20px] leading-[1.25] font-bold text-[#12122B]"
+          className="text-[20px] leading-[1.25] font-bold text-tinta"
           style={{
             fontFamily:
               'var(--font-auth-heading), "Space Grotesk", Arial, Helvetica, sans-serif',
@@ -66,7 +66,7 @@ export function ForgotPasswordDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar ventana"
-          className="-mt-2 -mr-2 flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-[#4A4A68] hover:bg-[#EEEDFC] hover:text-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+          className="-mt-2 -mr-2 flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-pizarra hover:bg-tinte hover:text-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
         >
           <span aria-hidden="true" className="text-[20px] leading-none">
             ×
@@ -89,14 +89,14 @@ export function ForgotPasswordDialog({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#3730A3] px-4 text-[15px] font-bold text-white transition-colors hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-marca px-4 text-[15px] font-bold text-white transition-colors hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Volver al inicio de sesión
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="mt-3 space-y-4">
-          <p className="text-[14px] leading-[1.45] text-[#4A4A68]">
+          <p className="text-[14px] leading-[1.45] text-pizarra">
             Ingresa el correo electrónico de tu cuenta y te enviaremos un enlace
             para crear una nueva contraseña.
           </p>
@@ -104,7 +104,7 @@ export function ForgotPasswordDialog({
           <div className="group flex flex-col">
             <label
               htmlFor={inputId}
-              className="mb-1.5 text-[13px] font-bold text-[#12122B]"
+              className="mb-1.5 text-[13px] font-bold text-tinta"
             >
               Correo electrónico
             </label>
@@ -126,14 +126,14 @@ export function ForgotPasswordDialog({
           <div className="flex flex-col gap-2.5 sm:flex-row-reverse">
             <button
               type="submit"
-              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] bg-[#3730A3] px-4 text-[15px] font-bold text-white transition-colors hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] bg-marca px-4 text-[15px] font-bold text-white transition-colors hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Enviar enlace
             </button>
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] border-2 border-[#3730A3] bg-white px-4 text-[15px] font-bold text-[#3730A3] transition-colors hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[12px] border-2 border-marca bg-white px-4 text-[15px] font-bold text-marca transition-colors hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               Cancelar
             </button>

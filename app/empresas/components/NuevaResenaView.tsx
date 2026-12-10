@@ -13,7 +13,7 @@ interface Estado {
 }
 
 const volver =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 export default function NuevaResenaView({ id }: { id: string }) {
   const [estado, setEstado] = useState<Estado>({ cargado: false, datos: null, error: "" });
@@ -38,16 +38,16 @@ export default function NuevaResenaView({ id }: { id: string }) {
         {datos?.empresa.nombre ?? "Empresa"}
       </Link>
 
-      <h1 className="mt-2 text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <h1 className="mt-2 text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Reseñar empresa
       </h1>
-      <p className="mt-2 text-[15px] text-[#4A4A68]">
+      <p className="mt-2 text-[15px] text-pizarra">
         Comparte tu experiencia para ayudar a otros estudiantes.
       </p>
 
       <div className="mt-8 max-w-2xl">
         {!cargado && (
-          <p className="rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]" aria-busy>
+          <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
             Cargando…
           </p>
         )}
@@ -57,12 +57,12 @@ export default function NuevaResenaView({ id }: { id: string }) {
           </p>
         )}
         {cargado && !error && !datos && (
-          <p className="rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+          <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
             Esta empresa no existe o ya no está activa.
           </p>
         )}
         {datos?.yaResenada && (
-          <p className="rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+          <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
             Ya dejaste tu reseña de {datos.empresa.nombre}. Solo se permite una reseña por empresa.
           </p>
         )}

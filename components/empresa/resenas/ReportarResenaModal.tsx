@@ -13,7 +13,7 @@ interface Props {
 }
 
 const focusRing =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 /** Reporte de una reseña: lo revisa un administrador en Moderación. */
 export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: Props) {
@@ -63,7 +63,7 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
         e.preventDefault();
         cerrar();
       }}
-      className="fixed inset-0 m-auto max-h-[88dvh] w-[min(94vw,540px)] overflow-y-auto rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[#12122B] shadow-xl backdrop:bg-[#15152a]/40"
+      className="fixed inset-0 m-auto max-h-[88dvh] w-[min(94vw,540px)] overflow-y-auto rounded-2xl border border-linea bg-white p-6 text-tinta shadow-xl backdrop:bg-[#15152a]/40"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 id={tituloId} className="text-[20px] font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
@@ -74,19 +74,19 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
           onClick={cerrar}
           disabled={enviando}
           aria-label="Cerrar ventana"
-          className={`rounded-lg p-2 hover:bg-[#EEEDFC] disabled:opacity-40 ${focusRing}`}
+          className={`rounded-lg p-2 hover:bg-tinte disabled:opacity-40 ${focusRing}`}
         >
           <X size={19} aria-hidden />
         </button>
       </div>
 
       {resena.comentario && (
-        <blockquote className="mt-3 rounded-xl bg-[#F7F6FC] px-4 py-3 text-[14px] text-[#12122B]">
+        <blockquote className="mt-3 rounded-xl bg-fondo px-4 py-3 text-[14px] text-tinta">
           “{resena.comentario}”
         </blockquote>
       )}
 
-      <p className="mt-4 text-[14px] text-[#4A4A68]">
+      <p className="mt-4 text-[14px] text-pizarra">
         Un administrador revisará el reporte. La reseña sigue visible mientras tanto.
       </p>
 
@@ -96,7 +96,7 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
           {CATEGORIAS_REPORTE.map(({ valor, label }, i) => (
             <label
               key={valor}
-              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-[#E4E3F1] px-4 text-[14px] has-[:checked]:border-[#3730A3] has-[:checked]:bg-[#EEEDFC]"
+              className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-linea px-4 text-[14px] has-[:checked]:border-marca has-[:checked]:bg-tinte"
             >
               <input
                 ref={i === 0 ? primeraOpcionRef : undefined}
@@ -105,7 +105,7 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
                 value={valor}
                 checked={categoria === valor}
                 onChange={() => setCategoria(valor)}
-                className="size-4 accent-[#3730A3]"
+                className="size-4 accent-marca"
               />
               {label}
             </label>
@@ -126,9 +126,9 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
             onChange={(e) => setDetalle(e.target.value)}
             disabled={enviando}
             aria-describedby={ayudaId}
-            className="resize-y rounded-xl border border-[#8C8AA8] p-3 text-[14px] outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-[#EEEDFC] disabled:bg-[#F7F6FC]"
+            className="resize-y rounded-xl border border-[#8C8AA8] p-3 text-[14px] outline-none focus:border-marca focus:ring-2 focus:ring-tinte disabled:bg-fondo"
           />
-          <p id={ayudaId} className="text-right text-[13px] text-[#4A4A68]" aria-live="polite">
+          <p id={ayudaId} className="text-right text-[13px] text-pizarra" aria-live="polite">
             {largo < DETALLE_MIN ? `Mínimo ${DETALLE_MIN} caracteres` : `${largo}/${DETALLE_MAX}`}
           </p>
         </div>
@@ -144,14 +144,14 @@ export default function ReportarResenaModal({ resena, onConfirmar, onCerrar }: P
             type="button"
             onClick={cerrar}
             disabled={enviando}
-            className={`inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#4A4A68] px-5 text-sm font-bold text-[#4A4A68] hover:bg-[#F7F6FC] disabled:opacity-40 ${focusRing}`}
+            className={`inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-pizarra px-5 text-sm font-bold text-pizarra hover:bg-fondo disabled:opacity-40 ${focusRing}`}
           >
             Cancelar
           </button>
           <button
             type="submit"
             disabled={!valido || enviando}
-            className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-[#3730A3] px-5 text-sm font-bold text-white hover:bg-[#2E2888] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+            className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-bold text-white hover:bg-[#2E2888] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
           >
             {enviando ? "Enviando…" : "Enviar reporte"}
           </button>

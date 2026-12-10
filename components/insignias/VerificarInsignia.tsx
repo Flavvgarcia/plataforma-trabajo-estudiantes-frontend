@@ -36,7 +36,7 @@ export function FormularioVerificacion({ inicial = "" }: { inicial?: string }) {
 
   return (
     <form onSubmit={enviar} className="mt-6 grid w-full gap-2">
-      <label htmlFor="codigo" className="text-[13px] font-bold text-[#12122B]">
+      <label htmlFor="codigo" className="text-[13px] font-bold text-tinta">
         Código de verificación
       </label>
       <input
@@ -56,7 +56,7 @@ export function FormularioVerificacion({ inicial = "" }: { inicial?: string }) {
           {error}
         </p>
       )}
-      <button type="submit" className="min-h-12 rounded-[12px] bg-[#3730A3] font-bold text-white hover:bg-[#2E2785]">
+      <button type="submit" className="min-h-12 rounded-[12px] bg-marca font-bold text-white hover:bg-marca-oscuro">
         Verificar
       </button>
     </form>
@@ -89,7 +89,7 @@ export function VerificarInsignia({ codigo }: { codigo: string }) {
   }
   if (resultado === undefined && codigoValido) {
     return (
-      <p className="mt-6 text-[14px] text-[#4A4A68]" aria-live="polite">
+      <p className="mt-6 text-[14px] text-pizarra" aria-live="polite">
         Verificando…
       </p>
     );
@@ -127,8 +127,8 @@ export function VerificarInsignia({ codigo }: { codigo: string }) {
             ["Emitida por", resultado.emitida_por],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-3 border-b border-[#F0EFF8] pb-1.5">
-              <dt className="text-[#4A4A68]">{k}</dt>
-              <dd className="text-right font-semibold text-[#12122B]">{v}</dd>
+              <dt className="text-pizarra">{k}</dt>
+              <dd className="text-right font-semibold text-tinta">{v}</dd>
             </div>
           ))}
         </dl>
@@ -137,7 +137,7 @@ export function VerificarInsignia({ codigo }: { codigo: string }) {
           acreditada.
         </p>
       </section>
-      <Link href="/verificar" className="mt-4 inline-block text-[14px] font-bold text-[#3730A3] hover:underline">
+      <Link href="/verificar" className="mt-4 inline-block text-[14px] font-bold text-marca hover:underline">
         Verificar otro código
       </Link>
     </div>

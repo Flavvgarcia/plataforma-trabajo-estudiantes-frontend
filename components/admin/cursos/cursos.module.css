@@ -1,7 +1,4 @@
 .page {
-  --font-body: var(--font-geist-sans);
-  --font-display: var(--font-geist-sans);
-
   display: grid;
   min-width: 0;
   gap: var(--space-4);

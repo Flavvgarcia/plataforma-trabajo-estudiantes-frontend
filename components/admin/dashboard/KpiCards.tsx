@@ -11,7 +11,7 @@ export function KpiCards({ metrics }: KpiCardsProps) {
       {metrics.map((metric) => (
         <div
           key={metric.id}
-          className="flex flex-col justify-between rounded-2xl border border-[#E4E3F1] bg-white p-5 shadow-2xs transition-shadow hover:shadow-xs"
+          className="flex flex-col justify-between rounded-2xl border border-linea bg-white p-5 shadow-2xs transition-shadow hover:shadow-xs"
         >
           <div>
             <p className="text-sm font-medium text-[#6B7280]">
@@ -19,7 +19,7 @@ export function KpiCards({ metrics }: KpiCardsProps) {
             </p>
 
             <div className="mt-2.5 flex items-end justify-between">
-              <span className="text-3xl font-bold tracking-tight text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+              <span className="text-3xl font-bold tracking-tight text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
                 {metric.value}
               </span>
 
@@ -29,7 +29,7 @@ export function KpiCards({ metrics }: KpiCardsProps) {
                   <div
                     key={idx}
                     style={{ height: `${heightPercent}%` }}
-                    className="w-1.5 rounded-t-xs bg-[#3730A3]"
+                    className="w-1.5 rounded-t-xs bg-marca"
                   />
                 ))}
               </div>

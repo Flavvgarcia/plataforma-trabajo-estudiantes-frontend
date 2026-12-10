@@ -28,7 +28,7 @@ interface Estado {
 }
 
 const volver =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
+  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 export default function EmpresaDetalleView({ id }: { id: string }) {
   const [recargas, setRecargas] = useState(0);
@@ -111,20 +111,20 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
         Empresas
       </Link>
 
-      <h1 className="mt-2 text-3xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+      <h1 className="mt-2 text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
         Reseñas de empresa
       </h1>
 
       <p
         role="status"
         aria-live="polite"
-        className={aviso ? "mt-4 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[14px] text-[#3730A3]" : "sr-only"}
+        className={aviso ? "mt-4 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}
       >
         {aviso}
       </p>
 
       {cargando && datos === undefined && (
-        <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]" aria-busy>
+        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
           Cargando empresa…
         </p>
       )}
@@ -146,7 +146,7 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
       )}
 
       {!cargando && datos === null && (
-        <p className="mt-8 rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
           Esta empresa no existe o ya no está activa.
         </p>
       )}
@@ -157,7 +157,7 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
             <EmpresaResumen empresa={datos.empresa} />
 
             {datos.yaResenada ? (
-              <p className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#EEEDFC] px-4 text-center text-[15px] font-bold text-[#3730A3]">
+              <p className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-tinte px-4 text-center text-[15px] font-bold text-marca">
                 <Check size={18} aria-hidden="true" />
                 Ya dejaste tu reseña de esta empresa
               </p>
@@ -167,11 +167,11 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
           </div>
 
           <div className="flex flex-col gap-6">
-            <h2 className="text-xl font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+            <h2 className="text-xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
               Comentarios
             </h2>
             {resenas.length === 0 ? (
-              <p className="rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[15px] text-[#4A4A68]">
+              <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
                 Aún no hay reseñas para esta empresa. ¡Sé el primero en opinar!
               </p>
             ) : (
@@ -221,7 +221,7 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
                 type="button"
                 onClick={verMas}
                 disabled={cargandoMas}
-                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-[#3730A3] px-5 text-sm font-bold text-[#3730A3] hover:bg-[#EEEDFC] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
               >
                 {cargandoMas ? "Cargando…" : `Ver más reseñas (${POR_PAGINA_RESENAS} más)`}
               </button>

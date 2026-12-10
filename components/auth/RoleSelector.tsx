@@ -25,10 +25,10 @@ export function RoleSelector({ role, onChange }: RoleSelectorProps) {
               type="button"
               aria-pressed={isSelected}
               onClick={() => onChange(option.value)}
-              className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-[#3730A3] px-3 text-[15px] leading-none font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] ${
+              className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-marca px-3 text-[15px] leading-none font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca ${
                 isSelected
-                  ? "bg-[#3730A3] text-white"
-                  : "bg-white text-[#3730A3] hover:bg-[#EEEDFC]"
+                  ? "bg-marca text-white"
+                  : "bg-white text-marca hover:bg-tinte"
               }`}
             >
               {option.label}

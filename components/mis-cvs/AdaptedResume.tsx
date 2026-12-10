@@ -9,7 +9,7 @@ import { joinFields, type Resume, type ResumeSummary } from "./resume";
 import { approveResume, createResume, deleteResume, listResumes, readResume, readVacancyTitle, ResumeError, updateResume } from "./resumeApi";
 
 const primary = "min-h-12 rounded-xl bg-[#3930aa] px-4 text-sm font-bold text-white enabled:hover:bg-[#292179] disabled:opacity-60";
-const secondary = "min-h-12 rounded-xl border-2 border-[#3930aa] bg-white px-4 text-sm font-bold text-[#3930aa] enabled:hover:bg-[#eeedfc] disabled:opacity-50";
+const secondary = "min-h-12 rounded-xl border-2 border-[#3930aa] bg-white px-4 text-sm font-bold text-[#3930aa] enabled:hover:bg-tinte disabled:opacity-50";
 
 function describeError(error: unknown) {
   return error instanceof ResumeError ? error : new ResumeError("No se pudo conectar. Comprueba tu conexión e inténtalo de nuevo.", 0);

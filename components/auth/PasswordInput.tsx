@@ -44,7 +44,7 @@ export function PasswordInput({
     <div className="group flex flex-col">
       <label
         htmlFor={id}
-        className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+        className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
       >
         {label}
       </label>
@@ -75,7 +75,7 @@ export function PasswordInput({
           aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
           aria-pressed={visible}
           onClick={() => setVisible((prev) => !prev)}
-          className="absolute top-1/2 right-1 flex h-[44px] w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[8px] text-[#4A4A68] transition-colors hover:bg-[#EEEDFC] hover:text-[#3730A3] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#3730A3]"
+          className="absolute top-1/2 right-1 flex h-[44px] w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-[8px] text-pizarra transition-colors hover:bg-tinte hover:text-marca focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-marca"
         >
           {visible ? (
             <svg

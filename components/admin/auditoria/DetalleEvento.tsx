@@ -48,16 +48,16 @@ export function DetalleEvento({ evento, onClose }: DetalleEventoProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(35rem,calc(100%-2rem))] overflow-hidden rounded-[20px] border border-[#E4E3F1] bg-white p-0 text-[#12122B] shadow-2xl backdrop:bg-[#12122B]/40"
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(35rem,calc(100%-2rem))] overflow-hidden rounded-[20px] border border-linea bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/40"
     >
       <div className="flex max-h-[calc(90dvh-2px)] flex-col">
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E4E3F1] px-5 py-5 sm:px-7 sm:py-6">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-linea px-5 py-5 sm:px-7 sm:py-6">
           <div className="min-w-0">
-            <p className="mb-1 text-[13px] leading-5 text-[#4A4A68]">Evento #{evento.id}</p>
+            <p className="mb-1 text-[13px] leading-5 text-pizarra">Evento #{evento.id}</p>
             <h2 id="audit-detail-title" className="text-[22px] leading-7 font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
               {etiquetaAuditoria(evento.accion)}
             </h2>
-            <p id="audit-detail-date" className="mt-2 text-[13px] leading-5 text-[#4A4A68]">
+            <p id="audit-detail-date" className="mt-2 text-[13px] leading-5 text-pizarra">
               <time dateTime={evento.creado_en}>{formatoCreadoEn.format(new Date(evento.creado_en))} UTC</time>
             </p>
           </div>
@@ -65,7 +65,7 @@ export function DetalleEvento({ evento, onClose }: DetalleEventoProps) {
             type="button"
             aria-label="Cerrar detalle"
             onClick={onClose}
-            className="-mt-1 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4A4A68] transition-colors hover:bg-[#F7F6FC] hover:text-[#3730A3] focus-visible:outline-2 focus-visible:outline-[#3730A3]"
+            className="-mt-1 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-pizarra transition-colors hover:bg-fondo hover:text-marca focus-visible:outline-2 focus-visible:outline-marca"
           >
             <X aria-hidden="true" size={20} />
           </button>
@@ -74,38 +74,38 @@ export function DetalleEvento({ evento, onClose }: DetalleEventoProps) {
           role="region"
           aria-label="Datos del evento"
           tabIndex={0}
-          className="min-h-0 space-y-5 overflow-y-auto px-5 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#3730A3] sm:px-7 sm:py-6"
+          className="min-h-0 space-y-5 overflow-y-auto px-5 py-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marca sm:px-7 sm:py-6"
         >
-          <dl className="grid gap-5 border-b border-[#E4E3F1] pb-5 text-sm sm:grid-cols-2 sm:gap-6">
+          <dl className="grid gap-5 border-b border-linea pb-5 text-sm sm:grid-cols-2 sm:gap-6">
             <div>
-              <dt className="text-[13px] leading-5 text-[#4A4A68]">Realizado por</dt>
+              <dt className="text-[13px] leading-5 text-pizarra">Realizado por</dt>
               <dd className="mt-1">
                 <span className="block font-semibold wrap-anywhere">{evento.actor}</span>
                 {evento.actor_rol && (
-                  <span className="mt-0.5 block text-[13px] text-[#4A4A68]">{etiquetaAuditoria(evento.actor_rol)}</span>
+                  <span className="mt-0.5 block text-[13px] text-pizarra">{etiquetaAuditoria(evento.actor_rol)}</span>
                 )}
                 {evento.actor_id && <span className="block font-mono text-xs wrap-anywhere">{evento.actor_id}</span>}
               </dd>
             </div>
             <div>
-              <dt className="text-[13px] leading-5 text-[#4A4A68]">Recurso</dt>
+              <dt className="text-[13px] leading-5 text-pizarra">Recurso</dt>
               <dd className="mt-1">
                 <span className="block font-semibold wrap-anywhere">{objeto}</span>
-                {objeto !== tipo && <span className="mt-0.5 block text-[13px] text-[#4A4A68]">{tipo}</span>}
+                {objeto !== tipo && <span className="mt-0.5 block text-[13px] text-pizarra">{tipo}</span>}
                 {evento.entidad_id && <span className="block font-mono text-xs wrap-anywhere">{evento.entidad_id}</span>}
               </dd>
             </div>
           </dl>
           <section aria-labelledby="audit-detail-reason">
-            <h3 id="audit-detail-reason" className="text-[13px] leading-5 text-[#4A4A68]">Motivo</h3>
+            <h3 id="audit-detail-reason" className="text-[13px] leading-5 text-pizarra">Motivo</h3>
             <p className="mt-1 text-sm leading-6 whitespace-pre-wrap wrap-anywhere">{evento.motivo ?? "Sin motivo registrado"}</p>
           </section>
           <section aria-labelledby="audit-detail-description">
-            <h3 id="audit-detail-description" className="text-[13px] leading-5 text-[#4A4A68]">Detalle</h3>
+            <h3 id="audit-detail-description" className="text-[13px] leading-5 text-pizarra">Detalle</h3>
             {evento.detalle === null || detalle === "{}" ? (
               <p className="mt-1 text-sm leading-6">Sin detalle registrado</p>
             ) : (
-              <pre className="mt-1 rounded-lg bg-[#F7F6FC] p-3 text-xs leading-5 whitespace-pre-wrap wrap-anywhere">
+              <pre className="mt-1 rounded-lg bg-fondo p-3 text-xs leading-5 whitespace-pre-wrap wrap-anywhere">
                 {detalle}
               </pre>
             )}

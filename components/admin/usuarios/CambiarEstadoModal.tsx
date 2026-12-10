@@ -68,7 +68,7 @@ export function CambiarEstadoModal({ usuario, motivoMin, motivoMax, onConfirmar,
         e.preventDefault();
         cerrar();
       }}
-      className="fixed inset-0 m-auto max-h-[88dvh] w-[min(94vw,520px)] overflow-y-auto rounded-2xl border border-[#E4E3F1] bg-white p-6 text-[#12122B] shadow-xl backdrop:bg-[#15152a]/40"
+      className="fixed inset-0 m-auto max-h-[88dvh] w-[min(94vw,520px)] overflow-y-auto rounded-2xl border border-linea bg-white p-6 text-tinta shadow-xl backdrop:bg-[#15152a]/40"
     >
       <div className="flex items-start justify-between gap-3">
         <h2
@@ -82,18 +82,18 @@ export function CambiarEstadoModal({ usuario, motivoMin, motivoMax, onConfirmar,
           onClick={cerrar}
           disabled={enviando}
           aria-label="Cerrar ventana"
-          className="rounded-lg p-2 hover:bg-[#EEEDFC] disabled:opacity-40"
+          className="rounded-lg p-2 hover:bg-tinte disabled:opacity-40"
         >
           <X size={19} aria-hidden />
         </button>
       </div>
 
-      <div className="mt-3 rounded-xl bg-[#F7F6FC] px-4 py-3">
+      <div className="mt-3 rounded-xl bg-fondo px-4 py-3">
         <p className="text-[15px] font-bold">{usuario.nombre}</p>
-        <p className="text-[14px] text-[#4A4A68]">{usuario.correo}</p>
+        <p className="text-[14px] text-pizarra">{usuario.correo}</p>
       </div>
 
-      <p className="mt-4 text-[14px] text-[#4A4A68]">
+      <p className="mt-4 text-[14px] text-pizarra">
         {suspender
           ? "La cuenta no podrá iniciar sesión ni usar la plataforma hasta que se reactive."
           : "La cuenta podrá volver a iniciar sesión y usar la plataforma."}
@@ -116,9 +116,9 @@ export function CambiarEstadoModal({ usuario, motivoMin, motivoMax, onConfirmar,
             disabled={enviando}
             aria-describedby={ayudaId}
             placeholder={suspender ? "Ej. Reportes repetidos por contenido inapropiado" : "Ej. Se aclaró la situación con el usuario"}
-            className="resize-y rounded-xl border border-[#CFCDE3] p-3 text-[14px] outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-[#3730A3]/20 disabled:bg-[#F7F6FC]"
+            className="resize-y rounded-xl border border-[#CFCDE3] p-3 text-[14px] outline-none focus:border-marca focus:ring-2 focus:ring-marca/20 disabled:bg-fondo"
           />
-          <p id={ayudaId} className="flex justify-between text-[13px] text-[#4A4A68]">
+          <p id={ayudaId} className="flex justify-between text-[13px] text-pizarra">
             <span>Queda registrado en la bitácora de auditoría.</span>
             <span aria-live="polite">
               {largo < motivoMin ? `Mínimo ${motivoMin} caracteres` : `${largo}/${motivoMax}`}
@@ -137,7 +137,7 @@ export function CambiarEstadoModal({ usuario, motivoMin, motivoMax, onConfirmar,
             type="button"
             onClick={cerrar}
             disabled={enviando}
-            className="h-11 rounded-xl border-2 border-[#4A4A68] px-5 text-[15px] font-semibold text-[#4A4A68] hover:bg-[#F7F6FC] disabled:opacity-40"
+            className="h-11 rounded-xl border-2 border-pizarra px-5 text-[15px] font-semibold text-pizarra hover:bg-fondo disabled:opacity-40"
           >
             Cancelar
           </button>

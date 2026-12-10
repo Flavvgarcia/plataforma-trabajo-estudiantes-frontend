@@ -73,12 +73,12 @@ export function ActivityFunnelSection({
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* Gráfica de actividad y registros */}
-      <div className="flex flex-col justify-between rounded-2xl border border-[#E4E3F1] bg-white p-6 shadow-2xs">
+      <div className="flex flex-col justify-between rounded-2xl border border-linea bg-white p-6 shadow-2xs">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+          <h3 className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
             Usuarios activos por periodo
           </h3>
-          <span className="rounded-full bg-[#EEEDFC] px-2.5 py-0.5 text-xs font-semibold text-[#3730A3]">
+          <span className="rounded-full bg-tinte px-2.5 py-0.5 text-xs font-semibold text-marca">
             {weeklyBadgeText}
           </span>
         </div>
@@ -89,17 +89,17 @@ export function ActivityFunnelSection({
               <span className="w-10 text-right">
                 {axisMax.toLocaleString("en-US")}
               </span>
-              <div className="h-px flex-1 border-b border-dashed border-[#E4E3F1]" />
+              <div className="h-px flex-1 border-b border-dashed border-linea" />
             </div>
             <div className="flex items-center gap-2">
               <span className="w-10 text-right">
                 {axisMid.toLocaleString("en-US")}
               </span>
-              <div className="h-px flex-1 border-b border-dashed border-[#E4E3F1]" />
+              <div className="h-px flex-1 border-b border-dashed border-linea" />
             </div>
             <div className="flex items-center gap-2">
               <span className="w-10 text-right">0</span>
-              <div className="h-px flex-1 border-b border-[#E4E3F1]" />
+              <div className="h-px flex-1 border-b border-linea" />
             </div>
           </div>
 
@@ -154,9 +154,9 @@ export function ActivityFunnelSection({
       </div>
 
       {/* Embudo del estudiante */}
-      <div className="flex flex-col justify-between rounded-2xl border border-[#E4E3F1] bg-white p-6 shadow-2xs">
+      <div className="flex flex-col justify-between rounded-2xl border border-linea bg-white p-6 shadow-2xs">
         <div>
-          <h3 className="text-base font-bold text-[#12122B] [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+          <h3 className="text-base font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
             Embudo del estudiante
           </h3>
 
@@ -172,18 +172,18 @@ export function ActivityFunnelSection({
                   key={step.label}
                   className="flex items-center justify-between gap-3 text-sm"
                 >
-                  <span className="w-36 shrink-0 font-medium text-[#12122B] sm:w-40">
+                  <span className="w-36 shrink-0 font-medium text-tinta sm:w-40">
                     {step.label}
                   </span>
 
-                  <div className="relative h-2 flex-1 rounded-full bg-[#EEEDFC]">
+                  <div className="relative h-2 flex-1 rounded-full bg-tinte">
                     <div
                       style={{ width: `${widthPercentage}%` }}
-                      className="h-2 rounded-full bg-[#3730A3]"
+                      className="h-2 rounded-full bg-marca"
                     />
                   </div>
 
-                  <span className="w-16 shrink-0 text-right font-bold text-[#12122B]">
+                  <span className="w-16 shrink-0 text-right font-bold text-tinta">
                     {step.count.toLocaleString("en-US")}
                   </span>
                 </div>

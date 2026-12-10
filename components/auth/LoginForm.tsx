@@ -134,18 +134,18 @@ export function LoginForm() {
         ) : null}
 
         <div className="my-5 flex items-center gap-3" role="separator">
-          <span className="h-px flex-1 bg-[#E4E3F1]" aria-hidden="true" />
-          <span className="text-[13px] whitespace-nowrap text-[#4A4A68]">
+          <span className="h-px flex-1 bg-linea" aria-hidden="true" />
+          <span className="text-[13px] whitespace-nowrap text-pizarra">
             o con tu correo
           </span>
-          <span className="h-px flex-1 bg-[#E4E3F1]" aria-hidden="true" />
+          <span className="h-px flex-1 bg-linea" aria-hidden="true" />
         </div>
 
         <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
           <div className="group flex flex-col">
             <label
               htmlFor="email"
-              className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+              className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
             >
               Correo electrónico
             </label>
@@ -201,7 +201,7 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setForgotOpen(true)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center py-1 text-[13px] font-bold text-[#3730A3] hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center py-1 text-[13px] font-bold text-marca hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
             >
               ¿Olvidaste tu contraseña?
             </button>
@@ -217,7 +217,7 @@ export function LoginForm() {
                 <p className="mt-1">
                   <Link
                     href={MODO_AUTH === "neon" ? "/registro/completar" : "/registro"}
-                    className="font-bold text-[#3730A3] underline"
+                    className="font-bold text-marca underline"
                   >
                     {MODO_AUTH === "neon" ? "Completar mi registro" : "Ir a crear cuenta"}
                   </Link>
@@ -229,17 +229,17 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-[#3730A3] bg-white px-4 text-[15px] leading-none font-bold text-[#3730A3] transition-colors hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3] disabled:cursor-not-allowed disabled:opacity-65"
+            className="flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-2 border-marca bg-white px-4 text-[15px] leading-none font-bold text-marca transition-colors hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:opacity-65"
           >
             {isSubmitting ? "Iniciando sesión..." : "Iniciar sesión con correo"}
           </button>
         </form>
 
-        <p className="mt-4 text-center text-[13px] leading-[1.4] text-[#4A4A68]">
+        <p className="mt-4 text-center text-[13px] leading-[1.4] text-pizarra">
           ¿Aún no tienes cuenta?{" "}
           <Link
             href="/registro"
-            className="inline-flex min-h-[44px] items-center font-bold text-[#3730A3] hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
+            className="inline-flex min-h-[44px] items-center font-bold text-marca hover:underline focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
           >
             Crear cuenta
           </Link>

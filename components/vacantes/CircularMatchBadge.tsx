@@ -47,7 +47,7 @@ export function CircularMatchBadge({
           strokeDashoffset={strokeDashoffset}
         />
       </svg>
-      <span className="absolute text-xs font-bold tracking-tight text-[#12122B]">
+      <span className="absolute text-xs font-bold tracking-tight text-tinta">
         {clamped}%
       </span>
     </div>

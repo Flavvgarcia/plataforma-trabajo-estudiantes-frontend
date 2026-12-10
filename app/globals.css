@@ -3,6 +3,11 @@
 
 :root {
   color-scheme: light;
+  /* Alias de las fuentes cargadas en app/layout.tsx (nombres que usaban las secciones). */
+  --font-talented-inter: var(--font-body);
+  --font-talented-grotesk: var(--font-display);
+  --font-auth-body: var(--font-body);
+  --font-auth-heading: var(--font-display);
   --background: #F7F6FC;
   --foreground: #12122B;
 }
@@ -10,8 +15,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  /* Colores de la marca como utilidades de Tailwind: bg-marca, text-tinta, border-linea… */
+  --color-marca: #3730a3;
+  --color-marca-oscuro: #2e2785;
+  --color-tinta: #12122b;
+  --color-pizarra: #4a4a68;
+  --color-linea: #e4e3f1;
+  --color-fondo: #f7f6fc;
+  --color-tinte: #eeedfc;
 }
 
 html,

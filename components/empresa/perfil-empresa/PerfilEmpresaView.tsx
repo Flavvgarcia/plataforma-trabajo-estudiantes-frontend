@@ -21,10 +21,10 @@ import type {
 } from "./types";
 
 const FIELD_INPUT_CLASS =
-  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20 disabled:cursor-not-allowed disabled:bg-[#F7F6FC] disabled:text-[#6B6A8A]";
+  "h-[48px] w-full rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] text-[15px] leading-[1.4] text-tinta placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-marca focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-marca/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] user-invalid:focus-visible:border-[#B42318] user-invalid:focus-visible:ring-[#B42318]/20 disabled:cursor-not-allowed disabled:bg-fondo disabled:text-[#6B6A8A]";
 
 const FIELD_TEXTAREA_CLASS =
-  "w-full h-auto min-h-[100px] max-h-[260px] [field-sizing:content] resize-y rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] py-3 text-[15px] leading-[1.45] text-[#12122B] placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-[#3730A3] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3730A3]/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] disabled:cursor-not-allowed disabled:bg-[#F7F6FC] disabled:text-[#6B6A8A]";
+  "w-full h-auto min-h-[100px] max-h-[260px] [field-sizing:content] resize-y rounded-[10px] border border-[#6B6A8A] bg-white px-[14px] py-3 text-[15px] leading-[1.45] text-tinta placeholder:text-[#6B6A8A] transition-[border-color,box-shadow,background-color] duration-150 focus-visible:border-marca focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-marca/20 user-invalid:border-[#B42318] user-invalid:bg-[#FEF3F2] disabled:cursor-not-allowed disabled:bg-fondo disabled:text-[#6B6A8A]";
 
 const FIELD_ERROR_CLASS =
   "mt-1.5 hidden items-start gap-1.5 text-[13px] leading-[1.35] text-[#B42318] group-has-[input:user-invalid]:flex group-has-[select:user-invalid]:flex group-has-[textarea:user-invalid]:flex";
@@ -307,10 +307,10 @@ export function PerfilEmpresaView() {
   return (
     <div className="mx-auto w-full max-w-[1000px]">
       <header className="mb-5">
-        <h1 className="text-[28px] leading-[1.2] font-bold tracking-[-0.015em] text-[#12122B] sm:text-[32px]">
+        <h1 className="text-[28px] leading-[1.2] font-bold tracking-[-0.015em] text-tinta sm:text-[32px]">
           Perfil de empresa
         </h1>
-        <p className="mt-1 text-[13px] leading-[1.4] text-[#4A4A68]">
+        <p className="mt-1 text-[13px] leading-[1.4] text-pizarra">
           Esta información la ven los estudiantes
         </p>
       </header>
@@ -319,7 +319,7 @@ export function PerfilEmpresaView() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-4 rounded-[10px] border border-[#E4E3F1] bg-white px-4 py-3 text-[13px] text-[#4A4A68]"
+          className="mb-4 rounded-[10px] border border-linea bg-white px-4 py-3 text-[13px] text-pizarra"
         >
           Cargando perfil de la empresa...
         </div>
@@ -340,7 +340,7 @@ export function PerfilEmpresaView() {
               <p className="mt-1">
                 <Link
                   href="/login"
-                  className="font-bold text-[#3730A3] underline"
+                  className="font-bold text-marca underline"
                 >
                   Ir a iniciar sesión como empresa
                 </Link>
@@ -360,10 +360,10 @@ export function PerfilEmpresaView() {
             />
 
             <div className="min-w-0 flex-1">
-              <p className="text-[16px] leading-[1.3] font-bold text-[#12122B]">
+              <p className="text-[16px] leading-[1.3] font-bold text-tinta">
                 Logo de la empresa
               </p>
-              <p className="mt-0.5 text-[13px] leading-[1.35] text-[#4A4A68]">
+              <p className="mt-0.5 text-[13px] leading-[1.35] text-pizarra">
                 PNG o JPG · máx. 2 MB
               </p>
 
@@ -424,7 +424,7 @@ export function PerfilEmpresaView() {
             <div className="group flex flex-col">
               <label
                 htmlFor="company-name"
-                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
               >
                 Nombre de la empresa
               </label>
@@ -458,7 +458,7 @@ export function PerfilEmpresaView() {
               <div className="group flex flex-col">
                 <label
                   htmlFor="company-sector"
-                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
                 >
                   Sector
                 </label>
@@ -492,7 +492,7 @@ export function PerfilEmpresaView() {
               <div className="group flex flex-col">
                 <label
                   htmlFor="company-size"
-                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
                 >
                   Tamaño
                 </label>
@@ -528,7 +528,7 @@ export function PerfilEmpresaView() {
               <div className="group flex flex-col">
                 <label
                   htmlFor="company-city"
-                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
                 >
                   Ciudad
                 </label>
@@ -560,7 +560,7 @@ export function PerfilEmpresaView() {
               <div className="group flex flex-col">
                 <label
                   htmlFor="company-website"
-                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                  className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
                 >
                   Sitio web
                 </label>
@@ -594,7 +594,7 @@ export function PerfilEmpresaView() {
             <div className="group flex flex-col">
               <label
                 htmlFor="company-description"
-                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-[#12122B]"
+                className="mb-1.5 text-[13px] leading-[1.35] font-bold text-tinta"
               >
                 Descripción
               </label>
@@ -644,7 +644,7 @@ export function PerfilEmpresaView() {
                 size="lg"
                 fullWidth
                 disabled={controlsDisabled}
-                className="hover:!bg-[#2E2785]"
+                className="hover:!bg-marca-oscuro"
               >
                 {isSaving ? "Guardando..." : "Guardar cambios"}
               </Button>
@@ -655,7 +655,7 @@ export function PerfilEmpresaView() {
                 fullWidth
                 disabled={controlsDisabled}
                 onClick={handleCancel}
-                className="hover:!bg-[#EEEDFC]"
+                className="hover:!bg-tinte"
               >
                 Cancelar
               </Button>

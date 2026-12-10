@@ -9,7 +9,7 @@ async function DetalleContent({ params }: { params: Promise<{ id: string }> }) {
 export default function EmpresaDetallePage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense
-      fallback={<div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10"><div className="h-8 w-64 animate-pulse rounded-lg bg-[#E4E3F1]" /></div>}
+      fallback={<div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10"><div className="h-8 w-64 animate-pulse rounded-lg bg-linea" /></div>}
     >
       <DetalleContent params={params} />
     </Suspense>
