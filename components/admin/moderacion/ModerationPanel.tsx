@@ -1,112 +1,364 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
-import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
-import { actionLabel, categories, reports, type Category, type Outcome, type Report } from "./mockReports";
-import { recordDecision, summary, useModeration } from "./moderationStore";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  decidir,
+  listarReportes,
+  type AccionModeracion,
+  type EstadoReporte,
+  type ReporteResena,
+} from "./moderacionService";
 
-import { Badge, outline, ReportDetail } from "./ReportDetail";
-import { AuditLog, DecisionForm, Modal } from "./ModerationDialog";
+type Vista = "pendientes" | "mantenida" | "eliminada";
 
-type Filter = Category | "all";
-type Overlay = { kind: "audit" } | { kind: "detail"; report: Report } |
-  { kind: "decision"; report: Report; outcome: Outcome; fromMobile: boolean };
-const filters: Category[] = ["review", "ai", "vacancy"];
-const perPage = 5;
-const dateFormat = new Intl.DateTimeFormat("es-MX", { day: "2-digit", month: "short" });
-const updateDay = (notify: () => void) => { const timer = window.setInterval(notify, 60000); return () => window.clearInterval(timer); };
-const today = () => new Date().setHours(0, 0, 0, 0);
+const VISTAS: { value: Vista; label: string }[] = [
+  { value: "pendientes", label: "Pendientes" },
+  { value: "mantenida", label: "Mantenidas" },
+  { value: "eliminada", label: "Eliminadas" },
+];
+
+const ESTADO: Record<EstadoReporte, { label: string; clase: string }> = {
+  abierto: { label: "Pendiente", clase: "bg-[#fff3dc] text-[#714000]" },
+  aclaracion_solicitada: { label: "En aclaración", clase: "bg-[#eeedfc] text-[#3730A3]" },
+  mantenida: { label: "Reseña mantenida", clase: "bg-[#EEF8F0] text-[#15803D]" },
+  eliminada: { label: "Reseña eliminada", clase: "bg-[#FEF2F2] text-[#B42318]" },
+};
+
+const ACCIONES: Record<AccionModeracion, { label: string; ayuda: string }> = {
+  mantener: { label: "Mantener reseña", ayuda: "Justifica por qué la reseña cumple las reglas. Se resuelven todos sus reportes." },
+  pedir_aclaracion: { label: "Pedir aclaración al autor", ayuda: "Escribe la pregunta que verá el autor de la reseña." },
+  eliminar: { label: "Eliminar reseña", ayuda: "Justifica la eliminación. La reseña deja de mostrarse y se resuelven sus reportes." },
+};
+
+const outline =
+  "cursor-pointer rounded-xl border-2 border-[#3730A3] bg-white px-3 py-2 font-bold text-[#3730A3] hover:bg-[#eeedfc] disabled:cursor-default disabled:opacity-50";
+const primary =
+  "cursor-pointer rounded-xl border-2 border-[#3730A3] bg-[#3730A3] px-3 py-2 font-bold text-white hover:bg-[#29237e] disabled:opacity-50";
+
+const fechaCorta = new Intl.DateTimeFormat("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const MENSAJE_MIN = 5;
+
+function fecha(iso: string | null): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : fechaCorta.format(d);
+}
+
+function Estrellas({ valor, etiqueta }: { valor: number; etiqueta: string }) {
+  return (
+    <div className="flex items-center justify-between gap-2 text-sm">
+      <dt className="text-[#525270]">{etiqueta}</dt>
+      <dd className="font-bold" aria-label={`${valor} de 5`}>
+        {"★".repeat(valor)}
+        <span className="text-[#D4D3E6]">{"★".repeat(Math.max(0, 5 - valor))}</span>
+      </dd>
+    </div>
+  );
+}
 
 export default function ModerationPanel() {
-  const { started, events, temporary } = useModeration();
-  const day = useSyncExternalStore(updateDay, today, () => 0);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [selectedId, select] = useState(reports[0].id);
-  const [page, setPage] = useState(0);
-  const [overlay, setOverlay] = useState<Overlay | null>(null);
-  const [notice, setNotice] = useState("");
-  const latest = (id: string) => events.find(e => e.reportId === id);
-  const open = reports.filter(r => { const e = latest(r.id); return !e || e.outcome === "clarify"; });
-  const filtered = open.filter(r => filter === "all" || r.category === filter);
-  const last = Math.max(0, Math.ceil(filtered.length / perPage) - 1);
-  const current = Math.min(page, last);
-  const visible = filtered.slice(current * perPage, (current + 1) * perPage);
-  const selected = visible.find(r => r.id === selectedId) ?? visible[0];
-  const totals = summary(started, events, day);
-  const stats = [
-    ["Pendientes", open.length, "text-[#bf5300]"],
-    ["Resueltos esta semana", totals.resolved, "text-[#16803b]"],
-    ["Tiempo promedio", totals.average, "text-[#3730A3]"],
-  ];
-  function changeFilter(value: Filter) { setFilter(value); setPage(0); setNotice(""); }
-  function review(report: Report) {
-    select(report.id);
-    if (window.matchMedia("(max-width: 849px)").matches) setOverlay({ kind: "detail", report });
-  }
-  function cancelDecision() {
-    setOverlay(overlay?.kind === "decision" && overlay.fromMobile ? { kind: "detail", report: overlay.report } : null);
-  }
-  function confirm(note: string) {
-    if (overlay?.kind !== "decision") return;
-    const { report, outcome } = overlay;
-    const saved = recordDecision(report, outcome, note);
-    setNotice(saved ? `Decisión guardada: ${report.title}.` : "El caso ya cambió. Revisa su estado actualizado.");
-    setOverlay(null);
-  }
-  function detail(report: Report, mobile: boolean) {
-    return <ReportDetail report={report} latest={latest(report.id)}
-      onAction={outcome => setOverlay({ kind: "decision", report, outcome, fromMobile: mobile })} />;
+  const [vista, setVista] = useState<Vista>("pendientes");
+  const [reportes, setReportes] = useState<ReporteResena[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [recarga, setRecarga] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [accion, setAccion] = useState<AccionModeracion | null>(null);
+  const [mensaje, setMensaje] = useState("");
+  const [errorAccion, setErrorAccion] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    const control = new AbortController();
+    listarReportes(vista === "pendientes" ? null : vista, pagina, control.signal)
+      .then((data) => {
+        setReportes(data.reportes);
+        setTotal(data.total);
+        setError(null);
+        setSelectedId((actual) =>
+          actual && data.reportes.some((r) => r.id === actual) ? actual : data.reportes[0]?.id ?? null
+        );
+      })
+      .catch((e: unknown) => {
+        if (!control.signal.aborted) setError(e instanceof Error ? e.message : "No se pudieron cargar los reportes.");
+      })
+      .finally(() => {
+        if (!control.signal.aborted) setCargando(false);
+      });
+    return () => control.abort();
+  }, [vista, pagina, recarga]);
+
+  const seleccionado = reportes.find((r) => r.id === selectedId) ?? null;
+  const ultimaPagina = Math.max(1, Math.ceil(total / 10));
+  const enAclaracion = reportes.filter((r) => r.estado === "aclaracion_solicitada").length;
+  const pendiente = seleccionado && (seleccionado.estado === "abierto" || seleccionado.estado === "aclaracion_solicitada");
+  const esperandoRespuesta =
+    seleccionado?.estado === "aclaracion_solicitada" && !seleccionado.aclaracionRespuesta;
+
+  async function confirmar() {
+    if (!seleccionado || !accion) return;
+    if (mensaje.trim().length < MENSAJE_MIN) {
+      setErrorAccion(`Escribe al menos ${MENSAJE_MIN} caracteres; queda en la bitácora.`);
+      return;
+    }
+    setGuardando(true);
+    try {
+      const actualizado = await decidir(seleccionado.id, accion, mensaje);
+      setAviso(`${ACCIONES[accion].label}: reseña de ${actualizado.empresa}.`);
+      setAccion(null);
+      setMensaje("");
+      setErrorAccion("");
+      setRecarga((n) => n + 1);
+    } catch (e) {
+      setErrorAccion(e instanceof Error ? e.message : "No se pudo guardar la decisión.");
+    } finally {
+      setGuardando(false);
+    }
   }
 
-  return <div lang="es" className="font-sans leading-snug text-[#12122B]">
-    
-    <div className="mx-auto w-full max-w-[1600px]">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">Moderación</h1>
-          <p className="text-sm text-[#525270]">Reportes pendientes de revisión</p></div>
-        <button onClick={() => setOverlay({ kind: "audit" })} className={outline + " text-sm"}>Ver auditoría</button>
-      </header>
-      <dl className="mb-4 grid grid-cols-3 gap-2 sm:gap-3">
-        {stats.map(([label, value, color]) => <div key={label} className="min-w-0 rounded-2xl border border-[#e4e3f1] bg-white p-2.5 sm:p-4">
-          <dt className="text-xs text-[#525270] sm:text-sm">{label}</dt><dd className={`mt-1 text-2xl font-bold sm:text-3xl ${color}`}>{value}</dd>
-        </div>)}
-      </dl>
-      <div role="group" aria-label="Filtrar reportes" className="mb-4 flex flex-wrap items-center gap-2">
-        {filters.map(key => <button key={key} aria-pressed={filter === key} onClick={() => changeFilter(key)}
-          className={outline + " text-sm aria-pressed:bg-[#3730A3] aria-pressed:text-white"}>
-          {categories[key].plural} · {open.filter(r => r.category === key).length}
-        </button>)}
-        <button aria-pressed={filter === "all"} onClick={() => changeFilter("all")}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-2 text-sm text-[#525270] hover:bg-[#eeedfc] aria-pressed:font-bold aria-pressed:text-[#3730A3]">
-          <ListFilter size={15} aria-hidden="true" />Todos</button>
+  return (
+    <div lang="es" className="leading-snug text-[#12122B]">
+      <div className="mx-auto w-full max-w-[1600px]">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">Moderación</h1>
+            <p className="text-sm text-[#525270]">Reseñas de empresas reportadas por la comunidad</p>
+          </div>
+          <Link href="/admin/auditoria" className={outline + " text-sm"}>
+            Ver auditoría
+          </Link>
+        </header>
+
+        <dl className="mb-4 grid grid-cols-2 gap-2 sm:max-w-md sm:gap-3">
+          <div className="rounded-2xl border border-[#e4e3f1] bg-white p-3 sm:p-4">
+            <dt className="text-xs text-[#525270] sm:text-sm">
+              {vista === "pendientes" ? "Pendientes" : VISTAS.find((v) => v.value === vista)?.label}
+            </dt>
+            <dd className="mt-1 text-2xl font-bold text-[#bf5300] sm:text-3xl">{total}</dd>
+          </div>
+          {vista === "pendientes" && (
+            <div className="rounded-2xl border border-[#e4e3f1] bg-white p-3 sm:p-4">
+              <dt className="text-xs text-[#525270] sm:text-sm">En aclaración (esta página)</dt>
+              <dd className="mt-1 text-2xl font-bold text-[#3730A3] sm:text-3xl">{enAclaracion}</dd>
+            </div>
+          )}
+        </dl>
+
+        <div role="group" aria-label="Filtrar reportes" className="mb-4 flex flex-wrap gap-2">
+          {VISTAS.map((v) => (
+            <button
+              key={v.value}
+              type="button"
+              aria-pressed={vista === v.value}
+              onClick={() => {
+                setVista(v.value);
+                setPagina(1);
+                setAviso("");
+                setAccion(null);
+              }}
+              className={outline + " text-sm aria-pressed:bg-[#3730A3] aria-pressed:text-white"}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+
+        <p role="status" className="mb-3 rounded-lg bg-[#eeedfc] px-3 py-2 text-sm text-[#3730A3] empty:hidden">
+          {aviso}
+        </p>
+
+        <div className="grid items-start gap-3 min-[850px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <section aria-label="Bandeja de reportes">
+            {error ? (
+              <div role="alert" className="rounded-xl border border-[#B42318] bg-[#FEF3F2] p-4 text-sm text-[#7A271A]">
+                <p className="font-semibold">{error}</p>
+                <button type="button" onClick={() => setRecarga((n) => n + 1)} className="mt-2 font-semibold text-[#3730A3] underline">
+                  Reintentar
+                </button>
+              </div>
+            ) : null}
+            <ul className="grid gap-2.5">
+              {reportes.map((r) => (
+                <li
+                  key={r.id}
+                  className={`rounded-2xl border bg-white p-4 ${
+                    seleccionado?.id === r.id ? "border-[#3730A3] ring-1 ring-inset ring-[#3730A3]" : "border-[#e4e3f1]"
+                  }`}
+                >
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ESTADO[r.estado].clase}`}>
+                      {ESTADO[r.estado].label}
+                    </span>
+                    <small className="text-[#525270]">{fecha(r.creadoEn)}</small>
+                  </div>
+                  <h2 className="font-bold">{r.empresa}</h2>
+                  <p className="my-2 line-clamp-2 text-sm text-[#525270]">Motivo: {r.motivo}</p>
+                  {r.reportesDeLaResena > 1 && (
+                    <p className="mb-2 text-xs font-semibold text-[#B42318]">{r.reportesDeLaResena} reportes sobre esta reseña</p>
+                  )}
+                  <button
+                    type="button"
+                    aria-label={`Revisar reporte de ${r.empresa}`}
+                    onClick={() => {
+                      setSelectedId(r.id);
+                      setAccion(null);
+                      setMensaje("");
+                      setErrorAccion("");
+                    }}
+                    className={outline + " w-full py-1.5 text-sm"}
+                  >
+                    Revisar
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!cargando && !error && reportes.length === 0 && (
+              <p className="rounded-xl border border-[#e4e3f1] bg-white p-5">
+                {vista === "pendientes" ? "No hay reportes pendientes. 🎉" : "No hay reportes en esta vista."}
+              </p>
+            )}
+            {cargando && <p className="p-3 text-sm text-[#525270]">Cargando reportes…</p>}
+            {total > 10 && (
+              <div className="mt-3 flex items-center justify-between gap-2 text-sm text-[#525270]">
+                <span>
+                  Página {pagina} de {ultimaPagina}
+                </span>
+                <div className="flex gap-2">
+                  <button type="button" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} className={outline + " px-3 py-1"}>
+                    Anterior
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pagina >= ultimaPagina}
+                    onClick={() => setPagina((p) => p + 1)}
+                    className={outline + " px-3 py-1"}
+                  >
+                    Siguiente
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
+          {seleccionado && (
+            <aside aria-label="Detalle del reporte" className="rounded-2xl border-2 border-[#3730A3] bg-white p-4 min-[850px]:sticky min-[850px]:top-4">
+              <div className="grid gap-3">
+                <h2 className="text-lg leading-tight font-bold">Reseña de {seleccionado.empresa}</h2>
+                <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${ESTADO[seleccionado.estado].clase}`}>
+                  {ESTADO[seleccionado.estado].label}
+                </span>
+                <dl className="grid gap-1.5 text-sm">
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#525270]">Autor</dt>
+                    <dd className="text-right font-bold">{seleccionado.autor ?? "Cuenta eliminada"}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#525270]">Reportada por</dt>
+                    <dd className="text-right font-bold">{seleccionado.reportadoPor ?? "—"}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#525270]">Motivo del reporte</dt>
+                    <dd className="text-right font-bold">{seleccionado.motivo}</dd>
+                  </div>
+                </dl>
+                <div className="rounded-xl bg-[#f7f6fc] p-3">
+                  <p className="mb-1 text-xs font-medium text-[#525270]">Texto de la reseña</p>
+                  <p className="text-sm break-words whitespace-pre-line">“{seleccionado.comentario}”</p>
+                  <dl className="mt-3 grid gap-1">
+                    <Estrellas etiqueta="Clima laboral" valor={seleccionado.calificaciones.clima} />
+                    <Estrellas etiqueta="Estabilidad" valor={seleccionado.calificaciones.estabilidad} />
+                    <Estrellas etiqueta="Crecimiento" valor={seleccionado.calificaciones.crecimiento} />
+                    <Estrellas etiqueta="Trato en el proceso" valor={seleccionado.calificaciones.trato} />
+                  </dl>
+                </div>
+                {seleccionado.aclaracionPregunta && (
+                  <div className="rounded-lg bg-amber-50 p-2.5 text-sm break-words">
+                    <p>
+                      <strong>Pregunta al autor:</strong> {seleccionado.aclaracionPregunta}
+                    </p>
+                    <p className="mt-1">
+                      <strong>Respuesta:</strong> {seleccionado.aclaracionRespuesta ?? "El autor aún no responde."}
+                    </p>
+                  </div>
+                )}
+                {seleccionado.resolucion && (
+                  <p className="rounded-lg bg-[#f7f6fc] p-2.5 text-sm">
+                    <strong>Resolución ({fecha(seleccionado.resueltoEn)}):</strong> {seleccionado.resolucion}
+                  </p>
+                )}
+
+                {pendiente && !accion && (
+                  <div className="grid gap-2">
+                    <button type="button" className={primary} onClick={() => setAccion("mantener")}>
+                      {ACCIONES.mantener.label}
+                    </button>
+                    <button
+                      type="button"
+                      className={outline}
+                      disabled={esperandoRespuesta}
+                      title={esperandoRespuesta ? "Espera la respuesta del autor" : undefined}
+                      onClick={() => setAccion("pedir_aclaracion")}
+                    >
+                      {ACCIONES.pedir_aclaracion.label}
+                    </button>
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-xl border-2 border-red-600 px-3 py-2 font-bold text-red-700 hover:bg-red-50"
+                      onClick={() => setAccion("eliminar")}
+                    >
+                      {ACCIONES.eliminar.label}
+                    </button>
+                  </div>
+                )}
+
+                {pendiente && accion && (
+                  <form
+                    className="grid gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void confirmar();
+                    }}
+                  >
+                    <label htmlFor="mensaje-moderacion" className="text-sm font-semibold">
+                      {ACCIONES[accion].label}
+                    </label>
+                    <p className="text-xs text-[#525270]">{ACCIONES[accion].ayuda}</p>
+                    <textarea
+                      id="mensaje-moderacion"
+                      rows={3}
+                      maxLength={1000}
+                      value={mensaje}
+                      onChange={(e) => {
+                        setMensaje(e.target.value);
+                        setErrorAccion("");
+                      }}
+                      className="rounded-xl border border-[#aaa8bf] p-3 text-sm"
+                    />
+                    {errorAccion && (
+                      <p role="alert" className="text-xs font-semibold text-[#B42318]">
+                        {errorAccion}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <button type="button" className={outline} onClick={() => setAccion(null)}>
+                        Cancelar
+                      </button>
+                      <button type="submit" disabled={guardando} className={primary}>
+                        {guardando ? "Guardando…" : "Confirmar"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+                <p className="text-xs text-[#525270]">Toda decisión queda en el registro de auditoría.</p>
+              </div>
+            </aside>
+          )}
+        </div>
       </div>
-      <p role="status" className="mb-3 rounded-lg bg-[#eeedfc] px-3 py-2 text-sm text-[#3730A3] empty:hidden">{notice}</p>
-      {temporary && <p className="mb-3 text-sm text-amber-800">El navegador solo conservará las decisiones hasta recargar esta página.</p>}
-      <div className="grid items-start gap-3 min-[850px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-label="Bandeja de reportes">
-          <ul className="grid gap-2.5">{visible.map(report => <li key={report.id}
-            className={`rounded-2xl border bg-white p-4 ${selected?.id === report.id ? "border-[#3730A3] ring-1 ring-inset ring-[#3730A3]" : "border-[#e4e3f1]"}`}>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-1"><Badge category={report.category} />
-              <small className="text-[#525270]">{started ? dateFormat.format(started - report.ageHours * 3600000) : "—"}</small></div>
-            <h2 className="font-bold">{report.title}</h2><p className="my-2 text-sm text-[#525270]">{report.summary}</p>
-            {latest(report.id) && <p className="mb-2 text-xs font-semibold text-amber-800">En aclaración</p>}
-            <button aria-label={`Revisar: ${report.title}`} onClick={() => review(report)} className={outline + " w-full py-1.5 text-sm"}>Revisar</button>
-          </li>)}</ul>
-          {!visible.length && <p className="rounded-xl border border-[#e4e3f1] bg-white p-5">No quedan reportes pendientes en esta categoría.</p>}
-          {filtered.length > 0 && <div className="mt-3 flex items-center justify-between gap-2 text-sm text-[#525270]">
-            <span>{current * perPage + 1}–{Math.min(filtered.length, (current + 1) * perPage)} de {filtered.length} reportes</span>
-            {last > 0 && <div className="flex gap-2">
-              <button aria-label="Página anterior" disabled={!current} onClick={() => setPage(current - 1)} className={outline + " p-1.5"}><ChevronLeft size={18} /></button>
-              <button aria-label="Página siguiente" disabled={current === last} onClick={() => setPage(current + 1)} className={outline + " p-1.5"}><ChevronRight size={18} /></button>
-            </div>}
-          </div>}
-        </section>
-        {selected && <aside aria-label="Detalle del reporte" className="sticky top-4 hidden rounded-2xl border-2 border-[#3730A3] bg-white p-4 min-[850px]:block">{detail(selected, false)}</aside>}
-      </div>
-      {overlay?.kind === "audit" && <Modal title="Auditoría de moderación" onClose={() => setOverlay(null)}><AuditLog events={events} /></Modal>}
-      {overlay?.kind === "detail" && <Modal title={overlay.report.title} onClose={() => setOverlay(null)}>{detail(overlay.report, true)}</Modal>}
-      {overlay?.kind === "decision" && <Modal title={actionLabel(overlay.outcome, overlay.report.category)} onClose={cancelDecision}>
-        <DecisionForm report={overlay.report} action={overlay.outcome} onConfirm={confirm} onCancel={cancelDecision} /></Modal>}
     </div>
-  </div>;
+  );
 }
