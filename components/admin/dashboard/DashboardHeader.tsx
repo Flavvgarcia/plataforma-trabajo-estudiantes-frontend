@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, Download, Calendar } from "lucide-react";
-import { mockDashboardData } from "./mockDashboard";
+import { Download } from "lucide-react";
 import type { DashboardData } from "./types";
 
 function escapeCsvCell(value: string | number): string {
@@ -14,22 +12,12 @@ function escapeCsvCell(value: string | number): string {
 }
 
 interface DashboardHeaderProps {
-  data?: DashboardData;
+  data: DashboardData;
 }
 
 export function DashboardHeader({
-  data = mockDashboardData,
+  data,
 }: DashboardHeaderProps) {
-  const [selectedRange, setSelectedRange] = useState("Últimos 30 días");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  const ranges = [
-    "Últimos 7 días",
-    "Últimos 30 días",
-    "Este trimestre",
-    "Este año",
-  ];
-
   const handleExportCsv = () => {
     const rows: string[] = [];
     const addRow = (...cells: (string | number)[]) => {
@@ -37,7 +25,7 @@ export function DashboardHeader({
     };
 
     addRow("Reporte de administración - Talented");
-    addRow("Periodo", selectedRange);
+    addRow("Periodo", "Últimos 30 días");
     rows.push("");
 
     addRow("Indicadores clave", "Valor", "Detalle");
@@ -115,40 +103,6 @@ export function DashboardHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#E4E3F1] bg-white px-3.5 py-2 text-sm font-medium text-[#12122B] shadow-2xs hover:bg-[#F7F6FC]"
-          >
-            <Calendar size={16} className="text-[#6B7280]" />
-            <span>{selectedRange}</span>
-            <ChevronDown size={15} className="text-[#6B7280]" />
-          </button>
-
-          {dropdownOpen && (
-            <div className="absolute right-0 z-20 mt-1.5 w-44 rounded-xl border border-[#E4E3F1] bg-white py-1 shadow-lg">
-              {ranges.map((range) => (
-                <button
-                  key={range}
-                  type="button"
-                  onClick={() => {
-                    setSelectedRange(range);
-                    setDropdownOpen(false);
-                  }}
-                  className={`flex w-full cursor-pointer px-4 py-2 text-left text-sm ${
-                    range === selectedRange
-                      ? "bg-[#EEEDFC] font-semibold text-[#3730A3]"
-                      : "text-[#12122B] hover:bg-[#F7F6FC]"
-                  }`}
-                >
-                  {range}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
         <button
           type="button"
           onClick={handleExportCsv}

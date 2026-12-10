@@ -16,7 +16,6 @@ import {
   listarTodosLosUsuarios,
   listarUsuarios,
   obtenerResumenUsuarios,
-  type Origen,
 } from "./usuariosService";
 
 const POR_PAGINA = 6;
@@ -54,7 +53,7 @@ function exportarCsv(usuarios: UsuarioAdmin[]) {
 
 interface Pagina {
   clave: string;
-  datos: (ListaUsuarios & { origen: Origen }) | null;
+  datos: ListaUsuarios | null;
   error: string;
 }
 
@@ -114,7 +113,6 @@ export function UsuariosAdminView() {
 
   const cargando = lista.clave !== clave;
   const datos = lista.datos;
-  const origen: Origen = datos?.origen ?? "api";
   const usuarios = datos?.usuarios ?? [];
   const total = datos?.total ?? 0;
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
@@ -140,7 +138,7 @@ export function UsuariosAdminView() {
     const suspender = u.estado !== "suspendido";
     let actualizado: UsuarioAdmin;
     try {
-      actualizado = await cambiarEstadoUsuario(u.id, suspender ? "suspendido" : "activo", motivo, origen);
+      actualizado = await cambiarEstadoUsuario(u.id, suspender ? "suspendido" : "activo", motivo);
     } catch (error) {
       throw new Error(`No se pudo cambiar el estado: ${mensajeError(error)}`);
     }
@@ -180,7 +178,7 @@ export function UsuariosAdminView() {
             Usuarios
           </h1>
           <p className="mt-1 text-[15px] text-[#4A4A68]">
-            Estudiantes y empresas registrados{origen === "demo" ? " · datos de ejemplo (la API aún no responde)" : ""}
+            Estudiantes y empresas registrados
           </p>
         </div>
         <button

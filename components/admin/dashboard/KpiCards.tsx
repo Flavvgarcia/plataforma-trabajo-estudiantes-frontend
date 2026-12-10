@@ -23,6 +23,7 @@ export function KpiCards({ metrics }: KpiCardsProps) {
                 {metric.value}
               </span>
 
+              {metric.sparkline.length > 1 ? (
               <div className="flex h-8 items-end gap-1" aria-hidden="true">
                 {metric.sparkline.map((heightPercent, idx) => (
                   <div
@@ -32,6 +33,7 @@ export function KpiCards({ metrics }: KpiCardsProps) {
                   />
                 ))}
               </div>
+              ) : null}
             </div>
           </div>
 

@@ -1,5 +1,4 @@
-import { getStoredAccessToken } from "@/components/auth/authService";
-import { mockDashboardData } from "./mockDashboard";
+import { apiJson } from "@/lib/api";
 import type {
   DashboardData,
   RecentVacancy,
@@ -8,8 +7,7 @@ import type {
   VacancyStatus,
 } from "./types";
 
-const API_BASE = "/api/admin";
-const FALLBACK_TOKEN_KEY = "talented.token";
+const API_BASE = "/admin";
 
 interface BackendMetricas {
   usuarios: {
@@ -88,11 +86,6 @@ interface BackendAuditResponse {
   eventos: BackendAuditEvent[];
 }
 
-export interface FetchDashboardResult {
-  source: "api" | "fallback";
-  data: DashboardData;
-}
-
 const shortDateFormatter = new Intl.DateTimeFormat("es-MX", {
   day: "2-digit",
   month: "short",
@@ -105,17 +98,6 @@ const dateTimeFormatter = new Intl.DateTimeFormat("es-MX", {
   minute: "2-digit",
   hour12: false,
 });
-
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return (
-      getStoredAccessToken() ?? window.localStorage.getItem(FALLBACK_TOKEN_KEY)
-    );
-  } catch {
-    return null;
-  }
-}
 
 function sumValues(record: Record<string, number> | undefined): number {
   if (!record) return 0;
@@ -152,7 +134,7 @@ function formatDateTime(iso: string): string {
 
 function buildSparkline(values: number[]): number[] {
   const slice = values.slice(-7);
-  if (slice.length === 0) return [20, 20, 20, 20, 20, 20, 20];
+  if (slice.length < 2) return [];
   const max = Math.max(...slice, 1);
   return slice.map((v) => Math.max(15, Math.round((v / max) * 100)));
 }
@@ -196,39 +178,23 @@ function buildSources(porFuente: Record<string, number>): VacancySource[] {
     }));
 }
 
-async function fetchJson<T>(path: string, token: string): Promise<T | null> {
+/** Datos secundarios del panel: si fallan, esa sección queda vacía. */
+async function fetchJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API_BASE}/${path}`, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
+    return await apiJson<T>(`${API_BASE}/${path}`);
   } catch {
     return null;
   }
 }
 
-export async function fetchDashboardData(): Promise<FetchDashboardResult> {
-  const token = getToken();
-  if (!token) {
-    return { source: "fallback", data: mockDashboardData };
-  }
-
+/** Arma el panel con datos reales. Lanza `ApiError` si no se pueden leer las métricas. */
+export async function fetchDashboardData(): Promise<DashboardData> {
   const [metricas, vacantesRes, reportesRes, auditoriaRes] = await Promise.all([
-    fetchJson<BackendMetricas>("metricas", token),
-    fetchJson<BackendVacantesResponse>("vacantes?por_pagina=25", token),
-    fetchJson<BackendReportesResponse>("moderacion/reportes?por_pagina=3", token),
-    fetchJson<BackendAuditResponse>("auditoria?por_pagina=3", token),
+    apiJson<BackendMetricas>("/admin/metricas", {}, "No se pudieron cargar las métricas."),
+    fetchJson<BackendVacantesResponse>("vacantes?por_pagina=25"),
+    fetchJson<BackendReportesResponse>("moderacion/reportes?por_pagina=3"),
+    fetchJson<BackendAuditResponse>("auditoria?por_pagina=3"),
   ]);
-
-  if (!metricas) {
-    return { source: "fallback", data: mockDashboardData };
-  }
 
   const usuariosActivos = metricas.usuarios.por_estado.activo ?? 0;
   const vacantesVigentes = metricas.vacantes.por_estado.vigente ?? 0;
@@ -248,7 +214,7 @@ export async function fetchDashboardData(): Promise<FetchDashboardResult> {
           week: formatShortDate(d.dia),
           users: d.registros,
         }))
-      : mockDashboardData.weeklyActiveUsers;
+      : [];
 
   const totalEstudiantes =
     metricas.usuarios.por_rol.estudiante ?? metricas.perfiles.estudiantes;
@@ -335,7 +301,7 @@ export async function fetchDashboardData(): Promise<FetchDashboardResult> {
         changePeriod: "totales",
         badgeText: `${sumValues(metricas.vacantes.por_estado)} registradas`,
         trend: "up",
-        sparkline: [30, 45, 55, 50, 70, 65, 85],
+        sparkline: [],
       },
       {
         id: "cvs-analizados",
@@ -345,7 +311,7 @@ export async function fetchDashboardData(): Promise<FetchDashboardResult> {
         changePeriod: "revisados",
         badgeText: `${metricas.perfiles.datos_revisados} perfiles revisados`,
         trend: "up",
-        sparkline: [20, 35, 45, 60, 55, 80, 95],
+        sparkline: [],
       },
       {
         id: "insignias-emitidas",
@@ -355,7 +321,7 @@ export async function fetchDashboardData(): Promise<FetchDashboardResult> {
         changePeriod: "en 30 días",
         badgeText: `${metricas.aprendizaje.insignias_30_dias} últimos 30 días`,
         trend: "up",
-        sparkline: [15, 30, 40, 50, 65, 80, 100],
+        sparkline: [],
       },
     ],
     weeklyBadgeText: `${metricas.usuarios.nuevos_30_dias} nuevos (30 días)`,
@@ -397,5 +363,5 @@ export async function fetchDashboardData(): Promise<FetchDashboardResult> {
     recentAudit,
   };
 
-  return { source: "api", data };
+  return data;
 }
