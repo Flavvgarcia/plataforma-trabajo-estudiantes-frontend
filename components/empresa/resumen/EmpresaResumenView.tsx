@@ -1,179 +1,112 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Star } from "lucide-react";
-import { getStoredAccessToken } from "@/components/auth/authService";
-import { Card, Chip, ProgressBar } from "@/components/ui";
-import { candidates } from "@/components/empresa/candidatos/data";
+import { Card, ProgressBar } from "@/components/ui";
 import {
-  EMPRESA_PROFILE,
-  MOCK_VACANTES,
-} from "@/components/empresa/vacantes/mockVacantes";
+  iniciales,
+  listarCandidatos,
+  titular,
+  type EstadoSeguimiento,
+  type ListaCandidatos,
+} from "@/components/empresa/candidatos/candidatosService";
+import { listarEmpresaVacantes } from "@/components/empresa/vacantes/empresaVacantesService";
+import type { EmpresaVacante } from "@/components/empresa/vacantes/modelo";
+import { apiJson } from "@/lib/api";
 import { cx } from "@/lib/cx";
 import s from "./resumen.module.css";
 
-// shortcut: métricas agregadas locales, conectar con API de resumen de empresa cuando exista
-const WEEKLY_CANDIDATES = [
-  { week: "S1", count: 6 },
-  { week: "S2", count: 9 },
-  { week: "S3", count: 8 },
-  { week: "S4", count: 12 },
-  { week: "S5", count: 15 },
-  { week: "S6", count: 14 },
-  { week: "S7", count: 19 },
-  { week: "S8", count: 23, highlight: true },
+interface Resena {
+  promedio: number;
+  comentario: string | null;
+  creado_en: string;
+}
+
+const SEGUIMIENTO: { clave: EstadoSeguimiento; etiqueta: string }[] = [
+  { clave: "nuevo", etiqueta: "Nuevos (sin revisar)" },
+  { clave: "guardado", etiqueta: "Guardados" },
+  { clave: "descartado", etiqueta: "Descartados" },
 ];
 
-const SPARK_VACANTES = [45, 52, 58, 65, 72, 82, 92];
-const SPARK_CANDIDATOS = [28, 36, 44, 55, 66, 78, 100];
-
-const EXPIRING_VACANTES = [
-  { id: "frontend-jr", title: "Frontend Jr.", dueLabel: "Vence el 30 nov" },
-  { id: "soporte-ti", title: "Soporte TI", dueLabel: "Vence el 15 dic" },
-];
-
-const TOP_VACANTES = MOCK_VACANTES.slice(0, 3);
-const TOP_CANDIDATES = candidates.slice(0, 3);
-const MAX_WEEKLY = Math.max(...WEEKLY_CANDIDATES.map((w) => w.count));
-const MAX_VACANTE_COUNT = Math.max(
-  ...TOP_VACANTES.map((v) => v.candidatosCount),
-  1
-);
-
+/** Resumen de la empresa con datos reales: vacantes, candidatos, calificación y reseña reciente. */
 export function EmpresaResumenView() {
-  const [companyName, setCompanyName] = useState(EMPRESA_PROFILE.nombre);
-  const [activeVacanciesCount, setActiveVacanciesCount] = useState(4);
-  const [rating, setRating] = useState<string>("4.2");
-  const [expiringVacancies, setExpiringVacancies] =
-    useState(EXPIRING_VACANTES);
-  const [recentReview, setRecentReview] = useState<{
-    stars: number;
-    comment: string;
-    unanswered: boolean;
-  }>({
-    stars: 5,
-    comment: "Proceso claro, respondieron en 3 días.",
-    unanswered: true,
-  });
+  const [nombre, setNombre] = useState("Tu empresa");
+  const [vacantes, setVacantes] = useState<EmpresaVacante[] | null>(null);
+  const [candidatos, setCandidatos] = useState<ListaCandidatos | null>(null);
+  const [calificacion, setCalificacion] = useState<number | null>(null);
+  const [totalResenas, setTotalResenas] = useState(0);
+  const [resena, setResena] = useState<Resena | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const token = getStoredAccessToken();
-    if (!token) return;
-
-    const headers = { Authorization: `Bearer ${token}` };
-    let active = true;
-
-    async function loadSummary() {
+    let vigente = true;
+    (async () => {
       try {
-        const [perfilRes, vacantesRes] = await Promise.all([
-          fetch("/api/empresa/perfil", {
-            headers,
-            cache: "no-store",
-          }),
-          fetch("/api/empresa/vacantes", {
-            headers,
-            cache: "no-store",
-          }),
+        const perfil = await apiJson<{ id: string; nombre: string }>("/empresa/perfil");
+        if (!vigente) return;
+        setNombre(perfil.nombre);
+        const [vs, cs, emp, rs] = await Promise.all([
+          listarEmpresaVacantes(),
+          listarCandidatos().catch(() => null),
+          apiJson<{ calificacion: number | null; num_resenas: number }>(`/empresas/${perfil.id}`).catch(() => null),
+          apiJson<{ resenas: Resena[] }>(`/empresas/${perfil.id}/resenas?por_pagina=1`).catch(() => null),
         ]);
-
-        let empresaId: string | null = null;
-        if (perfilRes.ok && active) {
-          const perfil = (await perfilRes.json()) as {
-            id?: string;
-            nombre?: string;
-          };
-          if (perfil.nombre) setCompanyName(perfil.nombre);
-          empresaId = perfil.id ?? null;
-        }
-
-        if (vacantesRes.ok && active) {
-          const vacantes = (await vacantesRes.json()) as Array<{
-            id: string;
-            titulo: string;
-            estado: string;
-            vence_en: string | null;
-          }>;
-          const vigentes = vacantes.filter((v) => v.estado === "vigente");
-          setActiveVacanciesCount(vigentes.length);
-
-          const proximas = vigentes
-            .filter((v) => Boolean(v.vence_en))
-            .sort((a, b) =>
-              (a.vence_en ?? "").localeCompare(b.vence_en ?? "")
-            )
-            .slice(0, 3)
-            .map((v) => ({
-              id: v.id,
-              title: v.titulo,
-              dueLabel: `Vence el ${new Date(v.vence_en as string).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}`,
-            }));
-          if (proximas.length > 0) setExpiringVacancies(proximas);
-        }
-
-        if (empresaId && active) {
-          const [empRes, resenasRes] = await Promise.all([
-            fetch(`/api/empresas/${empresaId}`, {
-              headers,
-              cache: "no-store",
-            }),
-            fetch(
-              `/api/empresas/${empresaId}/resenas?por_pagina=1`,
-              { headers, cache: "no-store" }
-            ),
-          ]);
-          if (empRes.ok && active) {
-            const emp = (await empRes.json()) as {
-              calificacion?: number | null;
-            };
-            if (typeof emp.calificacion === "number") {
-              setRating(emp.calificacion.toFixed(1));
-            }
-          }
-          if (resenasRes.ok && active) {
-            const data = (await resenasRes.json()) as {
-              resenas?: Array<{
-                promedio?: number;
-                comentario?: string | null;
-                aclaracion?: string | null;
-              }>;
-            };
-            const first = data.resenas?.[0];
-            if (first) {
-              setRecentReview({
-                stars: Math.max(1, Math.min(5, Math.round(first.promedio ?? 5))),
-                comment:
-                  first.comentario ??
-                  "Sin comentario escrito en esta reseña.",
-                unanswered: !first.aclaracion,
-              });
-            }
-          }
-        }
-      } catch {
-        // Mantiene los valores por defecto si el backend no responde
+        if (!vigente) return;
+        setVacantes(vs);
+        setCandidatos(cs);
+        setCalificacion(emp?.calificacion ?? null);
+        setTotalResenas(emp?.num_resenas ?? 0);
+        setResena(rs?.resenas[0] ?? null);
+      } catch (e) {
+        if (vigente) setError(e instanceof Error ? e.message : "No se pudo cargar el resumen.");
       }
-    }
-
-    loadSummary();
+    })();
     return () => {
-      active = false;
+      vigente = false;
     };
   }, []);
+
+  const activas = vacantes?.filter((v) => v.estado === "vigente") ?? [];
+  const lista = useMemo(() => candidatos?.candidatos ?? [], [candidatos]);
+  const matchPromedio = lista.length ? Math.round(lista.reduce((a, c) => a + c.porcentaje, 0) / lista.length) : null;
+
+  const porVacante = useMemo(() => {
+    const mapa = new Map<string, { titulo: string; cuenta: number }>();
+    for (const c of lista) {
+      const actual = mapa.get(c.vacanteId) ?? { titulo: c.vacante, cuenta: 0 };
+      actual.cuenta += 1;
+      mapa.set(c.vacanteId, actual);
+    }
+    return [...mapa.entries()].map(([id, v]) => ({ id, ...v })).sort((a, b) => b.cuenta - a.cuenta).slice(0, 5);
+  }, [lista]);
+  const maxVacante = Math.max(1, ...porVacante.map((v) => v.cuenta));
+
+  const destacados = lista.filter((c) => c.seguimiento !== "descartado").slice(0, 3);
+  const porVencer = activas
+    .filter((v) => v.venceEn)
+    .sort((a, b) => a.venceEn.localeCompare(b.venceEn))
+    .slice(0, 3);
+
+  if (error) {
+    return (
+      <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
+        {error}
+      </div>
+    );
+  }
+
+  const cargando = vacantes === null;
+  const valor = (v: string | number | null) => (cargando ? "…" : v ?? "—");
 
   return (
     <div className={s.page}>
       <header className={s.header}>
         <div>
           <h1 className={s.title}>Resumen</h1>
-          <p className={s.subtitle}>
-            {companyName} · últimos 30 días
-          </p>
+          <p className={s.subtitle}>{nombre}</p>
         </div>
-        <Link
-          href="/empresa/vacantes/nueva"
-          className={cx(s.linkBtn, s.primaryLink)}
-        >
+        <Link href="/empresa/vacantes/nueva" className={cx(s.linkBtn, s.primaryLink)}>
           Publicar vacante
         </Link>
       </header>
@@ -182,101 +115,72 @@ export function EmpresaResumenView() {
         <Card className={s.kpiCard}>
           <span className={s.kpiLabel}>Vacantes activas</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue}>{activeVacanciesCount}</span>
-            <div className={s.sparkline} aria-hidden="true">
-              {SPARK_VACANTES.map((h, i) => (
-                <span key={i} className={s.sparkBar} style={{ height: `${h}%` }} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <Chip tone="ok">▲ 1 nueva</Chip>
+            <span className={s.kpiValue}>{valor(activas.length)}</span>
           </div>
         </Card>
-
         <Card className={s.kpiCard}>
-          <span className={s.kpiLabel}>Candidatos nuevos</span>
+          <span className={s.kpiLabel}>Candidatos sin revisar</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue}>23</span>
-            <div className={s.sparkline} aria-hidden="true">
-              {SPARK_CANDIDATOS.map((h, i) => (
-                <span key={i} className={s.sparkBar} style={{ height: `${h}%` }} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <Chip tone="ok">▲ 21 %</Chip>
+            <span className={s.kpiValue}>{valor(candidatos ? candidatos.conteo.nuevo : null)}</span>
           </div>
         </Card>
-
         <Card className={s.kpiCard}>
           <span className={s.kpiLabel}>Match promedio</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue}>78 %</span>
+            <span className={s.kpiValue}>{valor(matchPromedio === null ? null : `${matchPromedio} %`)}</span>
           </div>
         </Card>
-
         <Card className={s.kpiCard}>
           <span className={s.kpiLabel}>Calificación</span>
           <div className={s.kpiBody}>
-            <span className={s.kpiValue} aria-label={`${rating} de 5 estrellas`}>
-              {rating}
-              <Star size={24} fill="currentColor" aria-hidden="true" />
+            <span
+              className={s.kpiValue}
+              aria-label={calificacion === null ? "Sin reseñas" : `${calificacion.toFixed(1)} de 5 estrellas`}
+            >
+              {calificacion === null ? valor(null) : calificacion.toFixed(1)}
+              {calificacion !== null && <Star size={24} fill="currentColor" aria-hidden="true" />}
             </span>
           </div>
         </Card>
       </section>
 
-      <section className={s.chartsGrid} aria-label="Actividad de candidatos">
+      <section className={s.chartsGrid} aria-label="Candidatos">
         <Card className={s.sectionCard}>
-          <h2 className={s.cardTitle}>Candidatos nuevos por semana</h2>
-          <ul
-            className={s.weekChart}
-            aria-label="Candidatos nuevos por semana de S1 a S8"
-          >
-            {WEEKLY_CANDIDATES.map((item) => (
-              <li key={item.week} className={s.weekCol}>
-                <span className={s.weekCount}>{item.count}</span>
-                <div className={s.weekTrack} aria-hidden="true">
-                  <div
-                    className={cx(
-                      s.weekBar,
-                      item.highlight && s.weekBarHighlight
-                    )}
-                    style={{
-                      height: `${Math.round((item.count / MAX_WEEKLY) * 100)}%`,
-                    }}
-                  />
-                </div>
-                <span className={s.weekLabel}>{item.week}</span>
-              </li>
-            ))}
+          <h2 className={s.cardTitle}>Seguimiento de candidatos</h2>
+          <ul className={s.breakdownList}>
+            {SEGUIMIENTO.map(({ clave, etiqueta }) => {
+              const n = candidatos?.conteo[clave] ?? 0;
+              const total = Math.max(1, lista.length);
+              return (
+                <li key={clave} className={s.breakdownItem}>
+                  <div className={s.breakdownRow}>
+                    <span>{etiqueta}</span>
+                    <span className={s.breakdownCount}>{n}</span>
+                  </div>
+                  <ProgressBar value={Math.round((n / total) * 100)} label={`${etiqueta}: ${n}`} />
+                </li>
+              );
+            })}
           </ul>
         </Card>
 
         <Card className={s.sectionCard}>
           <h2 className={s.cardTitle}>Candidatos por vacante</h2>
-          <ul className={s.breakdownList}>
-            {TOP_VACANTES.map((vacante) => {
-              const pct = Math.round(
-                (vacante.candidatosCount / MAX_VACANTE_COUNT) * 100
-              );
-              return (
-                <li key={vacante.id} className={s.breakdownItem}>
+          {porVacante.length === 0 ? (
+            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Aún no hay candidatos para tus vacantes."}</p>
+          ) : (
+            <ul className={s.breakdownList}>
+              {porVacante.map((v) => (
+                <li key={v.id} className={s.breakdownItem}>
                   <div className={s.breakdownRow}>
-                    <span>{vacante.titulo}</span>
-                    <span className={s.breakdownCount}>
-                      {vacante.candidatosCount}
-                    </span>
+                    <span>{v.titulo}</span>
+                    <span className={s.breakdownCount}>{v.cuenta}</span>
                   </div>
-                  <ProgressBar
-                    value={pct}
-                    label={`${vacante.titulo}: ${vacante.candidatosCount} candidatos`}
-                  />
+                  <ProgressBar value={Math.round((v.cuenta / maxVacante) * 100)} label={`${v.titulo}: ${v.cuenta} candidatos`} />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </Card>
       </section>
 
@@ -285,121 +189,109 @@ export function EmpresaResumenView() {
           <h2 id="candidatos-destacados-heading" className={s.cardTitle}>
             Candidatos destacados
           </h2>
-          <Link
-            href="/empresa/candidatos"
-            className={cx(s.linkBtn, s.secondaryLink, s.smLink)}
-          >
+          <Link href="/empresa/candidatos" className={cx(s.linkBtn, s.secondaryLink, s.smLink)}>
             Ver todos
           </Link>
         </div>
-
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="candidatos-destacados-heading"
-          className={s.tableWrapper}
-        >
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Candidato</th>
-                <th scope="col">Vacante</th>
-                <th scope="col">Match</th>
-                <th scope="col">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TOP_CANDIDATES.map((candidate) => (
-                <tr key={candidate.id}>
-                  <th scope="row">
-                    <div className={s.candidateCell}>
-                      <span className={s.avatar} aria-hidden="true">
-                        {candidate.initials}
-                      </span>
-                      <div>
-                        <div className={s.candidateName}>{candidate.name}</div>
-                        <div className={s.candidateSub}>
-                          {candidate.headline}
+        {destacados.length === 0 ? (
+          <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Sin candidatos por ahora."}</p>
+        ) : (
+          <div tabIndex={0} role="region" aria-labelledby="candidatos-destacados-heading" className={s.tableWrapper}>
+            <table className={s.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Candidato</th>
+                  <th scope="col">Vacante</th>
+                  <th scope="col">Match</th>
+                  <th scope="col">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {destacados.map((c) => (
+                  <tr key={`${c.estudianteId}-${c.vacanteId}`}>
+                    <th scope="row">
+                      <div className={s.candidateCell}>
+                        <span className={s.avatar} aria-hidden="true">
+                          {iniciales(c.nombre)}
+                        </span>
+                        <div>
+                          <div className={s.candidateName}>{c.nombre}</div>
+                          <div className={s.candidateSub}>{titular(c)}</div>
                         </div>
                       </div>
-                    </div>
-                  </th>
-                  <td>{candidate.vacancy}</td>
-                  <td>
-                    <div className={s.matchCell}>
-                      <div className={s.matchBarWrap}>
-                        <ProgressBar
-                          value={candidate.match}
-                          label={`Match de ${candidate.name}: ${candidate.match} por ciento`}
-                        />
+                    </th>
+                    <td>{c.vacante}</td>
+                    <td>
+                      <div className={s.matchCell}>
+                        <div className={s.matchBarWrap}>
+                          <ProgressBar value={c.porcentaje} label={`Match de ${c.nombre}: ${c.porcentaje} por ciento`} />
+                        </div>
+                        <span className={s.matchPct}>{c.porcentaje} %</span>
                       </div>
-                      <span className={s.matchPct}>{candidate.match} %</span>
-                    </div>
-                  </td>
-                  <td>
-                    <Link
-                      href={`/empresa/candidatos/${candidate.id}`}
-                      className={cx(s.linkBtn, s.secondaryLink, s.smLink)}
-                    >
-                      Ver perfil
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    </td>
+                    <td>
+                      <Link
+                        href={`/empresa/candidatos/${c.estudianteId}?vacante=${c.vacanteId}`}
+                        className={cx(s.linkBtn, s.secondaryLink, s.smLink)}
+                      >
+                        Ver perfil
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
 
       <section className={s.bottomGrid} aria-label="Vacantes y reseñas">
         <Card className={s.sectionCard}>
           <div className={s.cardHeader}>
             <h2 className={s.cardTitle}>Vacantes por vencer</h2>
-            <Link
-              href="/empresa/vacantes"
-              className={cx(s.linkBtn, s.secondaryLink, s.smLink)}
-            >
+            <Link href="/empresa/vacantes" className={cx(s.linkBtn, s.secondaryLink, s.smLink)}>
               Ver vacantes
             </Link>
           </div>
-          <ul className={s.expiringList}>
-            {expiringVacancies.map((item) => (
-              <li key={item.id} className={s.expiringItem}>
-                <div>
-                  <div className={s.expiringTitle}>{item.title}</div>
-                  <div className={s.expiringDate}>{item.dueLabel}</div>
-                </div>
-                <Link
-                  href={`/empresa/vacantes/${item.id}`}
-                  className={cx(s.linkBtn, s.secondaryLink, s.smLink)}
-                >
-                  Ver detalle
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {porVencer.length === 0 ? (
+            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "No tienes vacantes activas con fecha de cierre."}</p>
+          ) : (
+            <ul className={s.expiringList}>
+              {porVencer.map((v) => (
+                <li key={v.id} className={s.expiringItem}>
+                  <div>
+                    <div className={s.expiringTitle}>{v.titulo}</div>
+                    <div className={s.expiringDate}>
+                      Vence el {new Date(`${v.venceEn}T12:00:00`).toLocaleDateString("es-MX", { day: "numeric", month: "short" })}
+                    </div>
+                  </div>
+                  <Link href={`/empresa/vacantes/${v.id}`} className={cx(s.linkBtn, s.secondaryLink, s.smLink)}>
+                    Ver detalle
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
 
         <Card className={s.sectionCard}>
           <div className={s.cardHeader}>
             <h2 className={s.cardTitle}>Reseña reciente</h2>
-            <Chip tone={recentReview.unanswered ? "gap" : "ok"}>
-              {recentReview.unanswered ? "Sin responder" : "Respondida"}
-            </Chip>
+            <span className="text-xs text-[#4A4A68]">{totalResenas} en total</span>
           </div>
-          <div
-            className={s.stars}
-            aria-label={`${recentReview.stars} de 5 estrellas`}
-          >
-            {"★".repeat(recentReview.stars)}
-          </div>
-          <p className={s.reviewText}>{recentReview.comment}</p>
+          {resena ? (
+            <>
+              <div className={s.stars} aria-label={`${Math.round(resena.promedio)} de 5 estrellas`}>
+                {"★".repeat(Math.max(1, Math.min(5, Math.round(resena.promedio))))}
+              </div>
+              <p className={s.reviewText}>{resena.comentario ?? "Sin comentario, solo calificación."}</p>
+            </>
+          ) : (
+            <p className="text-sm text-[#4A4A68]">{cargando ? "Cargando…" : "Aún no hay reseñas de tu empresa."}</p>
+          )}
           <div className={s.reviewFooter}>
-            <Link
-              href="/empresa/resenas"
-              className={cx(s.linkBtn, s.secondaryLink, s.fullLink)}
-            >
-              Responder
+            <Link href="/empresa/resenas" className={cx(s.linkBtn, s.secondaryLink, s.fullLink)}>
+              Ver reseñas
             </Link>
           </div>
         </Card>

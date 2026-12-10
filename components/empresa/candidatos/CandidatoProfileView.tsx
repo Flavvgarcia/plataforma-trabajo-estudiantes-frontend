@@ -1,277 +1,247 @@
 "use client";
 
-import { useState } from "react";
+import { ArrowLeft, BadgeCheck } from "lucide-react";
 import Link from "next/link";
-import { ArrowLeft, Bookmark, Mail } from "lucide-react";
-import type { Candidate } from "./data";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { statusLabels, statusStyles } from "./CandidatosView";
+import { cambiarSeguimiento, iniciales, verCandidato, type EstadoSeguimiento, type PerfilCandidato } from "./candidatosService";
 
-interface CandidatoProfileViewProps {
-  candidate: Candidate;
+const tarjeta = "rounded-2xl border border-[#E4E3F1] bg-white p-5";
+const NIVEL: Record<"bajo" | "medio" | "alto", string> = { bajo: "Bajo", medio: "Medio", alto: "Alto" };
+
+function periodo(inicio: string | null, fin: string | null, enCurso = false): string {
+  const f = (d: string | null) =>
+    d ? new Date(d).toLocaleDateString("es-MX", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
+  if (!inicio) return "";
+  return `${f(inicio)} – ${enCurso || !fin ? "actual" : f(fin)}`;
 }
 
-export function CandidatoProfileView({
-  candidate,
-}: CandidatoProfileViewProps) {
-  const [isSaved, setIsSaved] = useState(candidate.status === "guardado");
-  const [isDiscarded, setIsDiscarded] = useState(
-    candidate.status === "descartado",
+function Privado({ que }: { que: string }) {
+  return <p className="text-sm text-[#6B6A8A]">El estudiante no comparte {que}.</p>;
+}
+
+export function CandidatoProfileView({ estudianteId }: { estudianteId: string }) {
+  const params = useSearchParams();
+  const vacanteId = params.get("vacante");
+  const [perfil, setPerfil] = useState<PerfilCandidato | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState("");
+
+  useEffect(() => {
+    if (!vacanteId) return;
+    verCandidato(estudianteId, vacanteId)
+      .then(setPerfil)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : "No se pudo cargar el candidato."));
+  }, [estudianteId, vacanteId]);
+
+  async function marcar(estado: EstadoSeguimiento) {
+    if (!perfil) return;
+    const previo = perfil.seguimiento;
+    setPerfil({ ...perfil, seguimiento: estado });
+    try {
+      await cambiarSeguimiento(perfil.estudianteId, perfil.vacanteId, estado);
+      setAviso(`Marcado como ${statusLabels[estado].toLowerCase()}.`);
+    } catch (e) {
+      setPerfil({ ...perfil, seguimiento: previo });
+      setAviso(e instanceof Error ? e.message : "No se pudo guardar el seguimiento.");
+    }
+  }
+
+  const volver = (
+    <Link href="/empresa/candidatos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[#3730A3] hover:underline">
+      <ArrowLeft size={16} aria-hidden="true" />
+      Candidatos
+    </Link>
   );
-  const [notice, setNotice] = useState("");
+
+  if (!vacanteId || error) {
+    return (
+      <div className="text-[#12122B]">
+        {volver}
+        <p role="alert" className="mt-4 rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
+          {error ?? "Abre el perfil desde la lista de candidatos."}
+        </p>
+      </div>
+    );
+  }
+  if (!perfil) return <div className="h-64 animate-pulse rounded-2xl bg-white" aria-busy="true" />;
+
+  const c = perfil.coincidencia;
+  const da = perfil.datosAcademicos;
 
   return (
-    <div className="w-full text-[#12122B]">
-      <div className="w-full">
-        <Link
-          href="/empresa/candidatos"
-          className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-bold text-[#3730A3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-        >
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          Candidatos
-        </Link>
+    <div className="text-[#12122B]">
+      {volver}
+      <header className="mt-2 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="grid size-14 place-items-center rounded-full bg-[#EEEDFC] text-lg font-bold text-[#3730A3]">
+            {iniciales(perfil.nombre)}
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">{perfil.nombre}</h1>
+            <p className="text-sm text-[#4A4A68]">
+              {da ? [da.carrera, da.institucion].filter(Boolean).join(" · ") : "Datos académicos privados"}
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Seguimiento">
+          {(Object.keys(statusLabels) as EstadoSeguimiento[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={perfil.seguimiento === s}
+              onClick={() => marcar(s)}
+              className={`min-h-10 rounded-xl border-2 px-3 text-sm font-bold ${
+                perfil.seguimiento === s ? `border-transparent ${statusStyles[s]}` : "border-[#E4E3F1] bg-white text-[#4A4A68]"
+              }`}
+            >
+              {statusLabels[s]}
+            </button>
+          ))}
+        </div>
+      </header>
+      <p role="status" className="mt-3 rounded-xl bg-[#EEEDFC] px-4 py-2 text-[13px] text-[#3730A3] empty:hidden">
+        {aviso}
+      </p>
 
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1.75fr)_minmax(220px,1fr)]">
-          <section
-            aria-labelledby="candidate-name"
-            className="rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm sm:p-5"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEEDFC] text-[15px] font-bold text-[#3730A3]">
-                {candidate.initials}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h1
-                  id="candidate-name"
-                  className="text-2xl leading-tight font-semibold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]"
-                >
-                  {candidate.id === "maria-fernanda-lopez"
-                    ? "María Fernanda López"
-                    : candidate.name}
-                </h1>
-                <p className="mt-1 text-[13px] leading-5 text-[#4A4A68]">
-                  {candidate.headline}
-                  {candidate.profile && (
-                    <>
-                      {" · "}
-                      {candidate.profile.university}
-                      {" · Morelia, Mich."}
-                    </>
-                  )}
-                </p>
-              </div>
-              <div
-                aria-label={`Coincidencia del ${candidate.match} por ciento`}
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-full"
-                style={{
-                  background: `conic-gradient(#3730A3 0 ${candidate.match}%, #E4E3F1 ${candidate.match}% 100%)`,
-                }}
-              >
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[13px] font-bold">
-                  {candidate.match}%
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-5">
+          <section className={tarjeta} aria-labelledby="resumen-h">
+            <h2 id="resumen-h" className="font-bold">Resumen</h2>
+            <div className="mt-2">
+              {perfil.resumen ? <p className="text-sm whitespace-pre-line text-[#4A4A68]">{perfil.resumen}</p> : <Privado que="un resumen" />}
+            </div>
+          </section>
+
+          <section className={tarjeta} aria-labelledby="exp-h">
+            <h2 id="exp-h" className="font-bold">Experiencia</h2>
+            <div className="mt-2">
+              {perfil.experiencias === null ? (
+                <Privado que="su experiencia" />
+              ) : perfil.experiencias.length === 0 ? (
+                <p className="text-sm text-[#6B6A8A]">Sin experiencia registrada.</p>
+              ) : (
+                <ul className="grid gap-3">
+                  {perfil.experiencias.map((e) => (
+                    <li key={e.id} className="text-sm">
+                      <p className="font-semibold">{[e.puesto, e.organizacion].filter(Boolean).join(" · ")}</p>
+                      <p className="text-xs text-[#6B6A8A]">{[e.tipo?.replace(/_/g, " "), periodo(e.fecha_inicio, e.fecha_fin)].filter(Boolean).join(" · ")}</p>
+                      {e.descripcion && <p className="mt-1 text-[#4A4A68]">{e.descripcion}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          <section className={tarjeta} aria-labelledby="est-h">
+            <h2 id="est-h" className="font-bold">Estudios</h2>
+            <div className="mt-2">
+              {perfil.estudios === null ? (
+                <Privado que="sus estudios" />
+              ) : (
+                <ul className="grid gap-2 text-sm">
+                  {perfil.estudios.map((e) => (
+                    <li key={e.id}>
+                      <p className="font-semibold">{[e.titulo, e.institucion].filter(Boolean).join(" · ")}</p>
+                      <p className="text-xs text-[#6B6A8A]">{periodo(e.fecha_inicio, e.fecha_fin, e.en_curso)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          <section className={tarjeta} aria-labelledby="hab-h">
+            <h2 id="hab-h" className="font-bold">Habilidades e idiomas</h2>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {perfil.habilidades === null ? (
+                <Privado que="sus habilidades" />
+              ) : (
+                perfil.habilidades.map((h) => (
+                  <span key={h.nombre} className="rounded-full bg-[#EEEDFC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
+                    {h.nombre}
+                    {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
+                  </span>
+                ))
+              )}
+              {perfil.idiomas?.map((h) => (
+                <span key={h.nombre} className="rounded-full bg-[#F7F6FC] px-3 py-1 text-xs font-semibold text-[#12122B]">
+                  {h.nombre}
+                  {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
                 </span>
-              </div>
+              ))}
             </div>
+          </section>
+        </div>
 
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                aria-pressed={isSaved}
-                onClick={() => setIsSaved((saved) => !saved)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#3730A3] bg-white px-3 text-[15px] font-bold text-[#3730A3] hover:bg-[#EEEDFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-              >
-                <Bookmark aria-hidden="true" className="h-4 w-4" />
-                {isSaved ? "Candidato guardado" : "Guardar candidato"}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setNotice(
-                    "El contacto estará disponible cuando la persona comparta sus datos.",
-                  )
-                }
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#3730A3] bg-[#3730A3] px-3 text-[15px] font-bold text-white hover:bg-[#2E2785] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]"
-              >
-                <Mail aria-hidden="true" className="h-4 w-4" />
-                Contactar
-              </button>
-              <button
-                type="button"
-                disabled={isDiscarded}
-                onClick={() => setIsDiscarded(true)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#B42318] bg-white px-3 text-[15px] font-bold text-[#B42318] hover:bg-[#FDECEC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B42318] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isDiscarded ? "Descartado" : "Descartar"}
-              </button>
-            </div>
-            {notice && (
-              <p
-                role="status"
-                className="mt-3 rounded-lg bg-[#EEEDFC] px-3 py-2 text-[13px] text-[#2E2785]"
-              >
-                {notice}
+        <aside className="grid gap-5">
+          <section className={tarjeta} aria-labelledby="match-h">
+            <h2 id="match-h" className="font-bold">Coincidencia con {perfil.vacante}</h2>
+            <p className="mt-1 text-3xl font-extrabold text-[#3730A3]">{Math.round(c.porcentaje)} %</p>
+            {c.explicacion && <p className="text-sm text-[#4A4A68]">{c.explicacion}</p>}
+            {c.cumplidas.length > 0 && (
+              <p className="mt-2 text-sm">
+                <strong>Cumple:</strong> {c.cumplidas.join(", ")}
+              </p>
+            )}
+            {c.brechas.length > 0 && (
+              <p className="mt-1 text-sm">
+                <strong>Le falta:</strong> {c.brechas.map((b) => `${b.nombre}${b.obligatoria ? " (obligatoria)" : ""}`).join(", ")}
               </p>
             )}
           </section>
 
-          <aside className="space-y-3 md:row-span-2">
-            <section
-              aria-labelledby="match-heading"
-              className="rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm"
-            >
-              <p className="text-[13px] font-bold tracking-wide text-[#4A4A68]">
-                COINCIDENCIA CON
-              </p>
-              <h2
-                id="match-heading"
-                className="mt-1 text-[18px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]"
-              >
-                {candidate.vacancy}
-              </h2>
-              <p className="mt-1 text-4xl leading-tight font-bold text-[#3730A3] [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]">
-                {candidate.match} %
-              </p>
-              <p className="mt-1 text-[13px] leading-5 text-[#4A4A68]">
-                {candidate.matchSummary}
-              </p>
-            </section>
-
-            <section className="rounded-xl border border-[#3730A3] bg-[#EEEDFC] p-3 text-[13px] leading-5 text-[#2E2785]">
-              <p>
-                <strong>Privacidad.</strong> Solo ves lo que la persona decidió
-                compartir contigo.
-              </p>
-            </section>
-          </aside>
-
-          <div className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <section
-                aria-labelledby="skills-heading"
-                className="rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm"
-              >
-                <h2
-                  id="skills-heading"
-                  className="text-[19px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]"
-                >
-                  Habilidades
-                </h2>
-                {candidate.profile ? (
-                  <>
-                    <ul className="mt-2 flex flex-wrap gap-1.5">
-                      {candidate.profile.skills.map((skill) => (
-                        <li
-                          key={skill}
-                          className="rounded-full bg-[#EEEDFC] px-2.5 py-1 text-xs font-bold text-[#2E2785]"
-                        >
-                          {skill}
-                        </li>
-                      ))}
-                    </ul>
-                    <h3 className="mt-2 text-[18px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]">
-                      Insignias
-                    </h3>
-                    <ul className="mt-1 flex flex-wrap gap-1.5">
-                      {candidate.profile.badges.map((badge) => (
-                        <li
-                          key={badge}
-                          className="rounded-full bg-[#EEEDFC] px-2.5 py-1 text-xs font-bold text-[#2E2785]"
-                        >
-                          {badge}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-2 text-[13px] leading-5 text-[#4A4A68]">
-                      Las insignias no son certificaciones acreditadas.
-                    </p>
-                  </>
-                ) : (
-                  <p className="mt-2 text-[15px] text-[#4A4A68]">
-                    El candidato no compartió esta información.
-                  </p>
-                )}
-              </section>
-
-              <section
-                aria-labelledby="education-heading"
-                className="rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm"
-              >
-                <h2
-                  id="education-heading"
-                  className="text-[19px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]"
-                >
-                  Estudios
-                </h2>
-                {candidate.profile ? (
-                  <>
-                    <p className="mt-2 text-[15px]">
-                      {candidate.profile.university}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-5 text-[#4A4A68]">
-                      {candidate.profile.studies}
-                    </p>
-                    <h3 className="mt-2 text-[18px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]">
-                      Idiomas
-                    </h3>
-                    <ul className="mt-1 flex flex-wrap gap-1.5">
-                      {candidate.profile.languages.map((language) => (
-                        <li
-                          key={language}
-                          className="rounded-full bg-[#EEEDFC] px-2.5 py-1 text-xs font-bold text-[#2E2785]"
-                        >
-                          {language}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : (
-                  <p className="mt-2 text-[15px] text-[#4A4A68]">
-                    El candidato no compartió esta información.
-                  </p>
-                )}
-              </section>
-            </div>
-
-            <section
-              aria-labelledby="experience-heading"
-              className="rounded-2xl border border-[#E4E3F1] bg-white p-4 shadow-sm"
-            >
-              <h2
-                id="experience-heading"
-                className="text-[19px] font-bold [font-family:var(--font-talented-grotesk,var(--font-geist-sans)),Arial,sans-serif]"
-              >
-                Experiencia
-              </h2>
-              {candidate.profile ? (
-                <>
-                  <p className="mt-2 text-[15px] font-bold">
-                    {candidate.profile.experienceTitle}
-                  </p>
-                  <p className="mt-1 text-[13px] leading-5 text-[#4A4A68]">
-                    {candidate.profile.experienceDates} ·{" "}
-                    {candidate.profile.experienceDescription}
-                  </p>
-                </>
+          <section className={tarjeta} aria-labelledby="ins-h">
+            <h2 id="ins-h" className="font-bold">Insignias</h2>
+            <div className="mt-2">
+              {perfil.insignias === null ? (
+                <Privado que="sus insignias" />
+              ) : perfil.insignias.length === 0 ? (
+                <p className="text-sm text-[#6B6A8A]">Sin insignias públicas.</p>
               ) : (
-                <p className="mt-2 text-[15px] text-[#4A4A68]">
-                  El candidato no compartió esta información.
-                </p>
+                <ul className="grid gap-2 text-sm">
+                  {perfil.insignias.map((i) => (
+                    <li key={i.codigo_verificacion} className="flex items-start gap-2">
+                      <BadgeCheck size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[#15803D]" />
+                      <span>
+                        <span className="font-semibold">{i.habilidad}</span> · {i.resultado} %
+                        <a
+                          href={`/verificar/${i.codigo_verificacion}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-xs text-[#3730A3] underline"
+                        >
+                          Verificar
+                        </a>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </section>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {["Notas y proyectos", "Autoconocimiento"].map((section) => (
-                <section
-                  key={section}
-                  className="rounded-2xl border border-dashed border-[#E4E3F1] bg-[#F3F2F9] p-4"
-                >
-                  <h2 className="text-[18px] font-bold">{section}</h2>
-                  <p className="mt-2 text-[13px] leading-5 text-[#4A4A68]">
-                    El candidato no compartió esta información.
-                  </p>
-                </section>
-              ))}
             </div>
-          </div>
-        </div>
+          </section>
+
+          <section className={tarjeta} aria-labelledby="bf-h">
+            <h2 id="bf-h" className="font-bold">Autoconocimiento (Big Five)</h2>
+            {perfil.bigFive ? (
+              <>
+                <ul className="mt-2 grid gap-1.5 text-sm">
+                  {perfil.bigFive.map((r) => (
+                    <li key={r.rasgo} className="flex justify-between">
+                      <span>{r.rasgo}</span>
+                      <span className="font-semibold">{NIVEL[r.nivel]}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-[#6B6A8A]">Orientativo; no es un diagnóstico ni afecta la coincidencia.</p>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-[#6B6A8A]">El estudiante no comparte su resultado.</p>
+            )}
+          </section>
+        </aside>
       </div>
     </div>
   );

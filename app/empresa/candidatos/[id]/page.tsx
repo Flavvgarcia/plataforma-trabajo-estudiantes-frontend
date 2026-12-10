@@ -1,20 +1,15 @@
-import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { CandidatoProfileView } from "@/components/empresa/candidatos/CandidatoProfileView";
-import { getCandidateById } from "@/components/empresa/candidatos/data";
 
-export const instant = false;
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const candidate = getCandidateById(id);
+  return <CandidatoProfileView estudianteId={id} />;
+}
 
-  if (!candidate) {
-    notFound();
-  }
-
-  return <CandidatoProfileView candidate={candidate} />;
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-white" />}>
+      <Contenido params={params} />
+    </Suspense>
+  );
 }
