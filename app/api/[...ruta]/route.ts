@@ -10,7 +10,7 @@ const PREFIJOS_PERMITIDOS = new Set([
   "yo",
   "cuenta",
   "registro",
-  "auth",
+  "dev-token",
   "perfil",
   "habilidades",
   "vacantes",
@@ -38,9 +38,7 @@ function urlBackend(): string {
 function rutaValida(ruta: string[]): boolean {
   if (!ruta.length || !PREFIJOS_PERMITIDOS.has(ruta[0])) return false;
   if (ruta.some((s) => s === "" || s === "." || s === "..")) return false;
-  // De /auth solo existe el token de desarrollo; el backend lo apaga en producción.
-  if (ruta[0] === "auth") return ruta.join("/") === "auth/dev/token";
-  return true;
+  return ruta[0] !== "dev-token" || ruta.length === 1;
 }
 
 async function reenviar(request: NextRequest, contexto: Contexto): Promise<Response> {
@@ -65,7 +63,10 @@ async function reenviar(request: NextRequest, contexto: Contexto): Promise<Respo
 
   const conCuerpo = request.method !== "GET" && request.method !== "HEAD";
   const cuerpo = conCuerpo ? await request.arrayBuffer() : undefined;
-  const destino = `${base}/${ruta.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
+  // `/api/auth/*` es de Neon Auth; el token de desarrollo del backend se pide en `/api/dev-token`
+  // (el backend lo apaga en producción con AUTH_MODO_DEV=false).
+  const rutaBackend = ruta[0] === "dev-token" ? ["auth", "dev", "token"] : ruta;
+  const destino = `${base}/${rutaBackend.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
 
   let respuesta: Response;
   try {

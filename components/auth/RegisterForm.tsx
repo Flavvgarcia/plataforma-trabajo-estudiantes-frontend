@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { MODO_AUTH } from "@/lib/auth/modo";
 import {
   AuthServiceError,
+  iniciarConGoogle,
   submitRegister,
   type AuthErrorCode,
   type UserRole,
@@ -20,7 +22,6 @@ import {
 } from "./useAccessibleValidation";
 
 const PASSWORD_PATTERN = "(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\\W_]).{8,}";
-const NEON_AUTH_URL = (process.env.NEXT_PUBLIC_NEON_AUTH_URL ?? "").trim();
 
 export function RegisterForm() {
   const router = useRouter();
@@ -43,15 +44,20 @@ export function RegisterForm() {
 
   useAccessibleValidation(formRef, announcerRef);
 
-  const handleGoogleClick = () => {
-    if (NEON_AUTH_URL) {
-      window.location.assign(NEON_AUTH_URL);
-      return;
+  const handleGoogleClick = async () => {
+    setApiError(null);
+    setIsSubmitting(true);
+    try {
+      await iniciarConGoogle(null);
+    } catch (error) {
+      setApiError({
+        message:
+          error instanceof AuthServiceError
+            ? error.message
+            : "No se pudo continuar con Google. Inténtalo nuevamente.",
+      });
+      setIsSubmitting(false);
     }
-    setApiError({
-      message:
-        "El registro con Google requiere configurar Neon Auth. Mientras tanto, crea tu cuenta con correo.",
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -102,7 +108,7 @@ export function RegisterForm() {
 
       <GoogleAuthButton
         label="Continuar con Google"
-        disabled={isSubmitting}
+        disabled={isSubmitting || MODO_AUTH === "dev"}
         onClick={handleGoogleClick}
       />
 

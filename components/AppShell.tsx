@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { usePathname, useRouter } from "next/navigation";
-import { borrarSesion, type RolBackend } from "@/lib/api/sesion";
+import { cerrarSesion } from "@/components/auth/authService";
+import type { RolBackend } from "@/lib/api/sesion";
 import { useGuardiaDeRol } from "@/lib/api/useSesion";
 import { BottomNav } from "./BottomNav";
 import { Sidebar, type SidebarVariant } from "./Sidebar";
@@ -107,9 +108,9 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
     router.push(homeRoute);
   }
 
-  function handleLogout() {
-    borrarSesion();
-    router.push("/login");
+  async function handleLogout() {
+    await cerrarSesion();
+    router.replace("/login");
   }
 
   if (estado !== "permitido") {

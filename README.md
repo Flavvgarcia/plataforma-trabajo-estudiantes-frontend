@@ -29,6 +29,9 @@ Abre [http://localhost:3000](http://localhost:3000).
 | Variable | Para qué sirve |
 | --- | --- |
 | `API_URL` | URL del backend de Talented. Solo la lee el servidor de Next.js. Si ya tenías `NEXT_PUBLIC_API_URL`, sigue funcionando, pero conviene renombrarla. |
+| `NEXT_PUBLIC_AUTH_MODO` | `neon` (por defecto) o `dev`. Ver «Inicio de sesión». |
+| `NEON_AUTH_BASE_URL` | Auth URL de Neon Auth, de la misma rama de Neon que usa el backend. |
+| `NEON_AUTH_COOKIE_SECRET` | Secreto de 32 caracteres o más para la cookie de sesión (`openssl rand -base64 32`). |
 
 ## Cómo se conecta con el backend
 
@@ -39,6 +42,19 @@ En el código se usa el cliente de `lib/api`:
 - `apiJson("/vacantes")` hace la petición, agrega el token y lanza `ApiError` con el mensaje del backend si algo falla.
 - `apiFetch(ruta)` regresa la respuesta sin procesar (para PDF e imágenes).
 - `obtenerToken()`, `obtenerSesion()`, `guardarSesion()` y `borrarSesion()` son el único acceso a la sesión guardada en el navegador.
+
+## Inicio de sesión
+
+Con `NEXT_PUBLIC_AUTH_MODO=neon` se usa **Neon Auth** (Better Auth administrado por Neon):
+
+1. El formulario llama a Neon Auth por `/api/auth/*` (`app/api/auth/[...path]/route.ts`), del mismo dominio de la app, así que la cookie de sesión no es de terceros.
+2. Con la sesión iniciada se pide el JWT a Neon Auth y se manda al backend como `Authorization: Bearer <jwt>`. El backend lo valida con las llaves públicas (JWKS) de la misma rama.
+3. Si la cuenta todavía no está registrada en Talented (`/yo` responde `registrado: false`), se pide registrarse.
+4. El JWT dura unos 15 minutos; la app lo renueva cada 4 minutos mientras está abierta.
+
+Google usa las credenciales compartidas de Neon Auth; `localhost` ya está permitido. Para producción hay que agregar el dominio en Neon Auth (*trusted domains*).
+
+Con `NEXT_PUBLIC_AUTH_MODO=dev` se usa el token de desarrollo del backend: se entra solo con el correo, sin contraseña. Sirve para probar en local sin Neon Auth y la pantalla lo avisa. El backend solo lo acepta con `AUTH_MODO_DEV=true`, que debe estar apagado en producción.
 
 ## Sesión y permisos
 

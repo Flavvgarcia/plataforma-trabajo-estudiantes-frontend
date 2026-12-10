@@ -2,10 +2,13 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { MODO_AUTH } from "@/lib/auth/modo";
+import { obtenerJwtNeon } from "@/lib/auth/cliente";
 import { apiFetch } from "./cliente";
 import {
   EVENTO_SESION,
   INICIO_POR_ROL,
+  LLAVE_SALIDA,
   LLAVE_SESION,
   borrarSesion,
   guardarSesion,
@@ -46,6 +49,19 @@ export function useSesion(): SesionGuardada | null | undefined {
   }, [crudo]);
 }
 
+const MINUTOS_RENOVACION = 4;
+
+/** Pide a Neon Auth un JWT nuevo y lo guarda. Regresa `true` si cambió. */
+async function renovarToken(actual: string): Promise<boolean> {
+  if (MODO_AUTH !== "neon") return false;
+  const nuevo = await obtenerJwtNeon();
+  const crudo = leerCrudo();
+  if (!nuevo || nuevo === actual || !crudo) return false;
+  const guardada = JSON.parse(crudo) as SesionGuardada;
+  guardarSesion({ ...guardada, accessToken: nuevo });
+  return true;
+}
+
 export type EstadoGuardia = "verificando" | "permitido";
 
 /**
@@ -68,7 +84,10 @@ export function useGuardiaDeRol(rolRequerido: RolBackend): {
   useEffect(() => {
     if (sesion === undefined) return;
     if (sesion === null) {
-      router.replace(`/login?siguiente=${encodeURIComponent(ruta || "/")}`);
+      // Si el usuario cerró sesión a propósito no se guarda la ruta para regresar.
+      const salida = window.sessionStorage.getItem(LLAVE_SALIDA);
+      window.sessionStorage.removeItem(LLAVE_SALIDA);
+      router.replace(salida ? "/login" : `/login?siguiente=${encodeURIComponent(ruta || "/")}`);
       return;
     }
     if (rolActual !== rolRequerido && rolActual) {
@@ -82,6 +101,7 @@ export function useGuardiaDeRol(rolRequerido: RolBackend): {
     apiFetch("/cuenta", { token })
       .then(async (respuesta) => {
         if (!vigente) return;
+        if (respuesta.status === 401 && (await renovarToken(token))) return;
         if (respuesta.status === 401 || respuesta.status === 403) {
           borrarSesion();
           return;
@@ -101,6 +121,15 @@ export function useGuardiaDeRol(rolRequerido: RolBackend): {
     return () => {
       vigente = false;
     };
+  }, [token]);
+
+  // El JWT de Neon Auth dura unos 15 minutos: se renueva antes de que expire.
+  useEffect(() => {
+    if (MODO_AUTH !== "neon" || !token) return;
+    const intervalo = window.setInterval(() => {
+      void renovarToken(token);
+    }, MINUTOS_RENOVACION * 60_000);
+    return () => window.clearInterval(intervalo);
   }, [token]);
 
   const permitido = Boolean(sesion && rolActual === rolRequerido);

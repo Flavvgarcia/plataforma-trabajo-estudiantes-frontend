@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MODO_AUTH } from "@/lib/auth/modo";
 import {
   AuthServiceError,
+  iniciarConGoogle,
   submitLogin,
   type AuthErrorCode,
   type UserRole,
@@ -19,13 +21,15 @@ import {
   useAccessibleValidation,
 } from "./useAccessibleValidation";
 
-const NEON_AUTH_URL = (process.env.NEXT_PUBLIC_NEON_AUTH_URL ?? "").trim();
 
 /** Regresa a la página que pidió iniciar sesión (`?siguiente=`), solo si es una ruta interna. */
-function destinoTrasLogin(porDefecto: string): string {
+function siguienteValido(): string | null {
   const siguiente = new URLSearchParams(window.location.search).get("siguiente");
-  if (siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//")) return siguiente;
-  return porDefecto;
+  return siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//") ? siguiente : null;
+}
+
+function destinoTrasLogin(porDefecto: string): string {
+  return siguienteValido() ?? porDefecto;
 }
 
 export function LoginForm() {
@@ -45,15 +49,29 @@ export function LoginForm() {
 
   useAccessibleValidation(formRef, announcerRef);
 
-  const handleGoogleClick = () => {
-    if (NEON_AUTH_URL) {
-      window.location.assign(NEON_AUTH_URL);
-      return;
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("error") !== "google") return;
+    const aviso = window.setTimeout(
+      () => setApiError({ message: "No se pudo iniciar sesión con Google. Inténtalo nuevamente." }),
+      0,
+    );
+    return () => window.clearTimeout(aviso);
+  }, []);
+
+  const handleGoogleClick = async () => {
+    setApiError(null);
+    setIsSubmitting(true);
+    try {
+      await iniciarConGoogle(siguienteValido());
+    } catch (error) {
+      setApiError({
+        message:
+          error instanceof AuthServiceError
+            ? error.message
+            : "No se pudo iniciar sesión con Google. Inténtalo nuevamente.",
+      });
+      setIsSubmitting(false);
     }
-    setApiError({
-      message:
-        "El acceso con Google requiere configurar Neon Auth. Mientras tanto, inicia sesión con tu correo.",
-    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -100,9 +118,15 @@ export function LoginForm() {
 
         <GoogleAuthButton
           label="Continuar con Google"
-          disabled={isSubmitting}
+          disabled={isSubmitting || MODO_AUTH === "dev"}
           onClick={handleGoogleClick}
         />
+
+        {MODO_AUTH === "dev" ? (
+          <p className="mt-3 rounded-[10px] border border-[#F5C26B] bg-[#FFF8EB] px-3.5 py-2.5 text-[13px] leading-[1.45] text-[#7A4B00]">
+            Modo desarrollo: se entra solo con el correo, sin validar la contraseña. No uses este modo en producción.
+          </p>
+        ) : null}
 
         <div className="my-5 flex items-center gap-3" role="separator">
           <span className="h-px flex-1 bg-[#E4E3F1]" aria-hidden="true" />

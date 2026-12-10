@@ -1,4 +1,7 @@
+import { MODO_AUTH } from "@/lib/auth/modo";
+import { ErrorNeonAuth, authClient, llamarNeon, obtenerJwtNeon } from "@/lib/auth/cliente";
 import {
+  LLAVE_SALIDA,
   LLAVE_SESION,
   LLAVE_TOKEN,
   borrarSesion,
@@ -62,6 +65,7 @@ export interface AuthResult {
 }
 
 export type AuthErrorCode =
+  | "INVALID_CREDENTIALS"
   | "MISSING_API_URL"
   | "NETWORK_ERROR"
   | "DEV_AUTH_DISABLED"
@@ -214,7 +218,7 @@ export async function requestDevToken(
   const normalizedEmail = email.trim().toLowerCase();
   const nombre = fullName?.trim() || deriveDisplayNameFromEmail(normalizedEmail);
 
-  const response = await apiRequest("/auth/dev/token", {
+  const response = await apiRequest("/dev-token", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -294,18 +298,40 @@ export async function fetchCurrentAccount(
   return (await response.json()) as BackendAccount;
 }
 
-export async function submitLogin(payload: LoginPayload): Promise<AuthResult> {
-  const tokenData = await requestDevToken(payload.email);
-  const identity = await fetchIdentity(tokenData.access_token);
-
-  if (!identity.registrado || !identity.cuenta) {
-    clearStoredSession();
+/**
+ * Token para el backend: en modo "neon" es el JWT de Neon Auth (ya con la sesión iniciada);
+ * en modo "dev" es el token de desarrollo del backend (no valida contraseña).
+ */
+async function tokenDeAcceso(email: string, fullName?: string): Promise<DevTokenResponse> {
+  if (MODO_AUTH === "dev") return requestDevToken(email, fullName);
+  const jwt = await obtenerJwtNeon();
+  if (!jwt) {
     throw new AuthServiceError(
-      "NOT_REGISTERED",
-      "No encontramos una cuenta registrada con este correo. Crea una cuenta primero.",
-      404,
+      "UNKNOWN_ERROR",
+      "No se pudo obtener tu sesión de Neon Auth. Inténtalo de nuevo.",
     );
   }
+  return { access_token: jwt, token_type: "bearer" };
+}
+
+function errorDeNeon(error: unknown): AuthServiceError {
+  if (error instanceof ErrorNeonAuth) {
+    const code: AuthErrorCode =
+      error.codigo === "invalid_credentials"
+        ? "INVALID_CREDENTIALS"
+        : error.codigo === "user_already_exists"
+          ? "ALREADY_REGISTERED"
+          : "VALIDATION_ERROR";
+    return new AuthServiceError(code, error.message);
+  }
+  if (error instanceof AuthServiceError) return error;
+  return new AuthServiceError("UNKNOWN_ERROR", "No se pudo completar la autenticación.");
+}
+
+/** Con un token ya obtenido, consulta la cuenta en el backend y guarda la sesión. */
+async function abrirSesion(tokenData: DevTokenResponse): Promise<AuthResult | null> {
+  const identity = await fetchIdentity(tokenData.access_token);
+  if (!identity.registrado || !identity.cuenta) return null;
 
   const account = await fetchCurrentAccount(tokenData.access_token);
   const session: AuthSession = {
@@ -315,11 +341,82 @@ export async function submitLogin(payload: LoginPayload): Promise<AuthResult> {
     empresaId: null,
   };
   saveStoredSession(session);
+  return { session, redirectTo: getHomeRouteForRole(account.rol) };
+}
 
-  return {
-    session,
-    redirectTo: getHomeRouteForRole(account.rol),
-  };
+export async function submitLogin(payload: LoginPayload): Promise<AuthResult> {
+  if (MODO_AUTH === "neon") {
+    try {
+      await llamarNeon(() =>
+        authClient.signIn.email({ email: payload.email.trim().toLowerCase(), password: payload.password }),
+      );
+    } catch (error) {
+      throw errorDeNeon(error);
+    }
+  }
+
+  const tokenData = await tokenDeAcceso(payload.email);
+  const result = await abrirSesion(tokenData);
+  if (!result) {
+    clearStoredSession();
+    throw new AuthServiceError(
+      "NOT_REGISTERED",
+      MODO_AUTH === "neon"
+        ? "Tu cuenta existe, pero falta completar tu registro en Talented."
+        : "No encontramos una cuenta registrada con este correo. Crea una cuenta primero.",
+      404,
+    );
+  }
+  return result;
+}
+
+/** Inicia sesión con Google. Neon Auth redirige a Google y regresa a `/auth/callback`. */
+export async function iniciarConGoogle(siguiente?: string | null): Promise<void> {
+  if (MODO_AUTH !== "neon") {
+    throw new AuthServiceError(
+      "VALIDATION_ERROR",
+      "El acceso con Google necesita Neon Auth (NEXT_PUBLIC_AUTH_MODO=neon).",
+    );
+  }
+  const destino = new URL("/auth/callback", window.location.origin);
+  if (siguiente) destino.searchParams.set("siguiente", siguiente);
+  try {
+    await llamarNeon(() =>
+      authClient.signIn.social({
+        provider: "google",
+        callbackURL: destino.toString(),
+        errorCallbackURL: new URL("/login?error=google", window.location.origin).toString(),
+      }),
+    );
+  } catch (error) {
+    throw errorDeNeon(error);
+  }
+}
+
+/**
+ * Después de volver de Google: si la cuenta ya está registrada en Talented abre la sesión;
+ * si no, regresa `null` para pedir los datos de registro.
+ */
+export async function completarSesionNeon(): Promise<AuthResult | null> {
+  const tokenData = await tokenDeAcceso("");
+  return abrirSesion(tokenData);
+}
+
+/** Cierra la sesión en Talented y en Neon Auth. */
+export async function cerrarSesion(): Promise<void> {
+  try {
+    window.sessionStorage.setItem(LLAVE_SALIDA, "1");
+  } catch {
+    // Sin sessionStorage solo se pierde el aviso.
+  }
+  clearStoredSession();
+  if (MODO_AUTH === "neon") {
+    try {
+      await authClient.signOut();
+    } catch {
+      // La sesión local ya se borró.
+    }
+  }
 }
 
 export async function submitRegister(
@@ -334,7 +431,20 @@ export async function submitRegister(
   }
 
   const fullName = payload.fullName.trim();
-  const tokenData = await requestDevToken(payload.email, fullName);
+  if (MODO_AUTH === "neon" && payload.provider !== "google") {
+    try {
+      await llamarNeon(() =>
+        authClient.signUp.email({
+          email: payload.email.trim().toLowerCase(),
+          password: payload.password,
+          name: fullName,
+        }),
+      );
+    } catch (error) {
+      throw errorDeNeon(error);
+    }
+  }
+  const tokenData = await tokenDeAcceso(payload.email, fullName);
 
   const requestBody =
     payload.role === "estudiante"

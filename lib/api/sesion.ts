@@ -24,6 +24,8 @@ export interface SesionGuardada {
 
 export const LLAVE_TOKEN = "talented_access_token";
 export const LLAVE_SESION = "talented_session";
+/** Marca (en sessionStorage) que el usuario cerró sesión a propósito. */
+export const LLAVE_SALIDA = "talented_salida";
 /** Evento que avisa a la misma pestaña que la sesión cambió (`storage` solo avisa a otras pestañas). */
 export const EVENTO_SESION = "talented-sesion";
 

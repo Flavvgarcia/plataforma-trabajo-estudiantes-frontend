@@ -7,3 +7,4 @@ Plan de integración del frontend con el backend. Cada commit deja la aplicació
 | 1 | `docs(config)📄` | `.env.example`, README real del proyecto y esta bitácora. |
 | 2 | `refactor(api)♻️` | Proxy único `/api/[...ruta]` con lista blanca de módulos, cliente `lib/api` (petición, errores y sesión) y `API_URL` solo del servidor. Se borran los 18 proxies por sección. |
 | 3 | `feat(sesion)🔐` | Protección de rutas por rol en `AppShell` (`useGuardiaDeRol`), regreso a la página pedida tras el login y nombre real del usuario en el menú; se quitan los usuarios fijos de los layouts. |
+| 4 | `feat(login)🔑` | Inicio de sesión y registro con Neon Auth (correo y contraseña, y Google) usando `@neon/auth`; el JWT se manda al backend y se renueva cada 4 minutos. El token de desarrollo queda solo con `NEXT_PUBLIC_AUTH_MODO=dev`. Cerrar sesión también cierra la de Neon Auth. |
