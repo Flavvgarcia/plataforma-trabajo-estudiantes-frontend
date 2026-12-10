@@ -93,6 +93,11 @@ export function LoginForm() {
       });
       router.push(destinoTrasLogin(result.redirectTo));
     } catch (error) {
+      if (error instanceof AuthServiceError && error.code === "NOT_REGISTERED" && MODO_AUTH === "neon") {
+        // La cuenta existe en Neon Auth pero falta el registro en Talented.
+        router.push("/registro/completar");
+        return;
+      }
       if (error instanceof AuthServiceError) {
         setApiError({ message: error.message, code: error.code });
       } else {

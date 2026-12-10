@@ -436,16 +436,25 @@ export async function submitRegister(
 
   const fullName = payload.fullName.trim();
   if (MODO_AUTH === "neon" && !payload.neonAccountExists) {
+    const email = payload.email.trim().toLowerCase();
     try {
       await llamarNeon(() =>
-        authClient.signUp.email({
-          email: payload.email.trim().toLowerCase(),
-          password: payload.password,
-          name: fullName,
-        }),
+        authClient.signUp.email({ email, password: payload.password, name: fullName }),
       );
     } catch (error) {
-      throw errorDeNeon(error);
+      // Si la cuenta ya existe en Neon Auth (por ejemplo, un registro anterior que no terminó en
+      // Talented), se inicia sesión con la misma contraseña y se completa el registro.
+      if (!(error instanceof ErrorNeonAuth) || error.codigo !== "user_already_exists") {
+        throw errorDeNeon(error);
+      }
+      try {
+        await llamarNeon(() => authClient.signIn.email({ email, password: payload.password }));
+      } catch {
+        throw new AuthServiceError(
+          "ALREADY_REGISTERED",
+          "Ya existe una cuenta con este correo. Inicia sesión con tu contraseña.",
+        );
+      }
     }
   }
   const tokenData = await tokenDeAcceso(payload.email, fullName);

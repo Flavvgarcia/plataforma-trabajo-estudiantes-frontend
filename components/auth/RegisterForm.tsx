@@ -23,6 +23,19 @@ import {
 } from "./useAccessibleValidation";
 
 const PASSWORD_PATTERN = "(?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\\W_]).{8,}";
+const REGLAS_CONTRASENA: Array<[RegExp, string]> = [
+  [/.{8,}/, "mínimo 8 caracteres"],
+  [/[A-Z]/, "una mayúscula"],
+  [/[a-z]/, "una minúscula"],
+  [/\d/, "un número"],
+  [/[\W_]/, "un símbolo"],
+];
+
+/** Solo los requisitos que la contraseña todavía no cumple. */
+function reglasFaltantes(valor: string): string[] {
+  return REGLAS_CONTRASENA.filter(([regla]) => !regla.test(valor)).map(([, texto]) => texto);
+}
+
 /** Rol elegido antes de ir a Google, para recordarlo al completar el registro. */
 const LLAVE_ROL_REGISTRO = "talented_rol_registro";
 
@@ -420,7 +433,11 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
           placeholder="Crea una contraseña segura"
           autoComplete="new-password"
           errorId="register-password-error"
-          errorMessage="La contraseña no cumple con todos los requisitos indicados arriba."
+          errorMessage={
+            reglasFaltantes(password).length > 0
+              ? `Falta: ${reglasFaltantes(password).join(", ")}.`
+              : "Revisa tu contraseña."
+          }
           value={password}
           onChange={(value) => {
             setPassword(value);
@@ -431,14 +448,12 @@ export function RegisterForm({ modo = "nuevo" }: RegisterFormProps) {
           describedBy="register-password-rules"
           enterKeyHint="done"
           hintContent={
-            <ul
+            <p
               id="register-password-rules"
-              className="mb-2 list-disc pl-[18px] text-[13px] leading-[1.45] text-[#4A4A68] transition-colors group-has-[input:user-invalid]:font-semibold group-has-[input:user-invalid]:text-[#B42318] group-has-[input.user-invalid-fallback]:font-semibold group-has-[input.user-invalid-fallback]:text-[#B42318] group-has-[input:user-valid]:invisible group-has-[input.user-valid-fallback]:invisible"
+              className="mb-2 text-[12px] leading-[1.4] text-[#4A4A68]"
             >
-              <li>Mínimo 8 caracteres</li>
-              <li>Una letra mayúscula y una minúscula</li>
-              <li>Un número y un símbolo</li>
-            </ul>
+              Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.
+            </p>
           }
         />
 

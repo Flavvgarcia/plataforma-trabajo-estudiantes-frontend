@@ -45,14 +45,38 @@ export async function llamarNeon<T extends Resultado>(llamada: () => Promise<T>)
   return resultado;
 }
 
-/** JWT vigente de Neon Auth para mandarlo al backend; `null` si no hay sesión. */
+function esJwt(valor: unknown): valor is string {
+  return typeof valor === "string" && valor.split(".").length === 3;
+}
+
+/**
+ * JWT vigente de Neon Auth para mandarlo al backend; `null` si no hay sesión.
+ *
+ * Ojo: `authClient.getSession()` puede responder desde la cookie de caché del servidor de
+ * Next.js y entonces `session.token` es el token opaco de la sesión, no un JWT (el backend
+ * respondería «Token mal formado»). Por eso el JWT se pide explícitamente:
+ * 1) `GET /api/auth/token` (plugin JWT de Better Auth), y si no,
+ * 2) `GET /api/auth/get-session?disableCookieCache=true`, que trae el encabezado `set-auth-jwt`.
+ */
 export async function obtenerJwtNeon(): Promise<string | null> {
   try {
-    const { data } = (await authClient.getSession()) as {
-      data?: { session?: { token?: string } | null } | null;
-    };
-    return data?.session?.token ?? null;
+    const r = await fetch("/api/auth/token", { cache: "no-store", credentials: "same-origin" });
+    if (r.ok) {
+      const datos = (await r.json().catch(() => null)) as { token?: string } | null;
+      if (esJwt(datos?.token)) return datos.token;
+    }
   } catch {
-    return null;
+    // Se intenta con get-session.
   }
+  try {
+    const r = await fetch("/api/auth/get-session?disableCookieCache=true", {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    const jwt = r.headers.get("set-auth-jwt");
+    if (esJwt(jwt)) return jwt;
+  } catch {
+    // Sin sesión o sin conexión.
+  }
+  return null;
 }
