@@ -32,3 +32,16 @@ body {
   color: #12122B;
   font-family: var(--font-body), Arial, Helvetica, sans-serif;
 }
+/* Esqueleto de carga con brillo que recorre el bloque */
+.esqueleto {
+  background: linear-gradient(90deg, #eeedf6 0%, #f7f6fc 40%, #eeedf6 80%);
+  background-size: 200% 100%;
+  animation: esqueletoBrillo 1.3s ease-in-out infinite;
+}
+@keyframes esqueletoBrillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; }
+}
