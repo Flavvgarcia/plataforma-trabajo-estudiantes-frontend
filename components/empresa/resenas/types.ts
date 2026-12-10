@@ -81,4 +81,3 @@ export interface ResenaEmpresa {
   creadoEn: string | null;
 }
 
-export type Origen = "api" | "demo";

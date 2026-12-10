@@ -3,7 +3,6 @@
 import { useState } from "react";
 import ReportarResenaModal from "./ReportarResenaModal";
 import ResenaEmpresaCard from "./ResenaEmpresaCard";
-import ResponderResenaForm from "./ResponderResenaForm";
 import type { CategoriaReporte, ResenaEmpresa } from "./types";
 
 type ResenasEmpresaListaProps = {
@@ -22,9 +21,6 @@ export default function ResenasEmpresaLista({
   onReportar,
   onAviso,
 }: ResenasEmpresaListaProps) {
-  const [respondiendoId, setRespondiendoId] = useState<string | null>(null);
-  // TODO(backend): no existe endpoint para responder reseñas; la respuesta solo vive en pantalla.
-  const [respuestas, setRespuestas] = useState<Record<string, string>>({});
   const [reportadas, setReportadas] = useState<Set<string>>(() => new Set(reportadasIniciales));
   const [reportando, setReportando] = useState<ResenaEmpresa | null>(null);
 
@@ -51,22 +47,9 @@ export default function ResenasEmpresaLista({
           <ResenaEmpresaCard
             resena={resena}
             nombreEmpresa={nombreEmpresa}
-            respuesta={respuestas[resena.id]}
             reportada={reportadas.has(resena.id)}
-            respondiendo={respondiendoId === resena.id}
-            onResponder={() => setRespondiendoId(resena.id)}
             onReportar={() => setReportando(resena)}
           />
-
-          {respondiendoId === resena.id && (
-            <ResponderResenaForm
-              onCancelar={() => setRespondiendoId(null)}
-              onPublicar={(respuesta) => {
-                setRespuestas((prev) => ({ ...prev, [resena.id]: respuesta }));
-                setRespondiendoId(null);
-              }}
-            />
-          )}
         </div>
       ))}
 

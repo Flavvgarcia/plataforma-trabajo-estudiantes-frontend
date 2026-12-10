@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import FuenteExternaCard from "@/app/empresas/components/FuenteExternaCard";
 import CalificacionGeneral from "./CalificacionGeneral";
 import ResenasEmpresaLista from "./ResenasEmpresaLista";
 import {
@@ -55,7 +54,7 @@ export default function ResenasEmpresaView() {
   const cargando = estado.recarga !== recargas;
   const datos = estado.datos;
   const resenas = datos ? [...datos.resenas, ...masResenas] : [];
-  const hayMas = datos?.origen === "api" && resenas.length < datos.totalResenas;
+  const hayMas = Boolean(datos) && resenas.length < (datos?.totalResenas ?? 0);
 
   const verMas = async () => {
     if (!datos) return;
@@ -76,7 +75,7 @@ export default function ResenasEmpresaView() {
   const reportar = async (resena: ResenaEmpresa, categoria: CategoriaReporte, detalle: string) => {
     if (!datos) return;
     try {
-      await reportarResena(resena.id, categoria, detalle, datos.origen);
+      await reportarResena(resena.id, categoria, detalle);
     } catch (error) {
       throw new Error(`No se pudo enviar el reporte: ${mensajeError(error)}`);
     }
@@ -89,7 +88,6 @@ export default function ResenasEmpresaView() {
       </h1>
       <p className="mt-2 text-[15px] text-[#4A4A68]">
         Lo que dicen los estudiantes de tu empresa
-        {datos?.origen === "demo" ? " · datos de ejemplo (la API aún no responde)" : ""}
       </p>
 
       <p
@@ -126,12 +124,11 @@ export default function ResenasEmpresaView() {
         <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-6">
             <CalificacionGeneral empresa={datos.empresa} />
-            {datos.fuenteExterna && <FuenteExternaCard fuente={datos.fuenteExterna} />}
           </div>
 
           <div className="flex flex-col gap-5">
             <ResenasEmpresaLista
-              key={`${datos.origen}-${estado.recarga}`}
+              key={estado.recarga}
               resenas={resenas}
               nombreEmpresa={datos.empresa.nombre}
               reportadasIniciales={datos.reportadas}

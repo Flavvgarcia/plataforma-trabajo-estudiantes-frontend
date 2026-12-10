@@ -14,10 +14,12 @@ const focusRing =
 type ResenaEmpresaCardProps = {
   resena: ResenaEmpresa;
   nombreEmpresa: string;
+  /** Respuesta publicada de la empresa (cuando el backend la soporte). */
   respuesta?: string;
   reportada: boolean;
-  respondiendo: boolean;
-  onResponder: () => void;
+  respondiendo?: boolean;
+  /** Sin esta función no se muestra el botón «Responder». */
+  onResponder?: () => void;
   onReportar: () => void;
 };
 
@@ -60,7 +62,7 @@ export default function ResenaEmpresaCard({
       )}
 
       <div className="mt-4 flex flex-wrap gap-3">
-        {!respuesta && (
+        {!respuesta && onResponder && (
           <button
             type="button"
             onClick={onResponder}
