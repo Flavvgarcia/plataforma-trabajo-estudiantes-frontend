@@ -1,5 +1,5 @@
 import { obtenerToken } from "@/lib/api/sesion";
-import { EMPTY_COMPANY_PROFILE } from "./mockPerfilEmpresa";
+import { EMPTY_COMPANY_PROFILE } from "./constantes";
 import type {
   CompanyProfile,
   CompanyProfileErrorCode,

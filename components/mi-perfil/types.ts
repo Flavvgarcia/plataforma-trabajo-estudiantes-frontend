@@ -153,12 +153,6 @@ export type ProfileErrorCode =
   | "NETWORK_ERROR"
   | "UNKNOWN_ERROR";
 
-export const INITIAL_PROFILE = {
-  initials: "MF",
-  fullName: "María Fernanda",
-  role: "Estudiante",
-};
-
 export const EMPTY_VISIBILIDAD: VisibilidadSettings = {
   resumen: true,
   datos_academicos: true,

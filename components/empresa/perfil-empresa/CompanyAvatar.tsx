@@ -1,4 +1,4 @@
-import { getCompanyInitials } from "./mockPerfilEmpresa";
+import { getCompanyInitials } from "./constantes";
 
 interface CompanyAvatarProps {
   name: string;

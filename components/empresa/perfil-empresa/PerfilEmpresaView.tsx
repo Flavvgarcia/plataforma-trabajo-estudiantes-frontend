@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button, Card } from "@/components/ui";
 import { CompanyAvatar } from "./CompanyAvatar";
-import { EMPTY_COMPANY_PROFILE } from "./mockPerfilEmpresa";
+import { EMPTY_COMPANY_PROFILE } from "./constantes";
 import {
   deleteCompanyLogo,
   fetchCompanyProfile,

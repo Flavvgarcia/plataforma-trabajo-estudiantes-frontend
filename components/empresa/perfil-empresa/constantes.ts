@@ -14,26 +14,6 @@ export const EMPTY_COMPANY_PROFILE: CompanyProfile = {
   reviewsCount: 0,
 };
 
-export const SECTOR_SUGGESTIONS: readonly string[] = [
-  "Software",
-  "Tecnología de la información",
-  "Fintech",
-  "Consultoría",
-  "Comercio electrónico",
-  "Manufactura",
-  "Salud",
-  "Educación",
-  "Marketing digital",
-];
-
-export const COMPANY_SIZE_SUGGESTIONS: readonly string[] = [
-  "1–10 personas",
-  "11–50 personas",
-  "50–200 personas",
-  "201–500 personas",
-  "Más de 500 personas",
-];
-
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export const ALLOWED_LOGO_TYPES = new Set(["image/png", "image/jpeg"]);
 
