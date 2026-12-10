@@ -13,9 +13,11 @@ type ResenaCardProps = {
   resena: ResenaVista;
   reportada: boolean;
   onReportar: () => void;
+  onEditar?: () => void;
+  onBorrar?: () => void;
 };
 
-export default function ResenaCard({ resena, reportada, onReportar }: ResenaCardProps) {
+export default function ResenaCard({ resena, reportada, onReportar, onEditar, onBorrar }: ResenaCardProps) {
   return (
     <article className="rounded-2xl border border-[#E4E3F1] bg-white p-6">
       <div className="flex items-start justify-between gap-4">
@@ -41,6 +43,28 @@ export default function ResenaCard({ resena, reportada, onReportar }: ResenaCard
           </span>
         ) : (
           <span />
+        )}
+        {resena.esMia && (onEditar || onBorrar) && (
+          <div className="flex gap-1">
+            {onEditar && (
+              <button
+                type="button"
+                onClick={onEditar}
+                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-[#3730A3] hover:underline"
+              >
+                Editar
+              </button>
+            )}
+            {onBorrar && (
+              <button
+                type="button"
+                onClick={onBorrar}
+                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-[#B42318] hover:underline"
+              >
+                Borrar
+              </button>
+            )}
+          </div>
         )}
         {!resena.esMia && (
           <button

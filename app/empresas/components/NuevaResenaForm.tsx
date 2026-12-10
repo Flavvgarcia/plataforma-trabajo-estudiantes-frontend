@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import StarPicker from "./StarPicker";
 import Stars from "./Stars";
-import { CATEGORIAS, COMENTARIO_MAX, crearResena, mensajeError } from "../data/empresasService";
-import type { EmpresaVista, NuevaResena } from "../data/types";
+import { CATEGORIAS, COMENTARIO_MAX, crearResena, editarResena, mensajeError } from "../data/empresasService";
+import type { EmpresaVista, NuevaResena, ResenaVista } from "../data/types";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3730A3]";
@@ -15,9 +15,17 @@ type Calificaciones = Omit<NuevaResena, "comentario">;
 
 const VACIAS: Calificaciones = { clima_laboral: 0, estabilidad: 0, crecimiento: 0, trato_proceso: 0 };
 
-export default function NuevaResenaForm({ empresa }: { empresa: EmpresaVista }) {
-  const [ratings, setRatings] = useState<Calificaciones>(VACIAS);
-  const [comentario, setComentario] = useState("");
+interface Props {
+  empresa: EmpresaVista;
+  /** Si se pasa, el formulario edita esa reseña propia. */
+  editando?: ResenaVista;
+  onGuardada?: () => void;
+  onCancelar?: () => void;
+}
+
+export default function NuevaResenaForm({ empresa, editando, onGuardada, onCancelar }: Props) {
+  const [ratings, setRatings] = useState<Calificaciones>(editando?.calificaciones ?? VACIAS);
+  const [comentario, setComentario] = useState(editando?.comentario ?? "");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [enviado, setEnviado] = useState(false);
@@ -37,10 +45,15 @@ export default function NuevaResenaForm({ empresa }: { empresa: EmpresaVista }) 
     setEnviando(true);
     setError("");
     try {
+      if (editando) {
+        await editarResena(editando.id, { ...ratings, comentario });
+        onGuardada?.();
+        return;
+      }
       await crearResena(empresa.id, { ...ratings, comentario });
       setEnviado(true);
     } catch (err) {
-      setError(`No se pudo publicar la reseña: ${mensajeError(err)}`);
+      setError(`No se pudo ${editando ? "guardar" : "publicar"} la reseña: ${mensajeError(err)}`);
     } finally {
       setEnviando(false);
     }
@@ -144,8 +157,17 @@ export default function NuevaResenaForm({ empresa }: { empresa: EmpresaVista }) 
         className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#3730A3] text-base font-bold text-white transition-colors hover:bg-[#2E2888] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
       >
         <Send size={18} aria-hidden="true" />
-        {enviando ? "Publicando…" : "Publicar reseña"}
+        {enviando ? "Guardando…" : editando ? "Guardar cambios" : "Publicar reseña"}
       </button>
+      {onCancelar && (
+        <button
+          type="button"
+          onClick={onCancelar}
+          className={`inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#3730A3] text-sm font-bold text-[#3730A3] hover:bg-[#EEEDFC] ${focusRing}`}
+        >
+          Cancelar
+        </button>
+      )}
     </form>
   );
 }

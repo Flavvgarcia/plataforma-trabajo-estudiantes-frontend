@@ -110,5 +110,16 @@ export interface ResenaVista {
   verificada: boolean;
   creadoEn: string | null;
   esMia: boolean;
+  calificaciones: Omit<NuevaResena, "comentario">;
+}
+
+/** Pregunta de un moderador sobre una reseña propia. */
+export interface Aclaracion {
+  reporteId: string;
+  resenaId: string;
+  empresa: string;
+  comentario: string | null;
+  pregunta: string;
+  respuesta: string | null;
 }
 

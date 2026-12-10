@@ -6,10 +6,12 @@ import { useEffect, useState } from "react";
 import ReportarResenaModal from "@/components/empresa/resenas/ReportarResenaModal";
 import type { CategoriaReporte } from "@/components/empresa/resenas/types";
 import EmpresaResumen from "./EmpresaResumen";
+import NuevaResenaForm from "./NuevaResenaForm";
 import ResenaCard from "./ResenaCard";
 import VerificacionModal from "./VerificacionModal";
 import {
   POR_PAGINA_RESENAS,
+  borrarResena,
   listarMasResenas,
   mensajeError,
   obtenerDetalleEmpresa,
@@ -37,6 +39,8 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
   const [reportadas, setReportadas] = useState<Set<string>>(new Set());
   const [reportando, setReportando] = useState<ResenaVista | null>(null);
   const [aviso, setAviso] = useState("");
+  const [editando, setEditando] = useState<ResenaVista | null>(null);
+  const [borrando, setBorrando] = useState<ResenaVista | null>(null);
 
   useEffect(() => {
     const control = new AbortController();
@@ -85,6 +89,19 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
     setReportadas((prev) => new Set(prev).add(reportando.id));
     setReportando(null);
     setAviso("Reporte enviado. Un administrador lo revisará.");
+  };
+
+  const confirmarBorrado = async () => {
+    if (!borrando) return;
+    try {
+      await borrarResena(borrando.id);
+      setAviso("Tu reseña se borró.");
+      setBorrando(null);
+      setRecargas((n) => n + 1);
+    } catch (error) {
+      setAviso(`No se pudo borrar la reseña: ${mensajeError(error)}`);
+      setBorrando(null);
+    }
   };
 
   return (
@@ -158,14 +175,46 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
                 Aún no hay reseñas para esta empresa. ¡Sé el primero en opinar!
               </p>
             ) : (
-              resenas.map((resena) => (
-                <ResenaCard
-                  key={resena.id}
-                  resena={resena}
-                  reportada={reportadas.has(resena.id)}
-                  onReportar={() => setReportando(resena)}
-                />
-              ))
+              resenas.map((resena) =>
+                editando?.id === resena.id ? (
+                  <NuevaResenaForm
+                    key={resena.id}
+                    empresa={datos.empresa}
+                    editando={resena}
+                    onCancelar={() => setEditando(null)}
+                    onGuardada={() => {
+                      setEditando(null);
+                      setAviso("Tu reseña se actualizó.");
+                      setRecargas((n) => n + 1);
+                    }}
+                  />
+                ) : (
+                  <div key={resena.id}>
+                    <ResenaCard
+                      resena={resena}
+                      reportada={reportadas.has(resena.id)}
+                      onReportar={() => setReportando(resena)}
+                      onEditar={() => setEditando(resena)}
+                      onBorrar={() => setBorrando(resena)}
+                    />
+                    {borrando?.id === resena.id && (
+                      <div role="alertdialog" aria-labelledby="borrar-resena" className="mt-2 rounded-xl border border-[#B42318] bg-[#FEF2F2] p-3 text-sm">
+                        <p id="borrar-resena" className="font-semibold text-[#7A271A]">
+                          ¿Borrar tu reseña? No se puede deshacer.
+                        </p>
+                        <div className="mt-2 flex gap-2">
+                          <button type="button" onClick={confirmarBorrado} className="rounded-lg bg-[#B42318] px-3 py-1.5 font-semibold text-white">
+                            Sí, borrar
+                          </button>
+                          <button type="button" onClick={() => setBorrando(null)} className="rounded-lg border border-[#C7C5DF] bg-white px-3 py-1.5 font-semibold">
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ),
+              )
             )}
             {hayMas && (
               <button

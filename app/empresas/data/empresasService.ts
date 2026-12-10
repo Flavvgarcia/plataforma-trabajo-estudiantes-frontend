@@ -10,6 +10,7 @@ import type {
   OpcionEmpresa,
   ResenaApi,
   ResenaVista,
+  Aclaracion,
 } from "./types";
 
 /**
@@ -81,6 +82,12 @@ function aResena(r: ResenaApi): ResenaVista {
     verificada: r.verificada,
     creadoEn: r.creado_en,
     esMia: r.es_mia,
+    calificaciones: {
+      clima_laboral: r.clima_laboral,
+      estabilidad: r.estabilidad,
+      crecimiento: r.crecimiento,
+      trato_proceso: r.trato_proceso,
+    },
   };
 }
 
@@ -190,5 +197,47 @@ export async function reportarResena(
   await apiFetch(`/resenas/${resenaId}/reportes`, {
     method: "POST",
     body: JSON.stringify({ categoria, detalle: detalle.trim() }),
+  });
+}
+
+// ----- Mis reseñas -----
+export async function editarResena(resenaId: string, datos: NuevaResena): Promise<void> {
+  const comentario = datos.comentario?.trim();
+  await apiFetch(`/resenas/${encodeURIComponent(resenaId)}`, {
+    method: "PUT",
+    body: JSON.stringify({ ...datos, comentario: comentario || null }),
+  });
+}
+
+export async function borrarResena(resenaId: string): Promise<void> {
+  await apiFetch(`/resenas/${encodeURIComponent(resenaId)}`, { method: "DELETE" });
+}
+
+/** Preguntas de moderación pendientes sobre mis reseñas (solo estudiantes). */
+export async function listarAclaraciones(signal?: AbortSignal): Promise<Aclaracion[]> {
+  const datos = await apiFetch<
+    Array<{
+      reporte_id: string;
+      resena_id: string;
+      empresa: string;
+      comentario: string | null;
+      aclaracion_pregunta: string;
+      aclaracion_respuesta: string | null;
+    }>
+  >("/resenas/aclaraciones", { signal });
+  return datos.map((a) => ({
+    reporteId: a.reporte_id,
+    resenaId: a.resena_id,
+    empresa: a.empresa,
+    comentario: a.comentario,
+    pregunta: a.aclaracion_pregunta,
+    respuesta: a.aclaracion_respuesta,
+  }));
+}
+
+export async function responderAclaracion(reporteId: string, respuesta: string): Promise<void> {
+  await apiFetch(`/resenas/aclaraciones/${encodeURIComponent(reporteId)}`, {
+    method: "POST",
+    body: JSON.stringify({ respuesta: respuesta.trim() }),
   });
 }

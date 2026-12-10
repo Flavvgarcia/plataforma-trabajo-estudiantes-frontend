@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import AclaracionesPendientes from "./AclaracionesPendientes";
 import EmpresaCard from "./EmpresaCard";
 import {
   POR_PAGINA_EMPRESAS,
@@ -99,6 +100,8 @@ export default function EmpresasListView() {
       <p className="mt-2 text-[15px] text-[#4A4A68]">
         Consulta las reseñas de empresas y comparte tu experiencia.
       </p>
+
+      <AclaracionesPendientes />
 
       <search aria-label="Filtrar empresas" className="mt-6 flex flex-wrap items-end gap-3">
         <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold text-[#12122B]">
