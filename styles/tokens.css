@@ -44,15 +44,21 @@
   --touch-min: 44px;
 }
 
-body {
-  margin: 0;
-  background: var(--color-fondo);
-  color: var(--color-tinta);
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 15px;
+/*
+ * Estilos base en la capa «base» de Tailwind: así las clases de utilidad (text-*, mt-*, font-*)
+ * pueden cambiarlos. Fuera de la capa, h1/h2/p ganaban siempre y se ignoraban esos tamaños y márgenes.
+ */
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 15px;
+  }
+  h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; margin: 0; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 22px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
 }
-h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; margin: 0; }
-h1 { font-size: 28px; }
-h2 { font-size: 22px; }
-h3 { font-size: 18px; }
-p { margin: 0; }
