@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function RegistroPage() {
   return (
     <AuthShell subtitle="Crea tu cuenta y da el siguiente paso">
-      <RegisterForm />
+      <Suspense fallback={null}>
+        <RegisterForm />
+      </Suspense>
     </AuthShell>
   );
 }

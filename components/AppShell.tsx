@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { cerrarSesion } from "@/components/auth/authService";
@@ -64,8 +64,19 @@ function formatSubtitle(rol?: string, correo?: string | null): string {
   return "Estudiante";
 }
 
-/** Menú lateral en escritorio (≥ 900 px) y barra inferior en móvil (solo estudiante). */
-export function AppShell({ variant = "estudiante", user, children }: Props) {
+/**
+ * Menú lateral en escritorio (≥ 900 px) y barra inferior en móvil (solo estudiante).
+ * Va dentro de Suspense porque lee la ruta y la sesión, que solo existen en el navegador.
+ */
+export function AppShell(props: Props) {
+  return (
+    <Suspense fallback={null}>
+      <AppShellInterno {...props} />
+    </Suspense>
+  );
+}
+
+function AppShellInterno({ variant = "estudiante", user, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const { estado, cuenta } = useGuardiaDeRol(ROL_POR_VARIANTE[variant]);
