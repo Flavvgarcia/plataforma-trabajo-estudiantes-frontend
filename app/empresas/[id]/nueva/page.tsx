@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FormularioEsqueleto as EsqueletoRuta } from "../../components/Esqueletos";
 import NuevaResenaView from "../../components/NuevaResenaView";
 
 async function NuevaContent({ params }: { params: Promise<{ id: string }> }) {
@@ -8,9 +9,7 @@ async function NuevaContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function NuevaResenaPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense
-      fallback={<div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10"><div className="h-8 w-64 animate-pulse rounded-lg bg-linea" /></div>}
-    >
+    <Suspense fallback={<EsqueletoRuta />}>
       <NuevaContent params={params} />
     </Suspense>
   );

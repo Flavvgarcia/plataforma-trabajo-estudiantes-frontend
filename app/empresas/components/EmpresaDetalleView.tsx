@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowLeft, Check } from "lucide-react";
-import Link from "next/link";
+import { Check, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import ReportarResenaModal from "@/components/empresa/resenas/ReportarResenaModal";
 import type { CategoriaReporte } from "@/components/empresa/resenas/types";
 import EmpresaResumen from "./EmpresaResumen";
+import { EmpresaDetalleEsqueleto, ResenaEsqueleto } from "./Esqueletos";
 import NuevaResenaForm from "./NuevaResenaForm";
 import ResenaCard from "./ResenaCard";
 import VerificacionModal from "./VerificacionModal";
@@ -26,9 +26,6 @@ interface Estado {
   datos: DetalleEmpresa | null | undefined;
   error: string;
 }
-
-const volver =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 export default function EmpresaDetalleView({ id }: { id: string }) {
   const [recargas, setRecargas] = useState(0);
@@ -104,35 +101,22 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
     }
   };
 
+  if (cargando && datos === undefined) return <EmpresaDetalleEsqueleto />;
+
   return (
-    <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <Link href="/empresas" className={volver}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        Empresas
-      </Link>
-
-      <h1 className="mt-2 text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-        Reseñas de empresa
-      </h1>
-
+    <div className="mx-auto w-full max-w-6xl py-2 lg:py-4">
       <p
         role="status"
         aria-live="polite"
-        className={aviso ? "mt-4 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}
+        className={aviso ? "mb-5 rounded-xl bg-tinte px-4 py-2 text-[14px] text-marca" : "sr-only"}
       >
         {aviso}
       </p>
 
-      {cargando && datos === undefined && (
-        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
-          Cargando empresa…
-        </p>
-      )}
-
       {!cargando && estado.error && (
         <div
           role="alert"
-          className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
         >
           <span>{estado.error}</span>
           <button
@@ -146,33 +130,32 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
       )}
 
       {!cargando && datos === null && (
-        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
+        <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
           Esta empresa no existe o ya no está activa.
         </p>
       )}
 
       {datos && (
-        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div className={`grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] ${cargando ? "opacity-60 transition-opacity" : ""}`}>
           <div className="flex flex-col gap-6">
             <EmpresaResumen empresa={datos.empresa} />
+          </div>
 
+          <div className="flex flex-col gap-4">
+            <h2 className="text-[18px]! font-bold text-tinta">
+              Reseñas <span className="font-normal text-pizarra">({datos.totalResenas})</span>
+            </h2>
             {datos.yaResenada ? (
-              <p className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-tinte px-4 text-center text-[15px] font-bold text-marca">
-                <Check size={18} aria-hidden="true" />
+              <p className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-tinte px-4 text-center text-[14px] font-bold text-marca">
+                <Check size={17} aria-hidden="true" />
                 Ya dejaste tu reseña de esta empresa
               </p>
             ) : (
               <VerificacionModal empresaId={datos.empresa.id} />
             )}
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <h2 className="text-xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-              Comentarios
-            </h2>
             {resenas.length === 0 ? (
-              <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
-                Aún no hay reseñas para esta empresa. ¡Sé el primero en opinar!
+              <p className="rounded-2xl border border-dashed border-linea bg-white p-6 text-center text-[15px] text-pizarra">
+                Aún no hay reseñas. Si pasaste por su proceso de selección o residencia, comparte tu experiencia.
               </p>
             ) : (
               resenas.map((resena) =>
@@ -216,13 +199,15 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
                 ),
               )
             )}
+            {cargandoMas ? <ResenaEsqueleto /> : null}
             {hayMas && (
               <button
                 type="button"
                 onClick={verMas}
                 disabled={cargandoMas}
-                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
               >
+                {cargandoMas ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : null}
                 {cargandoMas ? "Cargando…" : `Ver más reseñas (${POR_PAGINA_RESENAS} más)`}
               </button>
             )}

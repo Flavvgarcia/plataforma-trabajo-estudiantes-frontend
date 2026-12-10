@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import EmpresaDetalleView from "../components/EmpresaDetalleView";
+import { EmpresaDetalleEsqueleto as EsqueletoRuta } from "../components/Esqueletos";
 
 async function DetalleContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -8,9 +9,7 @@ async function DetalleContent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function EmpresaDetallePage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense
-      fallback={<div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10"><div className="h-8 w-64 animate-pulse rounded-lg bg-linea" /></div>}
-    >
+    <Suspense fallback={<EsqueletoRuta />}>
       <DetalleContent params={params} />
     </Suspense>
   );

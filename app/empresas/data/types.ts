@@ -100,6 +100,9 @@ export interface EmpresaVista {
   categorias: CategoriaRating[];
   vacantesVigentes?: number;
   descripcion?: string | null;
+  sitioWeb?: string | null;
+  /** Solo en el detalle: vacantes vigentes de la empresa. */
+  vacantes?: { id: string; titulo: string }[];
 }
 
 export interface ResenaVista {

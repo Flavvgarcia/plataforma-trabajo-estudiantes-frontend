@@ -1,57 +1,105 @@
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, Briefcase, ExternalLink, MapPin, Users } from "lucide-react";
+import Link from "next/link";
 import Stars from "./Stars";
 import RatingBar from "./RatingBar";
 import type { EmpresaVista } from "../data/types";
 
+function dominio(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 export default function EmpresaResumen({ empresa }: { empresa: EmpresaVista }) {
-  const lugar = [empresa.sector, empresa.ubicacion].filter(Boolean).join(" · ");
   const sinResenas = empresa.calificacion === null || empresa.totalResenas === 0;
+  const vacantes = empresa.vacantes ?? [];
 
   return (
-    <section className="rounded-2xl border border-linea bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-6">
-        <div>
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-            {empresa.nombre}
-            {empresa.verificada && (
-              <BadgeCheck size={22} className="shrink-0 text-[#15803D]" aria-label="Empresa verificada" />
-            )}
-          </h2>
-          {lugar && (
-            <p className="mt-1 flex items-center gap-1 text-[15px] text-pizarra">
-              <MapPin size={16} aria-hidden="true" className="shrink-0" />
-              {lugar}
-            </p>
-          )}
-        </div>
-        {!sinResenas && empresa.calificacion !== null && (
-          <div className="flex flex-col items-start sm:items-end">
-            <span className="text-5xl leading-none font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-              {empresa.calificacion.toFixed(1)}
-            </span>
-            <Stars rating={empresa.calificacion} size={20} className="mt-2" />
-            <span className="mt-2 text-[13px] text-pizarra">
-              {empresa.totalResenas === 1 ? "1 reseña publicada" : `${empresa.totalResenas} reseñas publicadas`}
-            </span>
-          </div>
+    <section aria-labelledby="empresa-nombre" className="rounded-3xl border border-linea bg-white p-6 sm:p-8">
+      <div className="flex items-start gap-4">
+        {empresa.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- el logo lo sirve el backend por el proxy
+          <img src={empresa.logoUrl} alt="" width={64} height={64} className="size-16 shrink-0 rounded-2xl border border-linea object-cover" />
+        ) : (
+          <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-2xl bg-tinte text-2xl font-bold text-marca">
+            {empresa.nombre.slice(0, 1).toUpperCase()}
+          </span>
         )}
+        <div className="min-w-0 flex-1">
+          <h1 id="empresa-nombre" className="flex flex-wrap items-center gap-2 text-[24px]! font-bold leading-tight tracking-tight text-tinta sm:text-[28px]!">
+            {empresa.nombre}
+            {empresa.verificada && <BadgeCheck size={22} className="shrink-0 text-[#15803D]" aria-label="Empresa verificada" />}
+          </h1>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13.5px] text-pizarra">
+            {empresa.sector ? <li>{empresa.sector}</li> : null}
+            {empresa.ubicacion ? (
+              <li className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" /> {empresa.ubicacion}</li>
+            ) : null}
+            {empresa.tamano ? (
+              <li className="inline-flex items-center gap-1"><Users size={14} aria-hidden="true" /> {empresa.tamano}</li>
+            ) : null}
+            {empresa.sitioWeb ? (
+              <li>
+                <a href={empresa.sitioWeb} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-marca hover:underline">
+                  {dominio(empresa.sitioWeb)} <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </div>
       </div>
 
-      {empresa.descripcion && <p className="mt-4 text-[15px] text-tinta">{empresa.descripcion}</p>}
+      {empresa.descripcion && <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-tinta">{empresa.descripcion}</p>}
 
       <hr className="my-6 border-linea" />
 
+      <h2 className="text-[16px]! font-bold">Calificación</h2>
       {sinResenas ? (
-        <p className="text-[15px] text-pizarra">
-          Esta empresa aún no tiene calificaciones. Cuando haya reseñas verás el promedio por categoría.
+        <p className="mt-2 text-[14px] text-pizarra">
+          Aún no tiene calificaciones. Cuando haya reseñas verás el promedio por categoría.
         </p>
       ) : (
-        <div className="flex flex-col gap-5">
-          {empresa.categorias.map((categoria) => (
-            <RatingBar key={categoria.label} label={categoria.label} value={categoria.value} />
-          ))}
-        </div>
+        <>
+          <div className="mt-3 flex items-center gap-4">
+            <span className="text-5xl leading-none font-bold text-tinta [font-family:var(--font-talented-grotesk),sans-serif]">
+              {empresa.calificacion!.toFixed(1)}
+            </span>
+            <div>
+              <Stars rating={empresa.calificacion!} size={20} />
+              <p className="mt-1 text-[13px] text-pizarra">
+                {empresa.totalResenas === 1 ? "1 reseña publicada" : `${empresa.totalResenas} reseñas publicadas`}
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-col gap-5">
+            {empresa.categorias.map((categoria) => (
+              <RatingBar key={categoria.label} label={categoria.label} value={categoria.value} />
+            ))}
+          </div>
+        </>
       )}
+
+      {vacantes.length > 0 ? (
+        <>
+          <hr className="my-6 border-linea" />
+          <h2 className="text-[16px]! font-bold">
+            Vacantes abiertas <span className="font-normal text-pizarra">({vacantes.length})</span>
+          </h2>
+          <ul className="mt-3 divide-y divide-linea rounded-2xl border border-linea">
+            {vacantes.slice(0, 5).map((v) => (
+              <li key={v.id}>
+                <Link href={`/vacantes/${v.id}`} className="flex items-center gap-3 px-4 py-3 text-[14px] font-semibold hover:bg-fondo first:rounded-t-2xl last:rounded-b-2xl">
+                  <Briefcase size={16} aria-hidden="true" className="shrink-0 text-marca" />
+                  <span className="min-w-0 flex-1 truncate">{v.titulo}</span>
+                  <span aria-hidden="true" className="text-marca">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </section>
   );
 }

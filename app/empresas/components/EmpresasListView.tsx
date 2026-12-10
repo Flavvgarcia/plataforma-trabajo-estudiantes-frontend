@@ -1,8 +1,10 @@
 "use client";
 
+import { Loader2, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import AclaracionesPendientes from "./AclaracionesPendientes";
 import EmpresaCard from "./EmpresaCard";
+import { EmpresaCardEsqueleto } from "./Esqueletos";
 import {
   POR_PAGINA_EMPRESAS,
   listarEmpresas,
@@ -17,14 +19,15 @@ const campo =
   "min-h-11 rounded-xl border border-[#C7C5DF] bg-white px-3 text-sm text-tinta focus-visible:border-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 interface Estado {
-  recarga: number;
+  /** Filtros y recarga con los que se obtuvieron estos datos. */
+  clave: string;
   datos: PaginaEmpresas | null;
   error: string;
 }
 
 export default function EmpresasListView() {
   const [recargas, setRecargas] = useState(0);
-  const [estado, setEstado] = useState<Estado>({ recarga: -1, datos: null, error: "" });
+  const [estado, setEstado] = useState<Estado>({ clave: "", datos: null, error: "" });
   const [mas, setMas] = useState<EmpresaVista[]>([]);
   const [pagina, setPagina] = useState(1);
   const [cargandoMas, setCargandoMas] = useState(false);
@@ -57,22 +60,25 @@ export default function EmpresasListView() {
     [qDiferida, sector, tamano, conVacantes],
   );
 
+  const clave = `${JSON.stringify(filtros)}#${recargas}`;
+
   useEffect(() => {
     const control = new AbortController();
     listarEmpresas(1, filtros, control.signal)
       .then((datos) => {
-        setEstado({ recarga: recargas, datos, error: "" });
+        setEstado({ clave, datos, error: "" });
         setMas([]);
         setPagina(1);
       })
       .catch((error: unknown) => {
         if (control.signal.aborted) return;
-        setEstado({ recarga: recargas, datos: null, error: mensajeError(error) });
+        setEstado({ clave, datos: null, error: mensajeError(error) });
       });
     return () => control.abort();
-  }, [recargas, filtros]);
+  }, [clave, filtros]);
 
-  const cargando = estado.recarga !== recargas || (!estado.datos && !estado.error);
+  const cargando = estado.clave !== clave;
+  const escribiendo = q !== qDiferida;
   const datos = estado.datos;
   const empresas = datos ? [...datos.empresas, ...mas] : [];
   const hayMas = Boolean(datos) && empresas.length < (datos?.total ?? 0);
@@ -93,11 +99,9 @@ export default function EmpresasListView() {
   };
 
   return (
-    <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <h1 className="text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-        Empresas
-      </h1>
-      <p className="mt-2 text-[15px] text-pizarra">
+    <div className="mx-auto w-full max-w-6xl py-2 lg:py-4">
+      <h1 className="text-[24px]! font-bold tracking-tight text-tinta sm:text-[28px]!">Empresas</h1>
+      <p className="mt-1 text-[14px] text-pizarra">
         Consulta las reseñas de empresas y comparte tu experiencia.
       </p>
 
@@ -106,13 +110,19 @@ export default function EmpresasListView() {
       <search aria-label="Filtrar empresas" className="mt-6 flex flex-wrap items-end gap-3">
         <label className="flex min-w-56 flex-1 flex-col gap-1 text-xs font-bold text-tinta">
           Buscar
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Nombre de la empresa"
-            className={campo}
-          />
+          <span className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pizarra" />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Nombre de la empresa"
+              className={`${campo} w-full pl-9 pr-9`}
+            />
+            {escribiendo || (cargando && datos) ? (
+              <Loader2 aria-hidden="true" className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-marca" />
+            ) : null}
+          </span>
         </label>
         {opciones.sectores.length > 0 && (
           <label className="flex flex-col gap-1 text-xs font-bold text-tinta">
@@ -173,16 +183,28 @@ export default function EmpresasListView() {
         {aviso}
       </p>
 
-      {cargando && !datos && (
-        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
-          Cargando empresas…
-        </p>
+      <p className="mt-5 min-h-5 px-1 text-[13px] text-pizarra" aria-live="polite">
+        {cargando || escribiendo ? (
+          <span className="sr-only">Buscando empresas…</span>
+        ) : datos ? (
+          <>
+            <strong className="text-tinta">{datos.total}</strong> {datos.total === 1 ? "empresa" : "empresas"}
+          </>
+        ) : null}
+      </p>
+
+      {cargando && (
+        <div aria-busy="true" className="mt-3 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <EmpresaCardEsqueleto key={i} />
+          ))}
+        </div>
       )}
 
       {!cargando && estado.error && (
         <div
           role="alert"
-          className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
+          className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
         >
           <span>{estado.error}</span>
           <button
@@ -195,28 +217,30 @@ export default function EmpresasListView() {
         </div>
       )}
 
-      {datos && empresas.length === 0 && (
-        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
+      {!cargando && datos && empresas.length === 0 && (
+        <p className="mt-3 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
           {hayFiltros ? "No hay empresas con esos filtros." : "Todavía no hay empresas registradas."}
         </p>
       )}
 
-      {empresas.length > 0 && (
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {!cargando && empresas.length > 0 && (
+        <div className="mt-3 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {empresas.map((empresa) => (
             <EmpresaCard key={empresa.id} empresa={empresa} />
           ))}
+          {cargandoMas ? [0, 1, 2].map((i) => <EmpresaCardEsqueleto key={`mas-${i}`} />) : null}
         </div>
       )}
 
-      {hayMas && (
+      {!cargando && hayMas && (
         <div className="mt-8 flex justify-center">
           <button
             type="button"
             onClick={verMas}
             disabled={cargandoMas}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
           >
+            {cargandoMas ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : null}
             {cargandoMas ? "Cargando…" : `Ver más empresas (${POR_PAGINA_EMPRESAS} más)`}
           </button>
         </div>

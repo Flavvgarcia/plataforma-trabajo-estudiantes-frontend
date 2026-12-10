@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FormularioEsqueleto } from "./Esqueletos";
 import NuevaResenaForm from "./NuevaResenaForm";
 import { mensajeError, obtenerDetalleEmpresa, type DetalleEmpresa } from "../data/empresasService";
 
@@ -11,9 +10,6 @@ interface Estado {
   datos: DetalleEmpresa | null;
   error: string;
 }
-
-const volver =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
 
 export default function NuevaResenaView({ id }: { id: string }) {
   const [estado, setEstado] = useState<Estado>({ cargado: false, datos: null, error: "" });
@@ -32,24 +28,20 @@ export default function NuevaResenaView({ id }: { id: string }) {
   const { cargado, datos, error } = estado;
 
   return (
-    <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <Link href={`/empresas/${id}`} className={volver}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        {datos?.empresa.nombre ?? "Empresa"}
-      </Link>
-
-      <h1 className="mt-2 text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-        Reseñar empresa
+    <div className="mx-auto w-full max-w-2xl py-2 lg:py-4">
+      <h1 className="text-[24px]! font-bold tracking-tight text-tinta sm:text-[28px]!">
+        {cargado ? (datos ? `Reseñar ${datos.empresa.nombre}` : "Reseñar empresa") : <span aria-hidden="true" className="esqueleto inline-block h-7 w-64 max-w-full rounded-lg align-middle" />}
       </h1>
-      <p className="mt-2 text-[15px] text-pizarra">
+      <p className="mt-1 text-[14px] text-pizarra">
         Comparte tu experiencia para ayudar a otros estudiantes.
       </p>
 
-      <div className="mt-8 max-w-2xl">
+      <div className="mt-6">
         {!cargado && (
-          <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
-            Cargando…
-          </p>
+          <>
+            <span className="sr-only" role="status">Cargando…</span>
+            <FormularioEsqueleto />
+          </>
         )}
         {cargado && error && (
           <p role="alert" className="rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]">

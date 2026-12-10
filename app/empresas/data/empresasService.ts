@@ -70,6 +70,8 @@ function aEmpresa(e: EmpresaApi | EmpresaDetalleApi): EmpresaVista {
     categorias: CATEGORIAS.map(({ clave, label }) => ({ label, value: e.promedios[clave] ?? 0 })),
     vacantesVigentes: e.vacantes_vigentes,
     descripcion: "descripcion" in e ? e.descripcion : undefined,
+    sitioWeb: e.sitio_web,
+    vacantes: "vacantes" in e ? e.vacantes : undefined,
   };
 }
 

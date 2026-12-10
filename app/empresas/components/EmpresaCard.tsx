@@ -30,7 +30,7 @@ export default function EmpresaCard({ empresa }: { empresa: EmpresaVista }) {
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-1.5 text-lg font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif] group-hover:text-marca">
+          <h2 className="flex items-center gap-1.5 text-[17px]! font-bold leading-snug text-tinta [font-family:var(--font-body)] group-hover:text-marca">
             {empresa.nombre}
             {empresa.verificada && (
               <BadgeCheck size={18} className="shrink-0 text-[#15803D]" aria-label="Empresa verificada" />
