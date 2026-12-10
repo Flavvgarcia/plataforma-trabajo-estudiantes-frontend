@@ -211,10 +211,10 @@ export function LoginForm() {
               {apiError.code === "NOT_REGISTERED" ? (
                 <p className="mt-1">
                   <Link
-                    href="/registro"
+                    href={MODO_AUTH === "neon" ? "/registro/completar" : "/registro"}
                     className="font-bold text-[#3730A3] underline"
                   >
-                    Ir a crear cuenta
+                    {MODO_AUTH === "neon" ? "Completar mi registro" : "Ir a crear cuenta"}
                   </Link>
                 </p>
               ) : null}

@@ -19,7 +19,7 @@ export function GoogleCallback() {
       .then((resultado) => {
         if (!vigente) return;
         if (!resultado) {
-          setError("Tu cuenta de Google todavía no está registrada en Talented. Crea tu cuenta primero.");
+          router.replace("/registro/completar?via=google");
           return;
         }
         router.replace(destinoInterno ?? resultado.redirectTo);

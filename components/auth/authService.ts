@@ -27,10 +27,14 @@ export interface RegisterPayload {
   companyName?: string;
   institution?: string;
   career?: string;
+  /** AAAA-MM-DD, solo estudiantes. */
+  birthDate?: string;
   email: string;
   password: string;
   acceptedPrivacyNotice: boolean;
   provider?: AuthProvider;
+  /** La cuenta ya existe en Neon Auth (solo faltan los datos de Talented). */
+  neonAccountExists?: boolean;
 }
 
 export interface BackendAccount {
@@ -431,7 +435,7 @@ export async function submitRegister(
   }
 
   const fullName = payload.fullName.trim();
-  if (MODO_AUTH === "neon" && payload.provider !== "google") {
+  if (MODO_AUTH === "neon" && !payload.neonAccountExists) {
     try {
       await llamarNeon(() =>
         authClient.signUp.email({
@@ -457,6 +461,7 @@ export async function submitRegister(
             institucion: (payload.institution ?? "").trim(),
             carrera: (payload.career ?? "").trim(),
             es_egresado: false,
+            fecha_nacimiento: payload.birthDate || null,
           },
         }
       : {

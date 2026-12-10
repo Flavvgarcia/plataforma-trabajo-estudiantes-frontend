@@ -49,7 +49,7 @@ Con `NEXT_PUBLIC_AUTH_MODO=neon` se usa **Neon Auth** (Better Auth administrado 
 
 1. El formulario llama a Neon Auth por `/api/auth/*` (`app/api/auth/[...path]/route.ts`), del mismo dominio de la app, así que la cookie de sesión no es de terceros.
 2. Con la sesión iniciada se pide el JWT a Neon Auth y se manda al backend como `Authorization: Bearer <jwt>`. El backend lo valida con las llaves públicas (JWKS) de la misma rama.
-3. Si la cuenta todavía no está registrada en Talented (`/yo` responde `registrado: false`), se pide registrarse.
+3. Si la cuenta existe en Neon Auth pero todavía no en Talented (por ejemplo, la primera vez que entra con Google), se manda a `/registro/completar` para elegir tipo de cuenta y llenar sus datos; el correo y el nombre vienen de Google.
 4. El JWT dura unos 15 minutos; la app lo renueva cada 4 minutos mientras está abierta.
 
 Google usa las credenciales compartidas de Neon Auth; `localhost` ya está permitido. Para producción hay que agregar el dominio en Neon Auth (*trusted domains*).
