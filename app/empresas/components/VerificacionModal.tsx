@@ -20,7 +20,7 @@ export default function VerificacionModal({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-marca text-base font-bold text-white transition-colors hover:bg-[#2E2888] ${focusRing}`}
+        className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-marca text-[15px] font-bold text-white transition-colors hover:bg-marca-oscuro ${focusRing}`}
       >
         <SquarePen size={18} aria-hidden="true" />
         Dejar reseña

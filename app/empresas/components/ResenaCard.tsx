@@ -1,9 +1,9 @@
-import { BadgeCheck, Flag } from "lucide-react";
+import { BadgeCheck, Flag, Pencil, Trash2 } from "lucide-react";
 import Stars from "./Stars";
 import type { ResenaVista } from "../data/types";
 
 const fecha = new Intl.DateTimeFormat("es-MX", {
-  day: "2-digit",
+  day: "numeric",
   month: "short",
   year: "numeric",
   timeZone: "America/Mexico_City",
@@ -17,67 +17,59 @@ type ResenaCardProps = {
   onBorrar?: () => void;
 };
 
+const accion =
+  "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca";
+
 export default function ResenaCard({ resena, reportada, onReportar, onEditar, onBorrar }: ResenaCardProps) {
   return (
-    <article className="rounded-2xl border border-linea bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
-        <Stars rating={resena.rating} size={18} />
+    <article className="rounded-2xl border border-linea bg-white p-5">
+      <div className="flex items-center gap-2">
+        <Stars rating={resena.rating} size={14} />
+        <span className="text-[13px] font-bold tabular-nums text-tinta">{resena.rating.toFixed(1)}</span>
         {resena.esMia && (
-          <span className="rounded-full bg-tinte px-3 py-1 text-[13px] font-bold text-marca">Tu reseña</span>
+          <span className="ml-auto rounded-full bg-tinte px-2.5 py-0.5 text-[12px] font-bold text-marca">Tu reseña</span>
         )}
       </div>
-      <p className="mt-2 text-[13px] text-pizarra">
-        {resena.autor}
-        {resena.creadoEn && ` · ${fecha.format(new Date(resena.creadoEn))}`}
+      <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-pizarra">
+        <span>{resena.autor}</span>
+        {resena.creadoEn && <span>· {fecha.format(new Date(resena.creadoEn))}</span>}
+        {resena.verificada && (
+          <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
+            · <BadgeCheck size={13} aria-hidden="true" /> Verificada
+          </span>
+        )}
       </p>
       {resena.comentario ? (
-        <p className="mt-3 text-[15px] text-tinta">{resena.comentario}</p>
+        <p className="mt-2.5 whitespace-pre-line text-[14.5px] leading-relaxed text-tinta">{resena.comentario}</p>
       ) : (
-        <p className="mt-3 text-[15px] italic text-pizarra">Sin comentario, solo calificación.</p>
+        <p className="mt-2.5 text-[14px] italic text-pizarra">Sin comentario, solo calificación.</p>
       )}
-      <div className="mt-4 flex items-center justify-between">
-        {resena.verificada ? (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#15803D]">
-            <BadgeCheck size={16} aria-hidden="true" />
-            Reseña verificada
-          </span>
-        ) : (
-          <span />
-        )}
-        {resena.esMia && (onEditar || onBorrar) && (
-          <div className="flex gap-1">
-            {onEditar && (
-              <button
-                type="button"
-                onClick={onEditar}
-                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-marca hover:underline"
-              >
-                Editar
-              </button>
-            )}
-            {onBorrar && (
-              <button
-                type="button"
-                onClick={onBorrar}
-                className="inline-flex min-h-11 items-center rounded-lg px-2 text-[13px] font-bold text-[#B42318] hover:underline"
-              >
-                Borrar
-              </button>
-            )}
-          </div>
-        )}
-        {!resena.esMia && (
-          <button
-            type="button"
-            onClick={onReportar}
-            disabled={reportada}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[13px] font-bold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca disabled:cursor-not-allowed disabled:text-[#8C8AA8] disabled:no-underline"
-          >
-            <Flag size={14} aria-hidden="true" />
-            {reportada ? "Reportada" : "Reportar"}
-          </button>
-        )}
-      </div>
+
+      {(resena.esMia && (onEditar || onBorrar)) || !resena.esMia ? (
+        <div className="-mb-1.5 -mr-2.5 mt-2 flex justify-end gap-1">
+          {resena.esMia && onEditar && (
+            <button type="button" onClick={onEditar} className={`${accion} text-marca hover:bg-tinte`}>
+              <Pencil size={13} aria-hidden="true" /> Editar
+            </button>
+          )}
+          {resena.esMia && onBorrar && (
+            <button type="button" onClick={onBorrar} className={`${accion} text-[#B42318] hover:bg-[#FEF3F2]`}>
+              <Trash2 size={13} aria-hidden="true" /> Borrar
+            </button>
+          )}
+          {!resena.esMia && (
+            <button
+              type="button"
+              onClick={onReportar}
+              disabled={reportada}
+              className={`${accion} text-pizarra hover:bg-fondo hover:text-marca disabled:cursor-not-allowed disabled:text-[#8C8AA8] disabled:hover:bg-transparent`}
+            >
+              <Flag size={13} aria-hidden="true" />
+              {reportada ? "Reportada" : "Reportar"}
+            </button>
+          )}
+        </div>
+      ) : null}
     </article>
   );
 }

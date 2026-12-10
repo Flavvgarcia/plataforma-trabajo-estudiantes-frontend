@@ -65,7 +65,7 @@ export default function NuevaResenaForm({ empresa, editando, onGuardada, onCance
         <div className="mx-auto grid size-14 place-items-center rounded-full bg-tinte text-marca">
           <Check size={28} strokeWidth={2.5} aria-hidden="true" />
         </div>
-        <h2 className="mt-4 text-xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+        <h2 className="mt-4 text-[20px]! font-bold text-tinta">
           ¡Reseña publicada!
         </h2>
         <p className="mt-2 text-[15px] text-pizarra">
@@ -74,7 +74,7 @@ export default function NuevaResenaForm({ empresa, editando, onGuardada, onCance
         <div className="mt-6 flex justify-center">
           <Link
             href={`/empresas/${empresa.id}`}
-            className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-bold text-white transition-colors hover:bg-[#2E2888] ${focusRing}`}
+            className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-marca px-5 text-sm font-bold text-white transition-colors hover:bg-marca-oscuro ${focusRing}`}
           >
             Volver a {empresa.nombre}
           </Link>
@@ -86,17 +86,21 @@ export default function NuevaResenaForm({ empresa, editando, onGuardada, onCance
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-6 rounded-2xl border border-linea bg-white p-6 sm:p-8"
+      className="flex flex-col gap-5 rounded-2xl border border-linea bg-white p-5 sm:p-6"
     >
-      <div className="flex items-center justify-between gap-4 rounded-xl bg-tinte px-4 py-3">
-        <div>
-          <p className="text-sm font-bold text-tinta">{empresa.nombre}</p>
-          {lugar && <p className="text-[13px] text-pizarra">{lugar}</p>}
+      {editando ? (
+        <p className="text-[15px] font-bold text-tinta">Editar tu reseña</p>
+      ) : (
+        <div className="flex items-center justify-between gap-4 rounded-xl bg-tinte px-4 py-3">
+          <div>
+            <p className="text-sm font-bold text-tinta">{empresa.nombre}</p>
+            {lugar && <p className="text-[13px] text-pizarra">{lugar}</p>}
+          </div>
+          <span className="text-xs font-bold tracking-wide text-marca uppercase">Empresa</span>
         </div>
-        <span className="text-xs font-bold tracking-wide text-marca uppercase">Empresa</span>
-      </div>
+      )}
 
-      <fieldset className="flex flex-col gap-2" disabled={enviando}>
+      <fieldset className="flex flex-col gap-0.5" disabled={enviando}>
         <legend className="mb-2 text-sm font-bold text-tinta">Califica del 1 al 5</legend>
         {CATEGORIAS.map(({ clave, label }) => (
           <StarPicker
@@ -109,7 +113,7 @@ export default function NuevaResenaForm({ empresa, editando, onGuardada, onCance
       </fieldset>
 
       <div className="flex items-center justify-between gap-4" aria-live="polite">
-        <span className="text-[15px] font-bold text-tinta">Calificación general</span>
+        <span className="text-[14px] font-bold text-tinta">Calificación general</span>
         {completas ? (
           <span className="flex items-center gap-2">
             <Stars rating={general} size={18} />
@@ -154,7 +158,7 @@ export default function NuevaResenaForm({ empresa, editando, onGuardada, onCance
       <button
         type="submit"
         disabled={enviando}
-        className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca text-base font-bold text-white transition-colors hover:bg-[#2E2888] disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-marca text-[15px] font-bold text-white transition-colors hover:bg-marca-oscuro disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
       >
         <Send size={18} aria-hidden="true" />
         {enviando ? "Guardando…" : editando ? "Guardar cambios" : "Publicar reseña"}

@@ -14,7 +14,7 @@ export default function StarPicker({ label, value, onChange }: StarPickerProps) 
 
   return (
     <div className="flex items-center justify-between gap-4">
-      <span className="text-[15px] text-tinta">{label}</span>
+      <span className="text-[14px] text-tinta">{label}</span>
       <div className="flex items-center" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((star) => {
           const active = star <= (hover || value);
@@ -27,12 +27,12 @@ export default function StarPicker({ label, value, onChange }: StarPickerProps) 
               onMouseEnter={() => setHover(star)}
               aria-label={`${label}: ${star} de 5 estrellas`}
               aria-pressed={star === value}
-              className={`grid size-11 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-marca ${
+              className={`grid size-10 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-marca ${
                 active ? "text-[#B45309]" : "text-[#8C8AA8] hover:text-[#B45309]"
               }`}
             >
               <Star
-                size={22}
+                size={20}
                 fill={active ? "currentColor" : "none"}
                 strokeWidth={1.75}
                 aria-hidden="true"
