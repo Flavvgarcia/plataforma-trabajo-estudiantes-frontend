@@ -176,7 +176,20 @@ export function MisInsigniasView() {
                 {currentInsignia.codigoVerificacion ? (
                   <div>
                     <dt>Código de verificación</dt>
-                    <dd>{currentInsignia.codigoVerificacion}</dd>
+                    <dd>
+                      {currentInsignia.visibilidad === "publica" ? (
+                        <a
+                          href={`/verificar/${currentInsignia.codigoVerificacion}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline"
+                        >
+                          {currentInsignia.codigoVerificacion}
+                        </a>
+                      ) : (
+                        currentInsignia.codigoVerificacion
+                      )}
+                    </dd>
                   </div>
                 ) : null}
               </dl>

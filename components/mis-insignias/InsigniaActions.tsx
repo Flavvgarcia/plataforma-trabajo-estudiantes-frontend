@@ -29,7 +29,7 @@ export function InsigniaActions({
           <strong>{isPublic ? "Insignia pública" : "Insignia privada"}</strong>
           <p>
             {isPublic
-              ? "Cualquiera con el código puede verificarla."
+              ? "Cualquiera con el código puede verificarla en la página /verificar de Talented."
               : "La verificación pública está desactivada."}
           </p>
         </div>
