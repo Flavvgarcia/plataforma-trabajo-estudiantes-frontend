@@ -24,6 +24,18 @@ export interface SesionGuardada {
 
 export const LLAVE_TOKEN = "talented_access_token";
 export const LLAVE_SESION = "talented_session";
+/** Evento que avisa a la misma pestaña que la sesión cambió (`storage` solo avisa a otras pestañas). */
+export const EVENTO_SESION = "talented-sesion";
+
+function avisarCambio(): void {
+  window.dispatchEvent(new Event(EVENTO_SESION));
+}
+
+export const INICIO_POR_ROL: Record<RolBackend, string> = {
+  estudiante: "/inicio",
+  reclutador: "/empresa/inicio",
+  administrador: "/admin/inicio",
+};
 
 export function obtenerToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -49,6 +61,7 @@ export function guardarSesion(sesion: SesionGuardada): void {
   try {
     window.localStorage.setItem(LLAVE_TOKEN, sesion.accessToken);
     window.localStorage.setItem(LLAVE_SESION, JSON.stringify(sesion));
+    avisarCambio();
   } catch {
     // Cuota llena o modo privado: la sesión dura solo esta pestaña.
   }
@@ -59,6 +72,7 @@ export function borrarSesion(): void {
   try {
     window.localStorage.removeItem(LLAVE_TOKEN);
     window.localStorage.removeItem(LLAVE_SESION);
+    avisarCambio();
   } catch {
     // Ignorar errores del almacenamiento del navegador.
   }

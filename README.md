@@ -40,6 +40,16 @@ En el código se usa el cliente de `lib/api`:
 - `apiFetch(ruta)` regresa la respuesta sin procesar (para PDF e imágenes).
 - `obtenerToken()`, `obtenerSesion()`, `guardarSesion()` y `borrarSesion()` son el único acceso a la sesión guardada en el navegador.
 
+## Sesión y permisos
+
+Cada sección (`/inicio`, `/vacantes`, `/empresa/...`, `/admin/...`) pasa por `AppShell`, que usa `useGuardiaDeRol` (`lib/api/useSesion.ts`):
+
+- Sin sesión, manda a `/login?siguiente=<ruta>` y, al iniciar sesión, regresa a esa ruta.
+- Con otro rol (por ejemplo, un estudiante que abre `/admin`), manda al inicio de su rol.
+- Al entrar confirma la cuenta con `GET /cuenta`; si el token expiró o la cuenta está suspendida, cierra la sesión.
+
+El backend vuelve a validar el rol en cada endpoint, así que esta protección es de experiencia de usuario, no la única barrera.
+
 ## Roles y pantallas
 
 | Rol | Pantallas |

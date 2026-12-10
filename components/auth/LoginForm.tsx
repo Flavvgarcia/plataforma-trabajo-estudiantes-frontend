@@ -21,6 +21,13 @@ import {
 
 const NEON_AUTH_URL = (process.env.NEXT_PUBLIC_NEON_AUTH_URL ?? "").trim();
 
+/** Regresa a la página que pidió iniciar sesión (`?siguiente=`), solo si es una ruta interna. */
+function destinoTrasLogin(porDefecto: string): string {
+  const siguiente = new URLSearchParams(window.location.search).get("siguiente");
+  if (siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//")) return siguiente;
+  return porDefecto;
+}
+
 export function LoginForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -66,7 +73,7 @@ export function LoginForm() {
         email: email.trim(),
         password,
       });
-      router.push(result.redirectTo);
+      router.push(destinoTrasLogin(result.redirectTo));
     } catch (error) {
       if (error instanceof AuthServiceError) {
         setApiError({ message: error.message, code: error.code });

@@ -6,10 +6,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AppShell
-      variant="admin"
-      user={{ name: "Administrador", role: "Admin" }}
-    >
+    <AppShell variant="admin">
       {children}
     </AppShell>
   );

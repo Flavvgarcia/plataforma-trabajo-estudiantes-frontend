@@ -1,16 +1,11 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  clearStoredSession,
-  fetchCurrentAccount,
-  fetchIdentity,
-  getStoredAccessToken,
-  getStoredSession,
-} from "@/components/auth/authService";
+import { borrarSesion, type RolBackend } from "@/lib/api/sesion";
+import { useGuardiaDeRol } from "@/lib/api/useSesion";
 import { BottomNav } from "./BottomNav";
 import { Sidebar, type SidebarVariant } from "./Sidebar";
 import s from "./AppShell.module.css";
@@ -47,6 +42,12 @@ const HOME_BY_VARIANT: Record<SidebarVariant, string> = {
   admin: "/admin/inicio",
 };
 
+const ROL_POR_VARIANTE: Record<SidebarVariant, RolBackend> = {
+  estudiante: "estudiante",
+  empresa: "reclutador",
+  admin: "administrador",
+};
+
 const ROLE_LABEL_BY_VARIANT: Record<SidebarVariant, string> = {
   estudiante: "Estudiante",
   empresa: "Empresa",
@@ -79,85 +80,19 @@ function formatSubtitle(rol?: string, correo?: string | null): string {
 export function AppShell({ variant = "estudiante", user, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const [studentUser, setStudentUser] = useState<SidebarUser | undefined>(
-    undefined,
-  );
+  const { estado, cuenta } = useGuardiaDeRol(ROL_POR_VARIANTE[variant]);
 
-  useEffect(() => {
-    if (variant !== "estudiante") return;
-
-    let active = true;
-
-    const stored = getStoredSession();
-    if (stored?.cuenta) {
-      const displayName =
-        stored.cuenta.nombre?.trim() ||
-        stored.cuenta.correo.split("@")[0] ||
-        "Estudiante";
-
-      setStudentUser({
-        name: displayName,
-        role: formatSubtitle(stored.cuenta.rol, stored.cuenta.correo),
-        initials: getInitials(displayName),
-      });
-    }
-
-    const token = stored?.accessToken || getStoredAccessToken();
-    if (!token) return;
-
-    async function syncAccount(accessToken: string) {
-      try {
-        const account = await fetchCurrentAccount(accessToken);
-        if (!active) return;
-
-        const displayName =
-          account.nombre?.trim() ||
-          account.correo.split("@")[0] ||
-          "Estudiante";
-
-        setStudentUser({
-          name: displayName,
-          role: formatSubtitle(account.rol, account.correo),
-          initials: getInitials(displayName),
-        });
-      } catch {
-        try {
-          const identity = await fetchIdentity(accessToken);
-          if (!active) return;
-
-          const rawName =
-            identity.cuenta?.nombre ?? identity.token.nombre ?? "";
-          const rawEmail =
-            identity.cuenta?.correo ?? identity.token.correo ?? "";
-          const displayName =
-            rawName.trim() ||
-            (rawEmail ? rawEmail.split("@")[0] : "") ||
-            "Estudiante";
-
-          setStudentUser({
-            name: displayName,
-            role: formatSubtitle(identity.cuenta?.rol, rawEmail),
-            initials: getInitials(displayName),
-          });
-        } catch {
-          // Conservar datos de localStorage si falla la red
-        }
-      }
-    }
-
-    syncAccount(token);
-
-    return () => {
-      active = false;
-    };
-  }, [variant]);
-
-  const fallbackUser = user
+  const nombreCuenta =
+    cuenta?.nombre?.trim() || cuenta?.correo.split("@")[0] || ROLE_LABEL_BY_VARIANT[variant];
+  const resolvedUser: SidebarUser | undefined = user
     ? { ...user, initials: user.initials ?? getInitials(user.name) }
-    : undefined;
-
-  const resolvedUser =
-    variant === "estudiante" ? (studentUser ?? fallbackUser) : fallbackUser;
+    : cuenta
+      ? {
+          name: nombreCuenta,
+          role: formatSubtitle(cuenta.rol, cuenta.correo),
+          initials: getInitials(nombreCuenta),
+        }
+      : undefined;
 
   const homeRoute = HOME_BY_VARIANT[variant] ?? "/inicio";
   const showBackButton = Boolean(pathname && pathname !== homeRoute);
@@ -173,8 +108,13 @@ export function AppShell({ variant = "estudiante", user, children }: Props) {
   }
 
   function handleLogout() {
-    clearStoredSession();
+    borrarSesion();
     router.push("/login");
+  }
+
+  if (estado !== "permitido") {
+    // Mientras se confirma la sesión no se muestra nada de la sección.
+    return <div className={`${spaceGrotesk.variable} ${inter.variable} ${s.shell}`} aria-busy="true" />;
   }
 
   return (
