@@ -6,11 +6,6 @@ export type TipoFuente = 'directa' | 'api' | 'enlace' | 'convenio' | 'prueba';
 export type CategoriaHabilidad = 'tecnica' | 'blanda' | 'herramienta' | 'idioma';
 export type EstadoGap = 'abierto' | 'cerrado' | 'disputado';
 
-export type MotivoReporteGap =
-  | 'marcado_incorrecto'
-  | 'aportar_evidencia'
-  | 'error_ia';
-
 export interface HabilidadCoincidente {
   habilidad_id: string;
   nombre: string;
@@ -63,14 +58,6 @@ export interface VacanteConCoincidencia {
     habilidades_coincidentes: HabilidadCoincidente[];
     gaps: GapItem[];
   };
-}
-
-export interface ReporteGapPayload {
-  gapIds: string[];
-  motivo: MotivoReporteGap;
-  enlaceEvidencia: string;
-  archivoNombre: string | null;
-  comentario: string;
 }
 
 export const MODALIDAD_LABELS: Record<Modalidad, string> = {

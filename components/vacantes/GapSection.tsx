@@ -67,9 +67,9 @@ export function GapSection({
             onClick={onOpenReport}
             className="inline-flex min-h-10 items-center justify-center rounded-full border border-marca bg-white px-4 text-xs font-semibold text-marca transition hover:bg-tinte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca sm:text-sm"
           >
-            <span className="sm:hidden">Reportar</span>
+            <span className="sm:hidden">No aplica</span>
             <span className="hidden sm:inline">
-              Reportar / Aportar evidencia
+              ¿Alguna no aplica?
             </span>
           </button>
           ) : null}

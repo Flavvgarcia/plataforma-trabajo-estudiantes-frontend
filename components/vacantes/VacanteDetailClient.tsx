@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, CalendarDays, Clock, FileText, GraduationCap, MapPin } from 'lucide-react';
 import { CircularMatchBadge } from './CircularMatchBadge';
 import { GapSection } from './GapSection';
-import { ReportarGapDrawer } from './ReportarGapDrawer';
+import { MarcarBrechasModal } from './MarcarBrechasModal';
 import {
   fetchVacanteById,
   marcarBrechaIncorrecta,
@@ -15,7 +15,6 @@ import {
   MODALIDAD_LABELS,
   TIPO_VACANTE_LABELS,
   type GapItem,
-  type ReporteGapPayload,
   type VacanteConCoincidencia,
 } from './data/types';
 
@@ -112,34 +111,23 @@ export function VacanteDetailClient({
   const cursoHref = cursoSugerido ? `/mis-cursos?curso=${encodeURIComponent(cursoSugerido.id_externo)}` : '/mis-cursos';
   const esDirecta = vacante.fuente.tipo === 'directa';
 
-  const handleSubmitReport = async (payload: ReporteGapPayload) => {
-    await Promise.all(
-      payload.gapIds.map((gapId) => marcarBrechaIncorrecta(gapId, true))
-    );
+  const guardarBrechas = async (cambios: { id: string; incorrecta: boolean }[]) => {
+    const resultados = await Promise.all(cambios.map((c) => marcarBrechaIncorrecta(c.id, c.incorrecta)));
+    const hechos = resultados.filter((r): r is NonNullable<typeof r> => r !== null);
+    if (hechos.length === 0) throw new Error('No se pudo guardar. Intenta de nuevo.');
+    const porId = new Map(hechos.map((r) => [r.id, r]));
     setGaps((prev) =>
-      prev.map((gap) =>
-        payload.gapIds.includes(gap.id)
-          ? {
-              ...gap,
-              estado: 'disputado',
-              marcado_incorrecto:
-                payload.motivo === 'marcado_incorrecto'
-                  ? true
-                  : gap.marcado_incorrecto,
-              evidencia:
-                payload.enlaceEvidencia ||
-                payload.archivoNombre ||
-                payload.comentario ||
-                gap.evidencia,
-            }
-          : gap
-      )
+      prev.map((gap) => {
+        const r = porId.get(gap.id);
+        return r ? { ...gap, estado: r.estado, marcado_incorrecto: r.marcado_incorrecto } : gap;
+      })
     );
     setIsReportOpen(false);
+    const fallidos = cambios.length - hechos.length;
     setStatusMessage(
-      payload.gapIds.length === 1
-        ? 'Listo: marcamos ese gap como «en revisión».'
-        : `Listo: marcamos ${payload.gapIds.length} gaps como «en revisión».`
+      fallidos
+        ? `Se guardaron ${hechos.length} cambios; ${fallidos} no se pudieron guardar.`
+        : 'Listo: actualizamos las brechas que no aplican.'
     );
   };
 
@@ -263,18 +251,18 @@ export function VacanteDetailClient({
 
             {gaps.length > 0 ? (
               <div className="rounded-xl border border-[#D99B52] bg-[#FEF6EB] p-4 text-xs leading-relaxed text-tinta">
-                <strong className="font-bold">Calculado automáticamente.</strong> Si una brecha no es correcta (por ejemplo, sí tienes esa habilidad), usa «Reportar» en «Lo que te falta».
+                <strong className="font-bold">Calculado automáticamente.</strong> Si una brecha no aplica (por ejemplo, sí tienes esa habilidad), usa «¿Alguna no aplica?» en «Lo que te falta».
               </div>
             ) : null}
           </aside>
         </div>
       </div>
 
-      <ReportarGapDrawer
-        isOpen={isReportOpen}
+      <MarcarBrechasModal
+        abierto={isReportOpen}
         gaps={gaps}
-        onClose={() => setIsReportOpen(false)}
-        onSubmitReport={handleSubmitReport}
+        onCerrar={() => setIsReportOpen(false)}
+        onGuardar={guardarBrechas}
       />
     </div>
   );
