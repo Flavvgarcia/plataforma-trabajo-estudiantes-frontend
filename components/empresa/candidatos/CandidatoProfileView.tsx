@@ -3,7 +3,8 @@
 import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { porReciente, rangoFechas } from "@/components/mi-perfil/ui";
 import { statusLabels, statusStyles } from "./CandidatosView";
 import { cambiarSeguimiento, iniciales, verCandidato, type EstadoSeguimiento, type PerfilCandidato } from "./candidatosService";
 
@@ -15,6 +16,60 @@ function periodo(inicio: string | null, fin: string | null, enCurso = false): st
     d ? new Date(d).toLocaleDateString("es-MX", { month: "short", year: "numeric", timeZone: "UTC" }) : "";
   if (!inicio) return "";
   return `${f(inicio)} – ${enCurso || !fin ? "actual" : f(fin)}`;
+}
+
+/** Muestra los primeros elementos y un botón para ver el resto. */
+function ListaCorta<T>({ items, visibles = 3, nombre, render }: { items: T[]; visibles?: number; nombre: string; render: (item: T) => ReactNode }) {
+  const [todo, setTodo] = useState(false);
+  const mostrados = todo ? items : items.slice(0, visibles);
+  return (
+    <>
+      <ul className="grid gap-3.5">{mostrados.map(render)}</ul>
+      {items.length > visibles ? (
+        <button type="button" onClick={() => setTodo((v) => !v)} aria-expanded={todo} className="mt-3 text-[13px] font-bold text-marca hover:underline">
+          {todo ? "Mostrar menos" : `Mostrar ${items.length - visibles} ${nombre} más`}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+/** Texto largo recortado a tres líneas con «Ver más». */
+function Recortado({ texto, lineas = "line-clamp-3" }: { texto: string; lineas?: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const largo = texto.length > 180;
+  return (
+    <>
+      <p className={`whitespace-pre-line text-pizarra ${largo && !abierto ? lineas : ""}`}>{texto}</p>
+      {largo ? (
+        <button type="button" onClick={() => setAbierto((v) => !v)} className="mt-0.5 text-[12.5px] font-bold text-marca hover:underline">
+          {abierto ? "Ver menos" : "Ver más"}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+const CHIPS_VISIBLES = 12;
+
+function Chips({ habilidades }: { habilidades: { nombre: string; nivel_texto?: string | null }[] }) {
+  const [todas, setTodas] = useState(false);
+  const mostradas = todas ? habilidades : habilidades.slice(0, CHIPS_VISIBLES);
+  return (
+    <>
+      {mostradas.map((h) => (
+        <span key={h.nombre} className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
+          {h.nombre}
+          {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
+        </span>
+      ))}
+      {habilidades.length > CHIPS_VISIBLES ? (
+        <button type="button" onClick={() => setTodas((v) => !v)} className="rounded-full border border-dashed border-marca/50 px-3 py-1 text-xs font-bold text-marca hover:bg-tinte">
+          {todas ? "Ver menos" : `+${habilidades.length - CHIPS_VISIBLES} más`}
+        </button>
+      ) : null}
+    </>
+  );
 }
 
 function Privado({ que }: { que: string }) {
@@ -102,45 +157,59 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           <section className={tarjeta} aria-labelledby="resumen-h">
             <h2 id="resumen-h" className="text-[16px] font-bold">Resumen</h2>
             <div className="mt-2">
-              {perfil.resumen ? <p className="text-sm whitespace-pre-line text-pizarra">{perfil.resumen}</p> : <Privado que="un resumen" />}
+              {perfil.resumen ? <div className="text-sm"><Recortado texto={perfil.resumen} lineas="line-clamp-4" /></div> : <Privado que="un resumen" />}
             </div>
           </section>
 
           <section className={tarjeta} aria-labelledby="exp-h">
-            <h2 id="exp-h" className="text-[16px] font-bold">Experiencia</h2>
+            <h2 id="exp-h" className="text-[16px] font-bold">
+              Experiencia{perfil.experiencias?.length ? <span className="font-normal text-pizarra"> ({perfil.experiencias.length})</span> : null}
+            </h2>
             <div className="mt-2">
               {perfil.experiencias === null ? (
                 <Privado que="su experiencia" />
               ) : perfil.experiencias.length === 0 ? (
                 <p className="text-sm text-[#6B6A8A]">Sin experiencia registrada.</p>
               ) : (
-                <ul className="grid gap-3">
-                  {perfil.experiencias.map((e) => (
+                <ListaCorta
+                  items={porReciente(perfil.experiencias)}
+                  nombre="experiencias"
+                  render={(e) => (
                     <li key={e.id} className="text-sm">
                       <p className="font-semibold">{[e.puesto, e.organizacion].filter(Boolean).join(" · ")}</p>
-                      <p className="text-xs text-[#6B6A8A]">{[e.tipo?.replace(/_/g, " "), periodo(e.fecha_inicio, e.fecha_fin)].filter(Boolean).join(" · ")}</p>
-                      {e.descripcion && <p className="mt-1 text-pizarra">{e.descripcion}</p>}
+                      <p className="text-xs text-[#6B6A8A]">
+                        {[e.tipo?.replace(/_/g, " "), rangoFechas(e.fecha_inicio, e.fecha_fin)].filter(Boolean).join(" · ")}
+                      </p>
+                      {e.descripcion && (
+                        <div className="mt-1">
+                          <Recortado texto={e.descripcion} lineas="line-clamp-2" />
+                        </div>
+                      )}
                     </li>
-                  ))}
-                </ul>
+                  )}
+                />
               )}
             </div>
           </section>
 
           <section className={tarjeta} aria-labelledby="est-h">
-            <h2 id="est-h" className="text-[16px] font-bold">Estudios</h2>
+            <h2 id="est-h" className="text-[16px] font-bold">
+              Estudios{perfil.estudios?.length ? <span className="font-normal text-pizarra"> ({perfil.estudios.length})</span> : null}
+            </h2>
             <div className="mt-2">
               {perfil.estudios === null ? (
                 <Privado que="sus estudios" />
               ) : (
-                <ul className="grid gap-2 text-sm">
-                  {perfil.estudios.map((e) => (
-                    <li key={e.id}>
+                <ListaCorta
+                  items={porReciente(perfil.estudios)}
+                  nombre="estudios"
+                  render={(e) => (
+                    <li key={e.id} className="text-sm">
                       <p className="font-semibold">{[e.titulo, e.institucion].filter(Boolean).join(" · ")}</p>
                       <p className="text-xs text-[#6B6A8A]">{periodo(e.fecha_inicio, e.fecha_fin, e.en_curso)}</p>
                     </li>
-                  ))}
-                </ul>
+                  )}
+                />
               )}
             </div>
           </section>
@@ -151,12 +220,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
               {perfil.habilidades === null ? (
                 <Privado que="sus habilidades" />
               ) : (
-                perfil.habilidades.map((h) => (
-                  <span key={h.nombre} className="rounded-full bg-tinte px-3 py-1 text-xs font-semibold text-marca">
-                    {h.nombre}
-                    {h.nivel_texto ? ` · ${h.nivel_texto}` : ""}
-                  </span>
-                ))
+                <Chips habilidades={perfil.habilidades} />
               )}
               {perfil.idiomas?.map((h) => (
                 <span key={h.nombre} className="rounded-full bg-fondo px-3 py-1 text-xs font-semibold text-tinta">
