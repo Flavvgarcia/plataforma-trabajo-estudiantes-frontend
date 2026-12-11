@@ -93,6 +93,8 @@ export interface VisibilidadSettings {
   habilidades: boolean;
   idiomas: boolean;
   insignias: boolean;
+  /** Comparte su correo con las empresas donde es candidato y acepta invitaciones. */
+  contacto: boolean;
 }
 
 export interface CvArchivoItem {
@@ -161,6 +163,7 @@ export const EMPTY_VISIBILIDAD: VisibilidadSettings = {
   habilidades: true,
   idiomas: true,
   insignias: true,
+  contacto: false,
 };
 
 export const EMPTY_PROFILE: StudentProfile = {

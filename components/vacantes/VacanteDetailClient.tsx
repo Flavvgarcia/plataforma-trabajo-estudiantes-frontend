@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, CalendarDays, Clock, FileText, GraduationCap, MapPin } from 'lucide-react';
+import { CalendarDays, Clock, FileText, GraduationCap, MapPin } from 'lucide-react';
 import { CircularMatchBadge } from './CircularMatchBadge';
 import { GapSection } from './GapSection';
 import { MarcarBrechasModal } from './MarcarBrechasModal';
+import { PostulacionAcciones } from './PostulacionAcciones';
 import {
   fetchVacanteById,
   marcarBrechaIncorrecta,
@@ -194,20 +195,12 @@ export function VacanteDetailClient({
                 <p className="mt-4 whitespace-pre-line text-[14.5px] leading-relaxed text-tinta">{vacante.resumen}</p>
               ) : null}
 
-              <div className="mt-5 flex flex-col gap-2 border-t border-linea pt-4 sm:flex-row sm:items-center">
-                <a
-                  href={vacante.enlace_aplicar}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-marca px-5 text-sm font-semibold text-white transition hover:bg-marca-oscuro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
-                >
-                  {esDirecta ? 'Postularme' : `Postularme en ${vacante.fuente.nombre}`}
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <p className="text-[12px] text-pizarra sm:ml-1">
-                  {esDirecta ? 'Publicada directamente en Talented.' : `Se abre la oferta original en ${vacante.fuente.nombre}.`}
-                </p>
-              </div>
+              <PostulacionAcciones
+                vacanteId={vacante.id}
+                enlace={vacante.enlace_aplicar}
+                vigente={vacante.estado === 'vigente'}
+                fuenteExterna={esDirecta ? null : vacante.fuente.nombre}
+              />
             </section>
 
             <GapSection

@@ -14,13 +14,14 @@ export type SidebarVariant = "estudiante" | "empresa" | "admin";
 
 /*
  * Estudiante: el orden sigue el recorrido de Talented.
- * Buscar (vacantes y empresas) → tu perfil (lo que ven las empresas) → aprender (cerrar el gap).
+ * Buscar (vacantes, tus postulaciones y empresas) → tu perfil (lo que ven las empresas) → aprender (cerrar el gap).
  */
 export const estudianteGrupos: NavGrupo[] = [
   {
     items: [
       { href: "/inicio", label: "Inicio", icon: "inicio" },
       { href: "/vacantes", label: "Vacantes", icon: "vacantes" },
+      { href: "/mis-postulaciones", label: "Mis postulaciones", icon: "postulaciones" },
       { href: "/empresas", label: "Empresas", icon: "empresas" },
     ],
   },

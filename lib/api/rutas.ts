@@ -10,6 +10,8 @@ export const PREFIJOS_PERMITIDOS = new Set([
   "perfil",
   "habilidades",
   "vacantes",
+  "postulaciones",
+  "invitaciones",
   "coincidencias",
   "cursos",
   "cv-adaptados",

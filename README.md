@@ -70,8 +70,8 @@ El backend vuelve a validar el rol en cada endpoint, así que esta protección e
 
 | Rol | Pantallas |
 | --- | --- |
-| Estudiante | Inicio, Vacantes, Detalle de vacante con brechas, Mis cursos, Mis insignias, Mis CVs, Empresas y reseñas, Autoconocimiento, Mi perfil |
-| Empresa (reclutador) | Inicio, Resumen, Vacantes, Candidatos, Reseñas, Perfil de empresa |
+| Estudiante | Inicio, Vacantes, Detalle de vacante con brechas y postulación, Mis postulaciones (con invitaciones de empresas), Mis cursos, Mis insignias, Mis CVs, Empresas y reseñas, Autoconocimiento, Mi perfil |
+| Empresa (reclutador) | Inicio, Resumen, Vacantes, Candidatos (con quién se postuló e invitación a postularse si el estudiante comparte su correo), Reseñas, Perfil de empresa |
 | Administrador | Inicio, Dashboard, Usuarios, Moderación, Cursos, Revisión de vacantes, Auditoría |
 
 ## Scripts

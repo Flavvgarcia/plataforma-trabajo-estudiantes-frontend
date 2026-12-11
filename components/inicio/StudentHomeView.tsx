@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowRight, Building2, Check, FileText, GraduationCap, RefreshCw, Search, UserRound } from "lucide-react";
+import { ArrowRight, Building2, Check, FileText, GraduationCap, Mail, RefreshCw, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { fetchRecomendadas } from "@/components/vacantes/data/vacantesService";
 import type { VacanteConCoincidencia } from "@/components/vacantes/data/types";
 import { apiJson } from "@/lib/api";
 import { useSesion } from "@/lib/api/useSesion";
+import { listarInvitaciones, type InvitacionItem } from "@/components/postulaciones/servicio";
 import { CarruselEsqueleto, CarruselVacantes } from "./CarruselVacantes";
 
 interface PerfilResumen {
@@ -28,6 +29,7 @@ export function StudentHomeView() {
   const [perfil, setPerfil] = useState<Estado<PerfilResumen>>({ cargando: true });
   const [cvs, setCvs] = useState<Estado<number>>({ cargando: true });
   const [recomendadas, setRecomendadas] = useState<Estado<VacanteConCoincidencia[]>>({ cargando: true });
+  const [invitaciones, setInvitaciones] = useState<InvitacionItem[]>([]);
 
   const cargarRecomendadas = useCallback(async () => {
     setRecomendadas({ cargando: true });
@@ -46,6 +48,9 @@ export function StudentHomeView() {
     apiJson<unknown[]>("/cv-adaptados")
       .then((d) => vigente && setCvs({ cargando: false, datos: d.length }))
       .catch(() => vigente && setCvs({ cargando: false, datos: null }));
+    listarInvitaciones()
+      .then((d) => vigente && setInvitaciones(d.filter((i) => !i.postulado && i.estado_vacante === "vigente")))
+      .catch(() => undefined);
     const t = setTimeout(() => void cargarRecomendadas(), 0);
     return () => {
       vigente = false;
@@ -122,6 +127,28 @@ export function StudentHomeView() {
           </Link>
         </div>
       </section>
+
+      {/* Invitaciones de empresas que aún no responde (solo si hay) */}
+      {invitaciones.length > 0 ? (
+        <section aria-label="Invitaciones de empresas" className="flex flex-col gap-3 rounded-2xl border border-marca/30 bg-tinte px-5 py-4 sm:flex-row sm:items-center">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-marca">
+            <Mail aria-hidden="true" className="h-[18px] w-[18px]" />
+          </span>
+          <p className="flex-1 text-[13.5px] text-tinta">
+            {invitaciones.length === 1 ? (
+              <><strong>{invitaciones[0].empresa}</strong> te invitó a postularte a <strong>{invitaciones[0].titulo}</strong>.</>
+            ) : (
+              <>Tienes <strong>{invitaciones.length} invitaciones</strong> de empresas para postularte a sus vacantes.</>
+            )}
+          </p>
+          <Link
+            href={invitaciones.length === 1 ? `/vacantes/${invitaciones[0].vacante_id}` : "/mis-postulaciones"}
+            className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-marca px-4 text-[13px] font-bold text-white hover:bg-marca-oscuro"
+          >
+            {invitaciones.length === 1 ? "Ver vacante" : "Ver invitaciones"} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Link>
+        </section>
+      ) : null}
 
       {/* Vacantes para ti */}
       <section aria-labelledby="recomendadas-titulo" aria-busy={recomendadas.cargando} className="rounded-3xl border border-linea bg-white p-5 sm:p-6">

@@ -141,9 +141,9 @@ function EditarResumen({ inicial, onCerrar, onGuardar }: { inicial: string; onCe
 
 /* ---------- Privacidad ---------- */
 
-export type SeccionVisible = "resumen" | "estudios" | "experiencias" | "habilidades" | "idiomas" | "insignias";
+export type SeccionVisible = "resumen" | "estudios" | "experiencias" | "habilidades" | "idiomas" | "insignias" | "contacto";
 
-const PRIVACIDAD: { clave: SeccionVisible; titulo: string; detalle: string }[] = [
+const PRIVACIDAD: { clave: Exclude<SeccionVisible, "contacto">; titulo: string; detalle: string }[] = [
   { clave: "resumen", titulo: "Sobre mí", detalle: "Tu texto de presentación." },
   { clave: "estudios", titulo: "Estudios y datos académicos", detalle: "Carrera, institución, semestre y estudios." },
   { clave: "experiencias", titulo: "Experiencia", detalle: "Empleos, residencias, prácticas y proyectos." },
@@ -155,35 +155,50 @@ const PRIVACIDAD: { clave: SeccionVisible; titulo: string; detalle: string }[] =
 export function SeccionPrivacidad({ visibilidad, disabled, guardando, onCambiar }: { visibilidad: VisibilidadSettings; disabled: boolean; guardando: boolean; onCambiar: (s: SeccionVisible) => void }) {
   const visible = (s: SeccionVisible) => (s === "estudios" ? visibilidad.estudios && visibilidad.datos_academicos : visibilidad[s]);
   const publicas = PRIVACIDAD.filter((p) => visible(p.clave)).length;
+  const bloqueado = disabled || guardando;
   return (
     <section aria-labelledby="privacidad-titulo">
       <div className="mb-3">
         <h2 id="privacidad-titulo" className="text-[16px]! font-bold">¿Qué ven las empresas?</h2>
         <p className="text-[13px] text-pizarra">
-          Muestras {publicas} de {PRIVACIDAD.length} secciones cuando apareces como candidato. Tu correo nunca se comparte.
+          Muestras {publicas} de {PRIVACIDAD.length} secciones cuando apareces como candidato.
           {guardando ? " Guardando…" : ""}
         </p>
       </div>
       <ul className="divide-y divide-linea rounded-3xl border border-linea bg-white">
-        {PRIVACIDAD.map((p) => {
-          const on = visible(p.clave);
-          return (
-            <li key={p.clave}>
-              <button type="button" role="switch" aria-checked={on} disabled={disabled || guardando} onClick={() => onCambiar(p.clave)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-fondo disabled:opacity-60 first:rounded-t-3xl last:rounded-b-3xl cursor-pointer lg:px-5">
-                {on ? <Eye size={18} aria-hidden="true" className="shrink-0 text-marca" /> : <EyeOff size={18} aria-hidden="true" className="shrink-0 text-pizarra" />}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-bold">{p.titulo}</span>
-                  <span className="block text-[12.5px] text-pizarra">{p.detalle}</span>
-                </span>
-                <span className={`text-[12px] font-bold ${on ? "text-marca" : "text-pizarra"}`}>{on ? "Visible" : "Oculto"}</span>
-                <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-marca" : "bg-[#CFCDE3]"}`}>
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
-                </span>
-              </button>
-            </li>
-          );
-        })}
+        {PRIVACIDAD.map((p) => (
+          <FilaInterruptor key={p.clave} titulo={p.titulo} detalle={p.detalle} on={visible(p.clave)} disabled={bloqueado} onClick={() => onCambiar(p.clave)} />
+        ))}
+      </ul>
+      <h3 className="mb-2 mt-5 text-[14px]! font-bold">Contacto</h3>
+      <ul className="rounded-3xl border border-linea bg-white">
+        <FilaInterruptor
+          titulo="Correo de contacto"
+          detalle="Las empresas donde eres candidato ven tu correo y pueden invitarte a postularte a sus vacantes."
+          on={visibilidad.contacto}
+          textos={["Compartido", "Privado"]}
+          disabled={bloqueado}
+          onClick={() => onCambiar("contacto")}
+        />
       </ul>
     </section>
+  );
+}
+
+function FilaInterruptor({ titulo, detalle, on, disabled, onClick, textos = ["Visible", "Oculto"] }: { titulo: string; detalle: string; on: boolean; disabled: boolean; onClick: () => void; textos?: [string, string] }) {
+  return (
+    <li>
+      <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-fondo disabled:opacity-60 first:rounded-t-3xl last:rounded-b-3xl cursor-pointer lg:px-5">
+        {on ? <Eye size={18} aria-hidden="true" className="shrink-0 text-marca" /> : <EyeOff size={18} aria-hidden="true" className="shrink-0 text-pizarra" />}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-bold">{titulo}</span>
+          <span className="block text-[12.5px] text-pizarra">{detalle}</span>
+        </span>
+        <span className={`text-[12px] font-bold ${on ? "text-marca" : "text-pizarra"}`}>{on ? textos[0] : textos[1]}</span>
+        <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-marca" : "bg-[#CFCDE3]"}`}>
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
+        </span>
+      </button>
+    </li>
   );
 }
