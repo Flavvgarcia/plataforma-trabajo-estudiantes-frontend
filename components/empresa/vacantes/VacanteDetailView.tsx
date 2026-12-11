@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
@@ -66,11 +65,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-6xl py-4">
-        <div className="h-8 w-64 animate-pulse rounded-lg bg-linea" />
-      </div>
-    );
+    return <VacanteEmpresaEsqueleto />;
   }
 
   if (errorCarga) {
@@ -79,7 +74,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
         <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-8 text-center text-[#7A271A]">
           <p className="font-semibold">{errorCarga}</p>
           <Link href="/empresa/vacantes" className="mt-3 inline-block font-semibold text-marca underline">
-            Volver a vacantes
+            Ver mis vacantes
           </Link>
         </div>
       </div>
@@ -89,20 +84,16 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
   if (!vacante) {
     return (
       <div className="mx-auto w-full max-w-4xl py-4">
-        <Link
-          href="/empresa/vacantes"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-marca hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Vacantes
-        </Link>
-        <div className="mt-6 rounded-2xl border border-linea bg-white p-8 text-center">
+        <div className="rounded-2xl border border-linea bg-white p-8 text-center">
           <h1 className="text-xl font-bold text-tinta">
             Vacante no encontrada
           </h1>
           <p className="mt-2 text-sm text-pizarra">
             Esta oferta no existe o fue eliminada.
           </p>
+          <Link href="/empresa/vacantes" className="mt-3 inline-block text-sm font-semibold text-marca underline">
+            Ver mis vacantes
+          </Link>
         </div>
       </div>
     );
@@ -117,14 +108,7 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
     <div className="mx-auto w-full max-w-6xl">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <Link
-            href="/empresa/vacantes"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-marca hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Vacantes
-          </Link>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif] sm:text-3xl">
               {vacante.titulo}
             </h1>
@@ -315,6 +299,50 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
             </div>
           </div>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Esqueleto con la forma del detalle de la vacante, mientras carga. */
+export function VacanteEmpresaEsqueleto() {
+  return (
+    <div aria-busy="true" className="mx-auto w-full max-w-6xl">
+      <span className="sr-only" role="status">Cargando la vacante…</span>
+      <div aria-hidden="true">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="esqueleto h-8 w-72 max-w-full rounded-lg" />
+            <div className="esqueleto h-6 w-20 rounded-full" />
+          </div>
+          <div className="flex gap-2">
+            <div className="esqueleto h-10 w-20 rounded-xl" />
+            <div className="esqueleto h-10 w-20 rounded-xl" />
+            <div className="esqueleto h-10 w-32 rounded-xl" />
+          </div>
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
+          <div className="rounded-2xl border border-linea bg-white p-5">
+            <div className="esqueleto h-5 w-28 rounded-full" />
+            <div className="mt-4 space-y-2">
+              <div className="esqueleto h-3.5 w-full rounded-full" />
+              <div className="esqueleto h-3.5 w-11/12 rounded-full" />
+              <div className="esqueleto h-3.5 w-2/3 rounded-full" />
+            </div>
+            <div className="esqueleto mt-5 h-24 w-full rounded-xl" />
+          </div>
+          <div className="rounded-2xl border border-linea bg-white p-5">
+            <div className="esqueleto h-4 w-24 rounded-full" />
+            <div className="mt-4 space-y-3">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="flex justify-between gap-3">
+                  <div className="esqueleto h-3.5 w-20 rounded-full" />
+                  <div className="esqueleto h-3.5 w-24 rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

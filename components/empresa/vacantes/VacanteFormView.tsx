@@ -58,6 +58,8 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  // Al editar, el formulario no se muestra vacío mientras llegan los datos de la vacante.
+  const [cargado, setCargado] = useState(mode !== 'edit');
   const [nombreEmpresa, setNombreEmpresa] = useState('Tu empresa');
 
   useEffect(() => {
@@ -80,6 +82,7 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
     obtenerDetalleEmpresaVacante(vacanteId)
       .then((existing) => {
         if (!active) return;
+        setCargado(true);
         if (!existing) {
           setNotFound(true);
           return;
@@ -96,7 +99,9 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
         setHabilidades(existing.habilidades);
       })
       .catch((e: unknown) => {
-        if (active) setError(e instanceof Error ? e.message : 'No se pudo cargar la vacante.');
+        if (!active) return;
+        setCargado(true);
+        setError(e instanceof Error ? e.message : 'No se pudo cargar la vacante.');
       });
     return () => {
       active = false;
@@ -217,8 +222,33 @@ export function VacanteFormView({ mode, vacanteId }: VacanteFormViewProps) {
             href="/empresa/vacantes"
             className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-marca px-4 text-sm font-semibold text-white"
           >
-            Volver a vacantes
+            Ver mis vacantes
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!cargado) {
+    return (
+      <div aria-busy="true" className="mx-auto w-full max-w-6xl">
+        <span className="sr-only" role="status">Cargando la vacante…</span>
+        <div aria-hidden="true">
+          <div className="esqueleto h-8 w-56 rounded-lg" />
+          <div className="esqueleto mt-2.5 h-3.5 w-72 max-w-full rounded-full" />
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
+            <div className="rounded-2xl border border-linea bg-white p-5 sm:p-6">
+              <div className="esqueleto h-4 w-36 rounded-full" />
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="mt-5">
+                  <div className="esqueleto h-3 w-24 rounded-full" />
+                  <div className="esqueleto mt-2 h-11 w-full rounded-xl" />
+                </div>
+              ))}
+              <div className="esqueleto mt-5 h-28 w-full rounded-xl" />
+            </div>
+            <div className="esqueleto h-64 w-full rounded-2xl" />
+          </div>
         </div>
       </div>
     );

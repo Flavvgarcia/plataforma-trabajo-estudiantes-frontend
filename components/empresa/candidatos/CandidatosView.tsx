@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { FilasEsqueleto } from "@/components/ui/FilasEsqueleto";
 import { listarEmpresaVacantes } from "@/components/empresa/vacantes/empresaVacantesService";
 import type { EmpresaVacante } from "@/components/empresa/vacantes/modelo";
 import {
@@ -191,13 +192,9 @@ export function CandidatosView() {
                     <th scope="col" className="px-1.5 pt-3 pb-2">Acción</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {datos === null && (
-                    <tr>
-                      <td colSpan={6} className="px-1.5 py-8 text-center text-sm text-pizarra">
-                        Calculando coincidencias…
-                      </td>
-                    </tr>
+                <tbody aria-busy={datos === null}>
+                  {datos === null && !error && (
+                    <FilasEsqueleto anchos={["w-36", "w-32", "w-20", "w-24", "w-20", "w-20"]} filas={5} celda="px-1.5 py-4" />
                   )}
                   {filtrados.map((c) => (
                     <tr key={`${c.estudianteId}-${c.vacanteId}`} className="border-b border-[#ECEBF6] last:border-0">

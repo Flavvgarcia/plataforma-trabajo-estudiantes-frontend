@@ -7,7 +7,6 @@ import type { CategoriaReporte, ResenaEmpresa } from "./types";
 
 type ResenasEmpresaListaProps = {
   resenas: ResenaEmpresa[];
-  nombreEmpresa: string;
   /** Ids de reseñas que esta cuenta ya reportó. */
   reportadasIniciales: string[];
   onReportar: (resena: ResenaEmpresa, categoria: CategoriaReporte, detalle: string) => Promise<void>;
@@ -16,7 +15,6 @@ type ResenasEmpresaListaProps = {
 
 export default function ResenasEmpresaLista({
   resenas,
-  nombreEmpresa,
   reportadasIniciales,
   onReportar,
   onAviso,
@@ -26,7 +24,7 @@ export default function ResenasEmpresaLista({
 
   if (resenas.length === 0) {
     return (
-      <p className="rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra">
+      <p className="rounded-2xl border border-dashed border-linea bg-white p-6 text-center text-[14px] text-pizarra">
         Aún no hay reseñas de tu empresa.
       </p>
     );
@@ -41,12 +39,11 @@ export default function ResenasEmpresaLista({
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {resenas.map((resena) => (
-        <div key={resena.id} className="flex flex-col gap-5">
+        <div key={resena.id}>
           <ResenaEmpresaCard
             resena={resena}
-            nombreEmpresa={nombreEmpresa}
             reportada={reportadas.has(resena.id)}
             onReportar={() => setReportando(resena)}
           />

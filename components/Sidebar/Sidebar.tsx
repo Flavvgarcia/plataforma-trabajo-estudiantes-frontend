@@ -152,10 +152,17 @@ function ContenidoMenu({ variant, grupos, user, onLogout, onNavegar, cerrar }: C
         <div className={s.footer}>
           <div className={s.user}>
             <span className={s.avatar} aria-hidden="true">{initials}</span>
-            <div>
-              <p className={s.userName}>{user.name}</p>
-              <p className={s.userRole}>{user.role}</p>
-            </div>
+            {user.name ? (
+              <div>
+                <p className={s.userName}>{user.name}</p>
+                <p className={s.userRole}>{user.role}</p>
+              </div>
+            ) : (
+              <div aria-hidden="true" className="flex flex-col gap-1.5">
+                <span className="esqueleto block h-3.5 w-24 rounded-full" />
+                <span className="esqueleto block h-3 w-32 rounded-full" />
+              </div>
+            )}
           </div>
           {onLogout && (
             <button type="button" className={s.logout} onClick={onLogout}>

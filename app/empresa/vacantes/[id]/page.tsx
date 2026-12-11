@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { VacanteEmpresaEsqueleto } from '@/components/empresa/vacantes/VacanteDetailView';
 import { VacanteDetailView } from '@/components/empresa/vacantes/VacanteDetailView';
 
 async function DetailContent({
@@ -16,13 +17,7 @@ export default function EmpresaVacanteDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="h-8 w-64 animate-pulse rounded-lg bg-linea" />
-        </div>
-      }
-    >
+    <Suspense fallback={<VacanteEmpresaEsqueleto />}>
       <DetailContent params={params} />
     </Suspense>
   );

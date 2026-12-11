@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { VacanteEmpresaEsqueleto } from '@/components/empresa/vacantes/VacanteDetailView';
 import { VacanteFormView } from '@/components/empresa/vacantes/VacanteFormView';
 
 async function EditContent({
@@ -16,13 +17,7 @@ export default function EditarVacantePage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="h-8 w-64 animate-pulse rounded-lg bg-linea" />
-        </div>
-      }
-    >
+    <Suspense fallback={<VacanteEmpresaEsqueleto />}>
       <EditContent params={params} />
     </Suspense>
   );

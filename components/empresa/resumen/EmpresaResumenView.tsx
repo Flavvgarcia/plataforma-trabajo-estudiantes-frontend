@@ -31,7 +31,7 @@ const SEGUIMIENTO: { clave: EstadoSeguimiento; etiqueta: string }[] = [
 
 /** Resumen de la empresa con datos reales: vacantes, candidatos, calificación y reseña reciente. */
 export function EmpresaResumenView() {
-  const [nombre, setNombre] = useState("Tu empresa");
+  const [nombre, setNombre] = useState("");
   const [vacantes, setVacantes] = useState<EmpresaVacante[] | null>(null);
   const [candidatos, setCandidatos] = useState<ListaCandidatos | null>(null);
   const [calificacion, setCalificacion] = useState<number | null>(null);
@@ -45,7 +45,7 @@ export function EmpresaResumenView() {
       try {
         const perfil = await apiJson<{ id: string; nombre: string }>("/empresa/perfil");
         if (!vigente) return;
-        setNombre(perfil.nombre);
+        setNombre(perfil.nombre || "Tu empresa");
         const [vs, cs, emp, rs] = await Promise.all([
           listarEmpresaVacantes(),
           listarCandidatos().catch(() => null),
@@ -97,14 +97,26 @@ export function EmpresaResumenView() {
   }
 
   const cargando = vacantes === null;
-  const valor = (v: string | number | null) => (cargando ? "…" : v ?? "—");
+  const valor = (v: string | number | null) =>
+    cargando ? <span aria-label="Cargando" className="esqueleto inline-block h-7 w-14 rounded-lg align-middle" /> : v ?? "—";
+  // Líneas con brillo mientras carga, en lugar de un texto «Cargando…».
+  const lineas = (n = 3) => (
+    <div aria-hidden="true" className="flex flex-col gap-3.5">
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i}>
+          <div className="esqueleto h-3.5 w-2/5 rounded-full" />
+          <div className="esqueleto mt-2 h-2 w-full rounded-full" />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className={s.page}>
       <header className={s.header}>
         <div>
           <h1 className={s.title}>Resumen</h1>
-          <p className={s.subtitle}>{nombre}</p>
+          <p className={s.subtitle}>{nombre || <span aria-hidden="true" className="esqueleto inline-block h-3.5 w-28 rounded-full align-middle" />}</p>
         </div>
         <Link href="/empresa/vacantes/nueva" className={cx(s.linkBtn, s.primaryLink)}>
           Publicar vacante
@@ -137,7 +149,7 @@ export function EmpresaResumenView() {
               className={s.kpiValue}
               aria-label={calificacion === null ? "Sin reseñas" : `${calificacion.toFixed(1)} de 5 estrellas`}
             >
-              {calificacion === null ? valor(null) : calificacion.toFixed(1)}
+              {calificacion === null ? valor(cargando ? null : "—") : calificacion.toFixed(1)}
               {calificacion !== null && <Star size={24} fill="currentColor" aria-hidden="true" />}
             </span>
           </div>
@@ -147,6 +159,7 @@ export function EmpresaResumenView() {
       <section className={s.chartsGrid} aria-label="Candidatos">
         <Card className={s.sectionCard}>
           <h2 className={s.cardTitle}>Seguimiento de candidatos</h2>
+          {cargando ? lineas(3) : (
           <ul className={s.breakdownList}>
             {SEGUIMIENTO.map(({ clave, etiqueta }) => {
               const n = candidatos?.conteo[clave] ?? 0;
@@ -162,12 +175,13 @@ export function EmpresaResumenView() {
               );
             })}
           </ul>
+          )}
         </Card>
 
         <Card className={s.sectionCard}>
           <h2 className={s.cardTitle}>Candidatos por vacante</h2>
-          {porVacante.length === 0 ? (
-            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Aún no hay candidatos para tus vacantes."}</p>
+          {cargando ? lineas(3) : porVacante.length === 0 ? (
+            <p className="text-sm text-pizarra">Aún no hay candidatos para tus vacantes.</p>
           ) : (
             <ul className={s.breakdownList}>
               {porVacante.map((v) => (
@@ -193,8 +207,8 @@ export function EmpresaResumenView() {
             Ver todos
           </Link>
         </div>
-        {destacados.length === 0 ? (
-          <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Sin candidatos por ahora."}</p>
+        {cargando ? lineas(3) : destacados.length === 0 ? (
+          <p className="text-sm text-pizarra">Sin candidatos por ahora.</p>
         ) : (
           <div tabIndex={0} role="region" aria-labelledby="candidatos-destacados-heading" className={s.tableWrapper}>
             <table className={s.table}>
@@ -253,8 +267,8 @@ export function EmpresaResumenView() {
               Ver vacantes
             </Link>
           </div>
-          {porVencer.length === 0 ? (
-            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "No tienes vacantes activas con fecha de cierre."}</p>
+          {cargando ? lineas(2) : porVencer.length === 0 ? (
+            <p className="text-sm text-pizarra">No tienes vacantes activas con fecha de cierre.</p>
           ) : (
             <ul className={s.expiringList}>
               {porVencer.map((v) => (
@@ -277,7 +291,7 @@ export function EmpresaResumenView() {
         <Card className={s.sectionCard}>
           <div className={s.cardHeader}>
             <h2 className={s.cardTitle}>Reseña reciente</h2>
-            <span className="text-xs text-pizarra">{totalResenas} en total</span>
+            {!cargando ? <span className="text-xs text-pizarra">{totalResenas} en total</span> : null}
           </div>
           {resena ? (
             <>
@@ -287,7 +301,7 @@ export function EmpresaResumenView() {
               <p className={s.reviewText}>{resena.comentario ?? "Sin comentario, solo calificación."}</p>
             </>
           ) : (
-            <p className="text-sm text-pizarra">{cargando ? "Cargando…" : "Aún no hay reseñas de tu empresa."}</p>
+            cargando ? lineas(1) : <p className="text-sm text-pizarra">Aún no hay reseñas de tu empresa.</p>
           )}
           <div className={s.reviewFooter}>
             <Link href="/empresa/resenas" className={cx(s.linkBtn, s.secondaryLink, s.fullLink)}>

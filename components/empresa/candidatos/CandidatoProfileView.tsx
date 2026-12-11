@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BadgeCheck } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -48,32 +48,24 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
     }
   }
 
-  const volver = (
-    <Link href="/empresa/candidatos" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-marca hover:underline">
-      <ArrowLeft size={16} aria-hidden="true" />
-      Candidatos
-    </Link>
-  );
-
   if (!vacanteId || error) {
     return (
-      <div className="text-tinta">
-        {volver}
-        <p role="alert" className="mt-4 rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
-          {error ?? "Abre el perfil desde la lista de candidatos."}
-        </p>
+      <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
+        <p>{error ?? "Abre el perfil desde la lista de candidatos."}</p>
+        <Link href="/empresa/candidatos" className="mt-2 inline-block font-bold text-marca underline">
+          Ver candidatos
+        </Link>
       </div>
     );
   }
-  if (!perfil) return <div className="h-64 animate-pulse rounded-2xl bg-white" aria-busy="true" />;
+  if (!perfil) return <CandidatoEsqueleto />;
 
   const c = perfil.coincidencia;
   const da = perfil.datosAcademicos;
 
   return (
     <div className="text-tinta">
-      {volver}
-      <header className="mt-2 flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <span className="grid size-14 place-items-center rounded-full bg-tinte text-lg font-bold text-marca">
             {iniciales(perfil.nombre)}
@@ -108,14 +100,14 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5">
           <section className={tarjeta} aria-labelledby="resumen-h">
-            <h2 id="resumen-h" className="font-bold">Resumen</h2>
+            <h2 id="resumen-h" className="text-[16px] font-bold">Resumen</h2>
             <div className="mt-2">
               {perfil.resumen ? <p className="text-sm whitespace-pre-line text-pizarra">{perfil.resumen}</p> : <Privado que="un resumen" />}
             </div>
           </section>
 
           <section className={tarjeta} aria-labelledby="exp-h">
-            <h2 id="exp-h" className="font-bold">Experiencia</h2>
+            <h2 id="exp-h" className="text-[16px] font-bold">Experiencia</h2>
             <div className="mt-2">
               {perfil.experiencias === null ? (
                 <Privado que="su experiencia" />
@@ -136,7 +128,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           </section>
 
           <section className={tarjeta} aria-labelledby="est-h">
-            <h2 id="est-h" className="font-bold">Estudios</h2>
+            <h2 id="est-h" className="text-[16px] font-bold">Estudios</h2>
             <div className="mt-2">
               {perfil.estudios === null ? (
                 <Privado que="sus estudios" />
@@ -154,7 +146,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           </section>
 
           <section className={tarjeta} aria-labelledby="hab-h">
-            <h2 id="hab-h" className="font-bold">Habilidades e idiomas</h2>
+            <h2 id="hab-h" className="text-[16px] font-bold">Habilidades e idiomas</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {perfil.habilidades === null ? (
                 <Privado que="sus habilidades" />
@@ -178,7 +170,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
 
         <aside className="grid gap-5">
           <section className={tarjeta} aria-labelledby="match-h">
-            <h2 id="match-h" className="font-bold">Coincidencia con {perfil.vacante}</h2>
+            <h2 id="match-h" className="text-[16px] font-bold">Coincidencia con {perfil.vacante}</h2>
             <p className="mt-1 text-3xl font-extrabold text-marca">{Math.round(c.porcentaje)} %</p>
             {c.explicacion && <p className="text-sm text-pizarra">{c.explicacion}</p>}
             {c.cumplidas.length > 0 && (
@@ -194,7 +186,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           </section>
 
           <section className={tarjeta} aria-labelledby="ins-h">
-            <h2 id="ins-h" className="font-bold">Insignias</h2>
+            <h2 id="ins-h" className="text-[16px] font-bold">Insignias</h2>
             <div className="mt-2">
               {perfil.insignias === null ? (
                 <Privado que="sus insignias" />
@@ -224,7 +216,7 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
           </section>
 
           <section className={tarjeta} aria-labelledby="bf-h">
-            <h2 id="bf-h" className="font-bold">Autoconocimiento (Big Five)</h2>
+            <h2 id="bf-h" className="text-[16px] font-bold">Autoconocimiento (Big Five)</h2>
             {perfil.bigFive ? (
               <>
                 <ul className="mt-2 grid gap-1.5 text-sm">
@@ -242,6 +234,47 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
             )}
           </section>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Esqueleto con la forma del perfil del candidato, mientras carga. */
+export function CandidatoEsqueleto() {
+  return (
+    <div aria-busy="true">
+      <span className="sr-only" role="status">Cargando el perfil…</span>
+      <div aria-hidden="true">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="esqueleto size-14 rounded-full" />
+            <div>
+              <div className="esqueleto h-6 w-44 rounded-lg" />
+              <div className="esqueleto mt-2 h-3.5 w-56 rounded-full" />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <div className="esqueleto h-10 w-20 rounded-xl" />
+            <div className="esqueleto h-10 w-24 rounded-xl" />
+            <div className="esqueleto h-10 w-28 rounded-xl" />
+          </div>
+        </div>
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="grid gap-5">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="rounded-2xl border border-linea bg-white p-5">
+                <div className="esqueleto h-4 w-28 rounded-full" />
+                <div className="esqueleto mt-3 h-3.5 w-full rounded-full" />
+                <div className="esqueleto mt-2 h-3.5 w-4/5 rounded-full" />
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-linea bg-white p-5">
+            <div className="esqueleto mx-auto size-20 rounded-full" />
+            <div className="esqueleto mt-4 h-3.5 w-full rounded-full" />
+            <div className="esqueleto mt-2 h-3.5 w-2/3 rounded-full" />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useState } from 'react';
+import { FilasEsqueleto } from '@/components/ui/FilasEsqueleto';
 import { listarEmpresaVacantes } from './empresaVacantesService';
 import {
   ESTADO_META,
@@ -175,8 +176,10 @@ export function VacantesListView() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECEBF6] text-sm">
-              {pageItems.length > 0 ? (
+            <tbody className="divide-y divide-[#ECEBF6] text-sm" aria-busy={cargando}>
+              {cargando ? (
+                <FilasEsqueleto anchos={["w-44", "w-16", "w-20", "w-14", "w-14", "w-24"]} filas={4} />
+              ) : pageItems.length > 0 ? (
                 pageItems.map((vacante) => {
                   const estado = ESTADO_META[vacante.estado];
                   return (
@@ -236,9 +239,7 @@ export function VacantesListView() {
                     colSpan={6}
                     className="px-5 py-10 text-center text-sm text-pizarra"
                   >
-                    {cargando
-                      ? 'Cargando vacantes…'
-                      : error
+                    {error
                         ? error
                         : vacantes.length === 0
                           ? 'Aún no has publicado vacantes. Usa «Publicar vacante» para crear la primera.'
@@ -252,7 +253,9 @@ export function VacantesListView() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEBF6] px-5 py-3.5 text-xs text-pizarra">
           <p role="status" aria-live="polite">
-            {filtered.length === 0
+            {cargando
+              ? <span className="esqueleto inline-block h-3 w-28 rounded-full align-middle" aria-label="Cargando vacantes" />
+              : filtered.length === 0
               ? 'Mostrando 0 de 0'
               : `Mostrando ${rangeStart}–${rangeEnd} de ${filtered.length}`}
           </p>

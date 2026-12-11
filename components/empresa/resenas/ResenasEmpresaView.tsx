@@ -12,6 +12,8 @@ import {
   type DatosResenas,
 } from "./resenasService";
 import type { CategoriaReporte, ResenaEmpresa } from "./types";
+import { Loader2 } from "lucide-react";
+import { ResenaEsqueleto } from "@/app/empresas/components/Esqueletos";
 
 function mensajeError(error: unknown) {
   if (error instanceof ApiError) {
@@ -82,13 +84,9 @@ export default function ResenasEmpresaView() {
   };
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-        Reseñas
-      </h1>
-      <p className="mt-2 text-[15px] text-pizarra">
-        Lo que dicen los estudiantes de tu empresa
-      </p>
+    <div className="mx-auto w-full max-w-6xl">
+      <h1 className="text-[24px] font-bold tracking-tight text-tinta sm:text-[28px]">Reseñas</h1>
+      <p className="mt-1 text-[14px] text-pizarra">Lo que dicen los estudiantes de tu empresa.</p>
 
       <p
         role="status"
@@ -99,15 +97,33 @@ export default function ResenasEmpresaView() {
       </p>
 
       {cargando && !datos && (
-        <p className="mt-8 rounded-2xl border border-linea bg-white p-6 text-[15px] text-pizarra" aria-busy>
-          Cargando reseñas…
-        </p>
+        <div aria-busy="true" className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <span className="sr-only" role="status">Cargando reseñas…</span>
+          <div aria-hidden="true" className="rounded-3xl border border-linea bg-white p-6">
+            <div className="flex justify-between">
+              <div className="esqueleto h-4 w-36 rounded-full" />
+              <div className="esqueleto h-5 w-40 rounded-full" />
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i}>
+                  <div className="esqueleto h-3 w-28 rounded-full" />
+                  <div className="esqueleto mt-2 h-1.5 w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <ResenaEsqueleto />
+            <ResenaEsqueleto />
+          </div>
+        </div>
       )}
 
       {!cargando && estado.error && (
         <div
           role="alert"
-          className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FDECEC] px-4 py-3 text-[14px] text-[#B42318]"
         >
           <span>{estado.error}</span>
           <button
@@ -121,27 +137,28 @@ export default function ResenasEmpresaView() {
       )}
 
       {datos && (
-        <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-          <div className="flex flex-col gap-6">
+        <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <div className="lg:sticky lg:top-6">
             <CalificacionGeneral empresa={datos.empresa} />
           </div>
 
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3">
             <ResenasEmpresaLista
               key={estado.recarga}
               resenas={resenas}
-              nombreEmpresa={datos.empresa.nombre}
               reportadasIniciales={datos.reportadas}
               onReportar={reportar}
               onAviso={setAviso}
             />
+            {cargandoMas ? <ResenaEsqueleto /> : null}
             {hayMas && (
               <button
                 type="button"
                 onClick={verMas}
                 disabled={cargandoMas}
-                className="inline-flex min-h-11 items-center justify-center self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border-2 border-marca px-5 text-sm font-bold text-marca hover:bg-tinte disabled:opacity-50"
               >
+                {cargandoMas ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : null}
                 {cargandoMas ? "Cargando…" : `Ver más reseñas (${POR_PAGINA} más)`}
               </button>
             )}

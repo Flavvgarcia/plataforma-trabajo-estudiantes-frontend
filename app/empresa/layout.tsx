@@ -9,10 +9,8 @@ export default function EmpresaLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [user, setUser] = useState({
-    name: "Empresa",
-    role: "Cargando...",
-  });
+  // Vacío mientras llega el perfil: el menú muestra un esqueleto en lugar de «Cargando…».
+  const [user, setUser] = useState({ name: "", role: "" });
 
   useEffect(() => {
     let active = true;
@@ -29,7 +27,11 @@ export default function EmpresaLayout({
           cache: "no-store",
         });
 
-        if (!response.ok || !active) return;
+        if (!active) return;
+        if (!response.ok) {
+          setUser({ name: "Empresa", role: "Perfil sin completar" });
+          return;
+        }
 
         const data = (await response.json()) as {
           nombre?: string;

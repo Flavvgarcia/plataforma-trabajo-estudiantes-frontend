@@ -286,7 +286,7 @@ export function PerfilEmpresaView() {
   return (
     <div className="mx-auto w-full max-w-[1000px]">
       <header className="mb-5">
-        <h1 className="text-[28px] leading-[1.2] font-bold tracking-[-0.015em] text-tinta sm:text-[32px]">
+        <h1 className="text-[24px] leading-[1.2] font-bold tracking-tight text-tinta sm:text-[28px]">
           Perfil de empresa
         </h1>
         <p className="mt-1 text-[13px] leading-[1.4] text-pizarra">
@@ -295,12 +295,35 @@ export function PerfilEmpresaView() {
       </header>
 
       {isLoading ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="mb-4 rounded-[10px] border border-linea bg-white px-4 py-3 text-[13px] text-pizarra"
-        >
-          Cargando perfil de la empresa...
+        <div aria-busy="true" className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_338px] lg:items-start">
+          <span className="sr-only" role="status">Cargando perfil de la empresa…</span>
+          <div aria-hidden="true" className="rounded-2xl border border-linea bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-4">
+              <div className="esqueleto size-16 rounded-2xl" />
+              <div className="flex-1">
+                <div className="esqueleto h-4 w-36 rounded-full" />
+                <div className="esqueleto mt-2 h-3 w-28 rounded-full" />
+                <div className="esqueleto mt-3 h-9 w-32 rounded-lg" />
+              </div>
+            </div>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="mt-5 grid grid-cols-2 gap-3">
+                <div>
+                  <div className="esqueleto h-3 w-20 rounded-full" />
+                  <div className="esqueleto mt-2 h-11 w-full rounded-xl" />
+                </div>
+                <div>
+                  <div className="esqueleto h-3 w-20 rounded-full" />
+                  <div className="esqueleto mt-2 h-11 w-full rounded-xl" />
+                </div>
+              </div>
+            ))}
+            <div className="esqueleto mt-5 h-24 w-full rounded-xl" />
+          </div>
+          <div aria-hidden="true" className="space-y-4">
+            <div className="esqueleto h-40 w-full rounded-2xl" />
+            <div className="esqueleto h-24 w-full rounded-2xl" />
+          </div>
         </div>
       ) : null}
 
@@ -329,7 +352,7 @@ export function PerfilEmpresaView() {
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_338px] lg:items-start">
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_338px] lg:items-start ${isLoading ? "hidden" : ""}`}>
         <Card className="!gap-5 !p-5 sm:!p-6">
           <div className="flex flex-wrap items-center gap-4">
             <CompanyAvatar
@@ -343,7 +366,7 @@ export function PerfilEmpresaView() {
                 Logo de la empresa
               </p>
               <p className="mt-0.5 text-[13px] leading-[1.35] text-pizarra">
-                PNG o JPG · máx. 2 MB
+                PNG, JPG o WebP · máx. 1 MB
               </p>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
