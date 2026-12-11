@@ -17,6 +17,10 @@ export interface Candidato {
   insignias: number | null;
   comparteBigFive: boolean;
   seguimiento: EstadoSeguimiento;
+  /** Fecha en que se postuló desde Talented (null si no se ha postulado). */
+  postuladoEn: string | null;
+  invitadoEn: string | null;
+  aceptaContacto: boolean;
 }
 
 export interface ListaCandidatos {
@@ -40,6 +44,11 @@ export interface PerfilCandidato {
   vacante: string;
   coincidencia: { porcentaje: number; explicacion: string | null; cumplidas: string[]; brechas: Array<{ nombre: string; obligatoria: boolean }> };
   seguimiento: EstadoSeguimiento;
+  /** Solo si el estudiante aceptó que las empresas lo contacten. */
+  aceptaContacto: boolean;
+  correo: string | null;
+  postulacion: { estado: "enviada" | "retirada"; creada_en: string; actualizada_en: string } | null;
+  invitacion: { creada_en: string; vista_en: string | null } | null;
 }
 
 interface CandidatoApi {
@@ -57,6 +66,9 @@ interface CandidatoApi {
   insignias: number | null;
   comparte_big_five: boolean;
   seguimiento: EstadoSeguimiento;
+  postulado_en: string | null;
+  invitado_en: string | null;
+  acepta_contacto: boolean;
 }
 
 export async function listarCandidatos(
@@ -90,6 +102,9 @@ export async function listarCandidatos(
       insignias: c.insignias,
       comparteBigFive: c.comparte_big_five,
       seguimiento: c.seguimiento,
+      postuladoEn: c.postulado_en ?? null,
+      invitadoEn: c.invitado_en ?? null,
+      aceptaContacto: Boolean(c.acepta_contacto),
     })),
   };
 }
@@ -115,7 +130,20 @@ export async function verCandidato(estudianteId: string, vacanteId: string): Pro
     vacante: d.vacante as string,
     coincidencia: d.coincidencia as PerfilCandidato["coincidencia"],
     seguimiento: d.seguimiento as EstadoSeguimiento,
+    aceptaContacto: Boolean(d.acepta_contacto),
+    correo: (d.correo as string | null) ?? null,
+    postulacion: (d.postulacion as PerfilCandidato["postulacion"]) ?? null,
+    invitacion: (d.invitacion as PerfilCandidato["invitacion"]) ?? null,
   };
+}
+
+/** Invita al candidato a postularse a una vacante vigente. Solo funciona si el estudiante acepta contacto. */
+export async function invitarCandidato(estudianteId: string, vacanteId: string, mensaje: string): Promise<{ creada_en: string }> {
+  return apiJson(
+    `/empresa/candidatos/${encodeURIComponent(estudianteId)}/invitacion`,
+    cuerpoJson({ vacante_id: vacanteId, mensaje: mensaje.trim() || null }, "POST"),
+    "No se pudo enviar la invitación."
+  );
 }
 
 export async function cambiarSeguimiento(estudianteId: string, vacanteId: string, estado: EstadoSeguimiento): Promise<void> {

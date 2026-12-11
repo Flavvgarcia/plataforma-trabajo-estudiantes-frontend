@@ -16,7 +16,7 @@ import {
   type ListaCandidatos,
 } from "./candidatosService";
 
-type StatusFilter = "todos" | EstadoSeguimiento;
+type StatusFilter = "todos" | "postulados" | EstadoSeguimiento;
 
 export const statusLabels: Record<EstadoSeguimiento, string> = {
   nuevo: "Nuevo",
@@ -32,6 +32,7 @@ export const statusStyles: Record<EstadoSeguimiento, string> = {
 
 const statusFilters: { value: StatusFilter; label: string }[] = [
   { value: "todos", label: "Todos" },
+  { value: "postulados", label: "Se postularon" },
   { value: "nuevo", label: "Nuevos" },
   { value: "guardado", label: "Guardados" },
   { value: "descartado", label: "Descartados" },
@@ -69,14 +70,17 @@ export function CandidatosView() {
   const filtrados = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("es");
     return (datos?.candidatos ?? []).filter((c) => {
-      if (status !== "todos" && c.seguimiento !== status) return false;
+      if (status === "postulados" ? !c.postuladoEn : status !== "todos" && c.seguimiento !== status) return false;
       return !q || `${c.nombre} ${c.carrera ?? ""} ${c.institucion ?? ""} ${c.vacante}`.toLocaleLowerCase("es").includes(q);
     });
   }, [datos, query, status]);
 
   const conteo = useMemo(() => {
-    const base: Record<EstadoSeguimiento, number> = { nuevo: 0, guardado: 0, descartado: 0 };
-    for (const c of datos?.candidatos ?? []) base[c.seguimiento] += 1;
+    const base: Record<Exclude<StatusFilter, "todos">, number> = { postulados: 0, nuevo: 0, guardado: 0, descartado: 0 };
+    for (const c of datos?.candidatos ?? []) {
+      base[c.seguimiento] += 1;
+      if (c.postuladoEn) base.postulados += 1;
+    }
     return base;
   }, [datos]);
 
@@ -110,7 +114,7 @@ export function CandidatosView() {
           Candidatos
         </h1>
         <p className="mt-1 text-[13px] leading-5 text-pizarra">
-          Estudiantes que coinciden con tus vacantes. Solo ves lo que cada uno decidió compartir.
+          Estudiantes que coinciden con tus vacantes; primero quienes ya se postularon. Solo ves lo que cada uno decidió compartir.
         </p>
       </header>
 
@@ -206,6 +210,16 @@ export function CandidatosView() {
                           <div className="min-w-0">
                             <p className="truncate text-[15px] font-bold">{c.nombre}</p>
                             <p className="truncate text-[12px] text-pizarra">{titular(c)}</p>
+                            {c.postuladoEn || c.invitadoEn ? (
+                              <p className="mt-1 flex flex-wrap gap-1">
+                                {c.postuladoEn ? (
+                                  <span className="rounded-full bg-[#ECFDF3] px-2 py-0.5 text-[11px] font-bold text-[#067647]">Se postuló</span>
+                                ) : null}
+                                {c.invitadoEn && !c.postuladoEn ? (
+                                  <span className="rounded-full bg-tinte px-2 py-0.5 text-[11px] font-bold text-marca">Invitado</span>
+                                ) : null}
+                              </p>
+                            ) : null}
                           </div>
                         </div>
                       </td>

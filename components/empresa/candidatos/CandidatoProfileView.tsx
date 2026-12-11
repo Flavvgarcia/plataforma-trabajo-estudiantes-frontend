@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { porReciente, rangoFechas } from "@/components/mi-perfil/ui";
 import { statusLabels, statusStyles } from "./CandidatosView";
+import { ContactoCandidato } from "./ContactoCandidato";
 import { cambiarSeguimiento, iniciales, verCandidato, type EstadoSeguimiento, type PerfilCandidato } from "./candidatosService";
 
 const tarjeta = "rounded-2xl border border-linea bg-white p-5";
@@ -233,6 +234,13 @@ export function CandidatoProfileView({ estudianteId }: { estudianteId: string })
         </div>
 
         <aside className="grid gap-5">
+          <ContactoCandidato
+            perfil={perfil}
+            onInvitado={(creadaEn) => {
+              setPerfil({ ...perfil, invitacion: { creada_en: creadaEn, vista_en: null } });
+              setAviso("Invitación enviada. La verá en Talented.");
+            }}
+          />
           <section className={tarjeta} aria-labelledby="match-h">
             <h2 id="match-h" className="text-[16px] font-bold">Coincidencia con {perfil.vacante}</h2>
             <p className="mt-1 text-3xl font-extrabold text-marca">{Math.round(c.porcentaje)} %</p>
