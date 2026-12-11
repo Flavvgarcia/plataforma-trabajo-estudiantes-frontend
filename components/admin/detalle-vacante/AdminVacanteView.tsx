@@ -1,5 +1,6 @@
 "use client";
 
+import { Confirmar } from "@/components/ui/Dialogo";
 import {
   BadgeCheck,
   Briefcase,
@@ -633,31 +634,15 @@ export function AdminVacanteView() {
                 </button>
               </div>
 
-              {confirmarBorrar && (
-                <div role="alertdialog" aria-labelledby="borrar-titulo" className="mt-3 rounded-xl border border-[#B42318] bg-[#FEF2F2] p-3 text-sm">
-                  <p id="borrar-titulo" className="font-semibold text-[#7A271A]">
-                    ¿Eliminar definitivamente? Se borran la vacante y sus coincidencias; no se puede deshacer. Para solo
-                    ocultarla usa «Retirar».
-                  </p>
-                  <div className="mt-2 flex gap-2">
-                    <button
-                      type="button"
-                      disabled={trabajando}
-                      onClick={borrar}
-                      className="rounded-xl bg-[#B42318] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
-                    >
-                      Sí, eliminar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmarBorrar(false)}
-                      className="rounded-xl border border-linea bg-white px-3 py-1.5 text-xs font-semibold"
-                    >
-                      Cancelar
-                    </button>
-                  </div>
-                </div>
-              )}
+              <Confirmar
+                abierto={confirmarBorrar}
+                titulo="¿Eliminar definitivamente?"
+                mensaje="Se borran la vacante y sus coincidencias; no se puede deshacer. Para solo ocultarla usa «Retirar»."
+                accion="Eliminar"
+                ocupado={trabajando}
+                onConfirmar={borrar}
+                onCerrar={() => setConfirmarBorrar(false)}
+              />
             </section>
 
             <section className="mt-5 border-t border-linea pt-4">

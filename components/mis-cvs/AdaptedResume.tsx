@@ -1,5 +1,6 @@
 "use client";
 
+import { Confirmar } from "@/components/ui/Dialogo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ResumeCard from "./ResumeCard";
@@ -155,15 +156,16 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
                 {cv.estado === "borrador" && !editing && <button disabled={busy} onClick={() => setEditing(true)} className={secondary}>Editar borrador</button>}
                 <button disabled={busy} onClick={() => generate(cv.vacante_id)} className={secondary}>Generar nueva versión</button>
                 <ResumeDownloads cv={cv} busy={busy} onDownload={run} />
-                {!confirmDelete
-                  ? <button disabled={busy} onClick={() => setConfirmDelete(true)} className="min-h-11 text-sm font-bold text-[#b42318] hover:underline">Borrar esta versión</button>
-                  : <div role="alertdialog" aria-labelledby="borrar-cv" className="rounded-xl border border-[#b42318] bg-[#fef2f2] p-3 text-sm">
-                      <p id="borrar-cv" className="font-semibold text-[#7a271a]">¿Borrar la versión {cv.version}? No se puede deshacer.</p>
-                      <div className="mt-2 flex gap-2">
-                        <button disabled={busy} onClick={() => remove(cv)} className="rounded-lg bg-[#b42318] px-3 py-1.5 font-semibold text-white">Sí, borrar</button>
-                        <button onClick={() => setConfirmDelete(false)} className="rounded-lg border border-[#c7c5df] bg-white px-3 py-1.5 font-semibold">Cancelar</button>
-                      </div>
-                    </div>}
+                <button disabled={busy} onClick={() => setConfirmDelete(true)} className="min-h-11 text-sm font-bold text-[#b42318] hover:underline">Borrar esta versión</button>
+                <Confirmar
+                  abierto={confirmDelete}
+                  titulo={`¿Borrar la versión ${cv.version}?`}
+                  mensaje="Se borra este CV guardado. Tu perfil y las demás versiones no cambian. No se puede deshacer."
+                  accion="Borrar"
+                  ocupado={busy}
+                  onConfirmar={() => remove(cv)}
+                  onCerrar={() => setConfirmDelete(false)}
+                />
               </div>
             </div>
           </>

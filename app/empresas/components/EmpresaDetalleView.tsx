@@ -1,5 +1,6 @@
 "use client";
 
+import { Confirmar } from "@/components/ui/Dialogo";
 import { Check, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import ReportarResenaModal from "@/components/empresa/resenas/ReportarResenaModal";
@@ -180,21 +181,6 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
                       onEditar={() => setEditando(resena)}
                       onBorrar={() => setBorrando(resena)}
                     />
-                    {borrando?.id === resena.id && (
-                      <div role="alertdialog" aria-labelledby="borrar-resena" className="mt-2 rounded-xl border border-[#B42318] bg-[#FEF2F2] p-3 text-sm">
-                        <p id="borrar-resena" className="font-semibold text-[#7A271A]">
-                          ¿Borrar tu reseña? No se puede deshacer.
-                        </p>
-                        <div className="mt-2 flex gap-2">
-                          <button type="button" onClick={confirmarBorrado} className="rounded-lg bg-[#B42318] px-3 py-1.5 font-semibold text-white">
-                            Sí, borrar
-                          </button>
-                          <button type="button" onClick={() => setBorrando(null)} className="rounded-lg border border-[#C7C5DF] bg-white px-3 py-1.5 font-semibold">
-                            Cancelar
-                          </button>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ),
               )
@@ -214,6 +200,15 @@ export default function EmpresaDetalleView({ id }: { id: string }) {
           </div>
         </div>
       )}
+
+      <Confirmar
+        abierto={Boolean(borrando)}
+        titulo="¿Borrar tu reseña?"
+        mensaje="Tu reseña deja de mostrarse y el promedio de la empresa se recalcula. No se puede deshacer."
+        accion="Borrar"
+        onConfirmar={confirmarBorrado}
+        onCerrar={() => setBorrando(null)}
+      />
 
       {reportando && (
         <ReportarResenaModal

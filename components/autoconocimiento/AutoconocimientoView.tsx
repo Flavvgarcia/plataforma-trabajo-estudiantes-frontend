@@ -1,5 +1,6 @@
 "use client";
 
+import { Confirmar } from "@/components/ui/Dialogo";
 import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -345,6 +346,7 @@ function Resultados({
     } catch (e) {
       setError(mensaje(e, "No se pudo borrar."));
       setGuardando(false);
+      setConfirmar(false);
     }
   }
 
@@ -400,21 +402,15 @@ function Resultados({
             Borrar esta evaluación
           </button>
         </div>
-        {confirmar && (
-          <div role="alertdialog" aria-labelledby="borrar-ev" className="mt-3 rounded-xl border border-[#B42318] bg-white p-3">
-            <p id="borrar-ev" className="font-semibold text-[#7A271A]">
-              ¿Borrar esta evaluación? No se puede deshacer.
-            </p>
-            <div className="mt-2 flex gap-2">
-              <button type="button" onClick={borrar} className="rounded-lg bg-[#B42318] px-3 py-1.5 font-semibold text-white">
-                Sí, borrar
-              </button>
-              <button type="button" onClick={() => setConfirmar(false)} className="rounded-lg border border-[#C7C5DF] px-3 py-1.5 font-semibold">
-                Cancelar
-              </button>
-            </div>
-          </div>
-        )}
+        <Confirmar
+          abierto={confirmar}
+          titulo="¿Borrar esta evaluación?"
+          mensaje="Se borran tus respuestas y resultados de esta evaluación. No se puede deshacer."
+          accion="Borrar"
+          ocupado={guardando}
+          onConfirmar={borrar}
+          onCerrar={() => setConfirmar(false)}
+        />
       </div>
       {error && (
         <p role="alert" className="mt-3 text-sm font-semibold text-[#B42318]">
@@ -588,25 +584,17 @@ export function AutoconocimientoView() {
             Diste tu consentimiento el {fecha(estado.consentimientoEn)}
             {estado.tutor?.nombre ? ` y te autorizó ${estado.tutor.nombre}` : ""}.
           </p>
-          {!confirmarRevocar ? (
-            <button type="button" onClick={() => setConfirmarRevocar(true)} className="mt-2 font-semibold text-[#B42318] hover:underline">
-              Retirar mi consentimiento y borrar todo
-            </button>
-          ) : (
-            <div role="alertdialog" aria-labelledby="revocar" className="mt-2 rounded-xl border border-[#B42318] bg-[#FEF2F2] p-3">
-              <p id="revocar" className="font-semibold text-[#7A271A]">
-                Se borrarán todas tus evaluaciones y no podrás contestar hasta volver a dar tu consentimiento. ¿Continuar?
-              </p>
-              <div className="mt-2 flex gap-2">
-                <button type="button" onClick={revocar} className="rounded-lg bg-[#B42318] px-3 py-1.5 font-semibold text-white">
-                  Sí, retirar y borrar
-                </button>
-                <button type="button" onClick={() => setConfirmarRevocar(false)} className="rounded-lg border border-[#C7C5DF] bg-white px-3 py-1.5 font-semibold">
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          )}
+          <button type="button" onClick={() => setConfirmarRevocar(true)} className="mt-2 font-semibold text-[#B42318] hover:underline">
+            Retirar mi consentimiento y borrar todo
+          </button>
+          <Confirmar
+            abierto={confirmarRevocar}
+            titulo="¿Retirar tu consentimiento?"
+            mensaje="Se borrarán todas tus evaluaciones y no podrás contestar hasta volver a dar tu consentimiento."
+            accion="Retirar y borrar"
+            onConfirmar={revocar}
+            onCerrar={() => setConfirmarRevocar(false)}
+          />
         </section>
       )}
     </div>

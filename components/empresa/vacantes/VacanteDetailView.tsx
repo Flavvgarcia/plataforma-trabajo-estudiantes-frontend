@@ -1,5 +1,6 @@
 'use client';
 
+import { Confirmar } from '@/components/ui/Dialogo';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
@@ -155,34 +156,16 @@ export function VacanteDetailView({ vacanteId }: VacanteDetailViewProps) {
         </div>
       </header>
 
-      {confirmarRetiro && (
-        <div
-          role="alertdialog"
-          aria-labelledby="retirar-titulo"
-          className="mt-4 rounded-xl border border-[#DC2626] bg-[#FEF2F2] px-4 py-3 text-sm text-tinta"
-        >
-          <p id="retirar-titulo" className="font-semibold">
-            ¿Retirar esta vacante? Es definitivo: deja de mostrarse y no se puede reactivar.
-          </p>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              disabled={guardando}
-              onClick={() => updateEstado('retirada', 'Vacante retirada. Ya no se muestra a estudiantes.')}
-              className="min-h-9 rounded-xl bg-[#DC2626] px-4 text-xs font-semibold text-white disabled:opacity-60"
-            >
-              Sí, retirar
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmarRetiro(false)}
-              className="min-h-9 rounded-xl border border-[#C7C5DF] bg-white px-4 text-xs font-semibold text-tinta"
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
+      <Confirmar
+        abierto={confirmarRetiro}
+        titulo="¿Retirar esta vacante?"
+        mensaje="Es definitivo: deja de mostrarse a los estudiantes y no se puede reactivar. Si solo quieres ocultarla un tiempo, usa «Pausar»."
+        accion="Retirar vacante"
+        accionOcupado="Retirando…"
+        ocupado={guardando}
+        onConfirmar={() => updateEstado('retirada', 'Vacante retirada. Ya no se muestra a estudiantes.')}
+        onCerrar={() => setConfirmarRetiro(false)}
+      />
 
       {feedback && (
         <div
