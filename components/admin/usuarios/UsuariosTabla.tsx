@@ -1,3 +1,4 @@
+import { FilasEsqueleto } from "@/components/ui/FilasEsqueleto";
 import { ESTILO_ESTADO, ETIQUETA_ROL, fechaCorta } from "./formato";
 import type { UsuarioAdmin } from "./types";
 
@@ -44,10 +45,13 @@ export function UsuariosTabla({
             </tr>
           </thead>
           <tbody aria-busy={cargando}>
-            {usuarios.length === 0 && (
+            {usuarios.length === 0 && cargando && (
+              <FilasEsqueleto anchos={["w-36", "w-20", "w-14", "w-24", "w-16"]} filas={5} celda="px-2 py-4" />
+            )}
+            {usuarios.length === 0 && !cargando && (
               <tr>
                 <td colSpan={5} className="px-3 py-10 text-center text-pizarra">
-                  {cargando ? "Cargando usuarios…" : "No hay usuarios que coincidan con la búsqueda."}
+                  No hay usuarios que coincidan con la búsqueda.
                 </td>
               </tr>
             )}
@@ -107,7 +111,7 @@ export function UsuariosTabla({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] text-pizarra">
-          {cargando && total === 0 ? "Cargando…" : total === 0 ? "Sin resultados" : `Mostrando ${desde}–${hasta} de ${nf.format(total)}`}
+          {cargando && total === 0 ? <span aria-label="Cargando" className="esqueleto inline-block h-3 w-28 rounded-full align-middle" /> : total === 0 ? "Sin resultados" : `Mostrando ${desde}–${hasta} de ${nf.format(total)}`}
         </p>
         <div className="flex gap-2">
           <button

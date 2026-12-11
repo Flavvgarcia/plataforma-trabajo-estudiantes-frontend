@@ -91,7 +91,8 @@ export function AdminVacanteView() {
   const [query, setQuery] = useState("");
   const [qDiferida, setQDiferida] = useState("");
   const [filter, setFilter] = useState<Filter>("todas");
-  const [conteos, setConteos] = useState<Record<string, number>>({});
+  // null mientras carga: las tarjetas muestran esqueleto en lugar de ceros.
+  const [conteos, setConteos] = useState<Record<string, number> | null>(null);
   const [recarga, setRecarga] = useState(0);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -255,17 +256,17 @@ export function AdminVacanteView() {
   }
 
   const stats = [
-    { label: "Activas", value: conteos.vigente ?? 0, color: "text-[#15803D]" },
-    { label: "Pausadas", value: conteos.pausada ?? 0, color: "text-[#B45309]" },
-    { label: "Vencidas", value: conteos.vencida ?? 0, color: "text-pizarra" },
-    { label: "Retiradas", value: conteos.retirada ?? 0, color: "text-[#B42318]" },
+    { label: "Activas", value: conteos ? conteos.vigente ?? 0 : null, color: "text-[#15803D]" },
+    { label: "Pausadas", value: conteos ? conteos.pausada ?? 0 : null, color: "text-[#B45309]" },
+    { label: "Vencidas", value: conteos ? conteos.vencida ?? 0 : null, color: "text-pizarra" },
+    { label: "Retiradas", value: conteos ? conteos.retirada ?? 0 : null, color: "text-[#B42318]" },
   ];
 
   return (
     <div lang="es" className="mx-auto w-full max-w-6xl text-tinta">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight">Revisión de vacantes</h1>
+          <h1 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[28px]">Revisión de vacantes</h1>
           <p className="mt-1 text-sm text-pizarra">
             Todas las vacantes de empresas y fuentes externas: cambia su estado, revisa candidatos o elimínalas.
           </p>
@@ -277,7 +278,9 @@ export function AdminVacanteView() {
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-linea bg-white p-3.5">
             <dt className="text-xs font-medium text-pizarra sm:text-sm">{s.label}</dt>
-            <dd className={`mt-1 text-2xl font-bold ${s.color}`}>{s.value}</dd>
+            <dd className={`mt-1 text-2xl font-bold ${s.color}`}>
+              {s.value === null ? <span aria-label="Cargando" className="esqueleto inline-block h-7 w-10 rounded-lg align-middle" /> : s.value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -379,7 +382,22 @@ export function AdminVacanteView() {
               No hay vacantes que coincidan con el filtro actual.
             </p>
           )}
-          {cargando && <p className="p-3 text-sm text-pizarra">Cargando vacantes…</p>}
+          {cargando && (
+            <div aria-busy="true" className="flex flex-col gap-3">
+              <span className="sr-only" role="status">Cargando vacantes…</span>
+              {[0, 1, 2].map((i) => (
+                <div key={i} aria-hidden="true" className="rounded-2xl border border-linea bg-white p-4">
+                  <div className="flex justify-between">
+                    <div className="esqueleto h-3 w-16 rounded-full" />
+                    <div className="esqueleto h-5 w-14 rounded-full" />
+                  </div>
+                  <div className="esqueleto mt-3 h-4 w-3/4 rounded-full" />
+                  <div className="esqueleto mt-2 h-3 w-1/3 rounded-full" />
+                  <div className="esqueleto mt-3 h-3 w-1/2 rounded-full" />
+                </div>
+              ))}
+            </div>
+          )}
           {vacantes.length < total && (
             <button
               type="button"
@@ -391,6 +409,23 @@ export function AdminVacanteView() {
           )}
         </section>
 
+        {!detalle && selectedId && !error && (
+          <div aria-busy="true" className="rounded-2xl border border-linea bg-white p-5">
+            <span className="sr-only" role="status">Cargando la vacante…</span>
+            <div aria-hidden="true">
+              <div className="esqueleto h-5 w-16 rounded-full" />
+              <div className="esqueleto mt-3 h-6 w-2/3 rounded-lg" />
+              <div className="esqueleto mt-2 h-3.5 w-28 rounded-full" />
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="esqueleto h-16 rounded-xl" />
+                ))}
+              </div>
+              <div className="esqueleto mt-5 h-3.5 w-full rounded-full" />
+              <div className="esqueleto mt-2 h-3.5 w-4/5 rounded-full" />
+            </div>
+          </div>
+        )}
         {detalle && (
           <article
             aria-label={`Detalle de ${detalle.titulo}`}

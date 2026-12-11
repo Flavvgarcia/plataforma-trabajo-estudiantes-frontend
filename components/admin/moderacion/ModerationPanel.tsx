@@ -122,11 +122,11 @@ export default function ModerationPanel() {
 
   return (
     <div lang="es" className="leading-snug text-tinta">
-      <div className="mx-auto w-full max-w-[1600px]">
+      <div className="mx-auto w-full max-w-6xl">
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">Moderación</h1>
-            <p className="text-sm text-[#525270]">Reseñas de empresas reportadas por la comunidad</p>
+            <h1 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[28px]">Moderación</h1>
+            <p className="mt-1 text-sm text-[#525270]">Reseñas de empresas reportadas por la comunidad.</p>
           </div>
           <Link href="/admin/auditoria" className={outline + " text-sm"}>
             Ver auditoría
@@ -138,12 +138,12 @@ export default function ModerationPanel() {
             <dt className="text-xs text-[#525270] sm:text-sm">
               {vista === "pendientes" ? "Pendientes" : VISTAS.find((v) => v.value === vista)?.label}
             </dt>
-            <dd className="mt-1 text-2xl font-bold text-[#bf5300] sm:text-3xl">{total}</dd>
+            <dd className="mt-1 text-2xl font-bold text-[#bf5300] sm:text-3xl">{cargando && reportes.length === 0 ? <span aria-label="Cargando" className="esqueleto inline-block h-7 w-10 rounded-lg align-middle" /> : total}</dd>
           </div>
           {vista === "pendientes" && (
             <div className="rounded-2xl border border-linea bg-white p-3 sm:p-4">
               <dt className="text-xs text-[#525270] sm:text-sm">En aclaración (esta página)</dt>
-              <dd className="mt-1 text-2xl font-bold text-marca sm:text-3xl">{enAclaracion}</dd>
+              <dd className="mt-1 text-2xl font-bold text-marca sm:text-3xl">{cargando && reportes.length === 0 ? <span aria-label="Cargando" className="esqueleto inline-block h-7 w-10 rounded-lg align-middle" /> : enAclaracion}</dd>
             </div>
           )}
         </dl>
@@ -221,7 +221,22 @@ export default function ModerationPanel() {
                 {vista === "pendientes" ? "No hay reportes pendientes. 🎉" : "No hay reportes en esta vista."}
               </p>
             )}
-            {cargando && <p className="p-3 text-sm text-[#525270]">Cargando reportes…</p>}
+            {cargando && reportes.length === 0 && (
+              <div aria-busy="true" className="grid gap-2.5">
+                <span className="sr-only" role="status">Cargando reportes…</span>
+                {[0, 1, 2].map((i) => (
+                  <div key={i} aria-hidden="true" className="rounded-2xl border border-linea bg-white p-4">
+                    <div className="flex justify-between">
+                      <div className="esqueleto h-5 w-20 rounded-full" />
+                      <div className="esqueleto h-3 w-16 rounded-full" />
+                    </div>
+                    <div className="esqueleto mt-3 h-4 w-1/2 rounded-full" />
+                    <div className="esqueleto mt-2.5 h-3 w-4/5 rounded-full" />
+                    <div className="esqueleto mt-4 h-8 w-full rounded-xl" />
+                  </div>
+                ))}
+              </div>
+            )}
             {total > 10 && (
               <div className="mt-3 flex items-center justify-between gap-2 text-sm text-[#525270]">
                 <span>

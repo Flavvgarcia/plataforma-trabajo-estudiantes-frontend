@@ -53,11 +53,28 @@ export function AdminDashboardView() {
   if (!data) {
     return (
       <div className="space-y-6" aria-busy="true">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-linea" />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-2xl bg-white" />
-          ))}
+        <span className="sr-only" role="status">Cargando el panel…</span>
+        <div aria-hidden="true" className="space-y-6">
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="esqueleto h-7 w-64 rounded-lg" />
+              <div className="esqueleto mt-2.5 h-3.5 w-40 rounded-full" />
+            </div>
+            <div className="esqueleto h-10 w-36 rounded-xl" />
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="rounded-2xl border border-linea bg-white p-5">
+                <div className="esqueleto h-3.5 w-28 rounded-full" />
+                <div className="esqueleto mt-4 h-8 w-16 rounded-lg" />
+                <div className="esqueleto mt-4 h-5 w-24 rounded-full" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="esqueleto h-64 rounded-2xl" />
+            <div className="esqueleto h-64 rounded-2xl" />
+          </div>
         </div>
       </div>
     );

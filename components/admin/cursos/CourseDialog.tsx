@@ -166,7 +166,17 @@ function CoursePreview({ externalId }: { externalId: string }) {
     return () => controller.abort();
   }, [externalId]);
 
-  if (preview.kind === "loading") return <p role="status">Cargando temario…</p>;
+  if (preview.kind === "loading") {
+    return (
+      <div aria-busy="true" className="grid gap-2.5">
+        <span className="sr-only" role="status">Cargando temario…</span>
+        <div aria-hidden="true" className="esqueleto h-4 w-24 rounded-full" />
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} aria-hidden="true" className="esqueleto h-10 w-full rounded-xl" />
+        ))}
+      </div>
+    );
+  }
   if (preview.kind === "error") return <p role="alert">{preview.message}</p>;
 
   const { lecciones, video_embed_url } = preview.content;

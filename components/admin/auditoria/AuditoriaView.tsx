@@ -1,5 +1,6 @@
 "use client";
 
+import { FilasEsqueleto } from "@/components/ui/FilasEsqueleto";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { DetalleEvento } from "./DetalleEvento";
@@ -117,13 +118,13 @@ export function AuditoriaView() {
   }
 
   return (
-    <main className="min-w-0 flex-1 px-4 pt-5 pb-10 sm:px-7 sm:pt-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl pb-10">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div>
-          <h1 className="text-[32px] leading-[38px] font-bold [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
+          <h1 className="text-[24px] font-bold tracking-tight sm:text-[28px]">
             Auditoría
           </h1>
-          <p className="text-[13px] leading-[17px] text-pizarra">Quién hizo qué y cuándo</p>
+          <p className="mt-1 text-[14px] text-pizarra">Quién hizo qué y cuándo.</p>
         </div>
         <button
           type="button"
@@ -146,7 +147,13 @@ export function AuditoriaView() {
               {etiqueta}
             </dt>
             <dd className="text-[30px] leading-9 font-bold tracking-[-0.02em] text-marca [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-              {resumenActual?.datos ? formatoNumero.format(resumenActual.datos[campo]) : "—"}
+              {resumenActual?.datos ? (
+                formatoNumero.format(resumenActual.datos[campo])
+              ) : resumenActual?.error ? (
+                "—"
+              ) : (
+                <span aria-label="Cargando" className="esqueleto inline-block h-7 w-14 rounded-lg align-middle" />
+              )}
             </dd>
           </div>
         ))}
@@ -223,11 +230,18 @@ export function AuditoriaView() {
               </button>
             </>
           ) : (
-            <p role="status" className="text-sm text-pizarra">Cargando eventos de auditoría…</p>
+            <div aria-busy="true" className="-m-4 text-left">
+              <span className="sr-only" role="status">Cargando eventos de auditoría…</span>
+              <table aria-hidden="true" className="w-full">
+                <tbody>
+                  <FilasEsqueleto anchos={["w-24", "w-32", "w-28", "w-24", "w-20"]} filas={6} celda="px-2.5 py-3.5" />
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       )}
       {eventoActivo && <DetalleEvento evento={eventoActivo} onClose={() => setEventoActivo(null)} />}
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { FilasEsqueleto } from "@/components/ui/FilasEsqueleto";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button, Chip, ProgressBar } from "@/components/ui";
@@ -70,7 +71,28 @@ export function AdminCursos() {
         </Button>
       </header>
 
-      {state.kind === "loading" && <p role="status" className={styles.panel}>Cargando cursos…</p>}
+      {state.kind === "loading" && (
+        <div aria-busy="true" className="grid gap-4">
+          <span className="sr-only" role="status">Cargando cursos…</span>
+          <div aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="rounded-2xl border border-linea bg-white p-4">
+                <div className="esqueleto h-3.5 w-28 rounded-full" />
+                <div className="esqueleto mt-3 h-7 w-12 rounded-lg" />
+              </div>
+            ))}
+          </div>
+          <div aria-hidden="true" className="rounded-2xl border border-linea bg-white p-4">
+            <div className="esqueleto h-4 w-40 rounded-full" />
+            <div className="esqueleto mt-4 h-11 w-full rounded-xl" />
+            <table className="mt-4 w-full">
+              <tbody>
+                <FilasEsqueleto anchos={["w-40", "w-20", "w-10", "w-28", "w-14", "w-20"]} filas={3} celda="px-2 py-3.5" />
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {state.kind === "error" && (
         <section className={styles.panel} aria-label="Error al cargar cursos">

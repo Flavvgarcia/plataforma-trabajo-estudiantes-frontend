@@ -19,7 +19,6 @@ import {
 } from "./usuariosService";
 
 const POR_PAGINA = 6;
-const RESUMEN_VACIO: ResumenUsuarios = { total: 0, estudiantes: 0, empresas: 0, suspendidos: 0 };
 
 function mensajeError(error: unknown) {
   if (error instanceof ApiError) {
@@ -65,7 +64,8 @@ export function UsuariosAdminView() {
   const [recargas, setRecargas] = useState(0);
 
   const [lista, setLista] = useState<Pagina>({ clave: "", datos: null, error: "" });
-  const [resumen, setResumen] = useState<ResumenUsuarios>(RESUMEN_VACIO);
+  // null mientras carga: las tarjetas muestran esqueleto en lugar de ceros.
+  const [resumen, setResumen] = useState<ResumenUsuarios | null>(null);
   const [seleccionado, setSeleccionado] = useState<UsuarioAdmin | null>(null);
   const [aviso, setAviso] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -171,15 +171,11 @@ export function UsuariosAdminView() {
   };
 
   return (
-    <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+    <div className="mx-auto w-full max-w-6xl">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[32px] font-bold text-tinta [font-family:var(--font-talented-grotesk),Arial,sans-serif]">
-            Usuarios
-          </h1>
-          <p className="mt-1 text-[15px] text-pizarra">
-            Estudiantes y empresas registrados
-          </p>
+          <h1 className="text-[24px] font-bold tracking-tight text-tinta sm:text-[28px]">Usuarios</h1>
+          <p className="mt-1 text-[14px] text-pizarra">Estudiantes y empresas registrados.</p>
         </div>
         <button
           type="button"
@@ -239,6 +235,7 @@ export function UsuariosAdminView() {
           usuario={seleccionado}
           ahora={ahora}
           ocupado={ocupado}
+          cargando={cargando}
           onVerPerfilCompleto={verPerfilCompleto}
           onRestablecerContrasena={restablecerContrasena}
           onCambiarSuspension={cambiarSuspension}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FilasEsqueleto } from "@/components/ui/FilasEsqueleto";
 import { BadgeCheck, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -116,7 +117,7 @@ export function EmpresasAdminView() {
   return (
     <div lang="es" className="mx-auto w-full max-w-6xl text-tinta">
       <header className="mb-4">
-        <h1 className="text-[28px] leading-tight font-bold tracking-tight">Empresas</h1>
+        <h1 className="text-[24px] leading-tight font-bold tracking-tight sm:text-[28px]">Empresas</h1>
         <p className="mt-1 text-sm text-pizarra">Verifica empresas y suspende las que incumplan las reglas.</p>
       </header>
 
@@ -270,6 +271,9 @@ export function EmpresasAdminView() {
                   </td>
                 </tr>
               ))}
+              {cargando && empresas.length === 0 && (
+                <FilasEsqueleto anchos={["w-40", "w-24", "w-20", "w-16", "w-20", "w-28"]} filas={4} celda="px-4 py-4" />
+              )}
               {!cargando && empresas.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-pizarra">
@@ -281,7 +285,7 @@ export function EmpresasAdminView() {
           </table>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-[#ECEBF6] px-4 py-3 text-xs text-pizarra">
-          <span>{cargando ? "Cargando…" : `Mostrando ${empresas.length} de ${total}`}</span>
+          <span>{cargando ? <span aria-label="Cargando" className="esqueleto inline-block h-3 w-28 rounded-full align-middle" /> : `Mostrando ${empresas.length} de ${total}`}</span>
           {error && empresas.length > 0 && <span role="alert" className="text-[#B42318]">{error}</span>}
           {empresas.length < total && (
             <button

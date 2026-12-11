@@ -7,12 +7,14 @@ interface Props {
   ahora: Date | null;
   /** Deshabilita las acciones mientras hay una petición en curso. */
   ocupado?: boolean;
+  /** Mientras llega la primera página se muestra un esqueleto en lugar del aviso. */
+  cargando?: boolean;
   onVerPerfilCompleto: (usuario: UsuarioAdmin) => void;
   onRestablecerContrasena: (usuario: UsuarioAdmin) => void;
   onCambiarSuspension: (usuario: UsuarioAdmin) => void;
 }
 
-export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCompleto, onRestablecerContrasena, onCambiarSuspension }: Props) {
+export function DetalleUsuario({ usuario, ahora, ocupado = false, cargando = false, onVerPerfilCompleto, onRestablecerContrasena, onCambiarSuspension }: Props) {
   return (
     <aside
       aria-label="Detalle del usuario"
@@ -22,7 +24,20 @@ export function DetalleUsuario({ usuario, ahora, ocupado = false, onVerPerfilCom
         Detalle del usuario
       </h2>
 
-      {!usuario ? (
+      {!usuario && cargando ? (
+        <div aria-hidden="true" className="mt-3">
+          <div className="esqueleto h-4 w-32 rounded-full" />
+          <div className="esqueleto mt-2 h-3.5 w-44 rounded-full" />
+          <div className="mt-5 space-y-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex justify-between">
+                <div className="esqueleto h-3.5 w-24 rounded-full" />
+                <div className="esqueleto h-3.5 w-20 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : !usuario ? (
         <p className="mt-3 text-[14px] text-pizarra">Selecciona un usuario de la tabla para ver su detalle.</p>
       ) : (
         <>
