@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function MisCursosPage() {
   return (
-    <Suspense fallback={<div className="mx-auto h-64 w-full max-w-6xl animate-pulse rounded-2xl bg-white" />}>
+    <Suspense fallback={<div aria-busy="true" className="esqueleto mx-auto h-64 w-full max-w-6xl rounded-2xl" />}>
       <MisCursosView />
     </Suspense>
   );

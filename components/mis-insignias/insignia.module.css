@@ -1,6 +1,5 @@
 .shell {
   display: flex;
-  min-height: 100dvh;
 }
 
 .main {
@@ -9,42 +8,18 @@
   --muted: #4a4a68;
   width: 100%;
   min-width: 0;
-  max-width: 1280px;
+  max-width: 1152px;
   margin-inline: auto;
-  padding: 16px 16px 40px;
+  padding: 8px 0 40px;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 40px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
-.header h1,
 .card h2 {
   font-family: var(--font-talented-grotesk), Arial, sans-serif;
   font-weight: 700;
-}
-
-.header h1 {
-  font-size: 18px;
-  line-height: 24px;
-}
-
-.back {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  margin-left: -8px;
-  place-items: center start;
-  padding-left: 8px;
-  border-radius: 10px;
-}
-
-.back:hover {
-  background: #eeedfc;
 }
 
 .columns {
@@ -201,7 +176,7 @@
   background: #eeedfc;
 }
 
-.back:focus-visible,
+
 .primary:focus-visible,
 .secondary:focus-visible,
 .selectorItem:focus-visible {
@@ -432,23 +407,6 @@
 }
 
 @media (min-width: 64rem) {
-  .main {
-    padding: 21px 28px 40px;
-  }
-
-  .header {
-    min-height: 35px;
-  }
-
-  .header h1 {
-    font-size: 28px;
-    line-height: 35px;
-  }
-
-  .back {
-    display: none;
-  }
-
   .columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;

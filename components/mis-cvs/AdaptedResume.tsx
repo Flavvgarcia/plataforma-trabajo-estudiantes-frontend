@@ -105,9 +105,11 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
   const accessError = error?.status === 401 || error?.status === 403;
   const target = cv?.contenido.vacante;
   return (
-    <div className="mx-auto w-full max-w-[640px] px-4 pt-5 pb-12 text-[#171633] min-[901px]:mx-0 min-[901px]:max-w-[1500px] min-[901px]:p-[clamp(18px,2.2vw,32px)]">
-      <header className="mb-4">
-        <h1 className="text-2xl font-bold min-[901px]:text-[28px]">{target ? "CV adaptado" : "Mis CVs"}</h1>
+    <div className="mx-auto w-full max-w-6xl pt-2 pb-12 text-[#171633] lg:pt-4">
+      <header className="mb-5">
+        <h1 className="text-[24px] font-bold tracking-tight sm:text-[28px]">
+          {!loaded && !error ? <span aria-hidden="true" className="esqueleto inline-block h-7 w-40 rounded-lg align-middle" /> : target ? "CV adaptado" : "Mis CVs"}
+        </h1>
         {cv && !accessError && <p className="mt-1 text-sm text-[#535373]">{joinFields(target?.titulo || "CV general", target?.empresa, `Versión ${cv.version}`, cv.estado === "aprobado" ? "Aprobado" : "Borrador")}</p>}
       </header>
 
@@ -119,7 +121,7 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
             ? <Link href="/vacantes" className="font-bold underline">Volver a Vacantes</Link>
             : <button className="font-bold underline" onClick={reload} disabled={busy}>Actualizar historial</button>}
       </div>}
-      {!loaded && !error && <p role="status">Cargando tus CV…</p>}
+      {!loaded && !error && <CvEsqueleto />}
 
       {loaded && !accessError && <>
         {cv ? (
@@ -175,6 +177,33 @@ export default function AdaptedResume({ vacancyId }: { vacancyId: string | null 
           </section>
         )}
       </>}
+    </div>
+  );
+}
+
+/** Esqueleto con la forma del CV y sus acciones, mientras carga. */
+export function CvEsqueleto() {
+  return (
+    <div aria-busy="true" className="grid items-start gap-3 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[901px]:gap-x-4">
+      <span className="sr-only" role="status">Cargando tus CV…</span>
+      <div aria-hidden="true" className="rounded-xl border border-[#e2e1f1] bg-white p-6">
+        <div className="esqueleto h-6 w-48 rounded-lg" />
+        <div className="esqueleto mt-2 h-3.5 w-36 rounded-full" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="mt-6">
+            <div className="esqueleto h-3.5 w-24 rounded-full" />
+            <div className="esqueleto mt-3 h-3 w-full rounded-full" />
+            <div className="esqueleto mt-2 h-3 w-5/6 rounded-full" />
+            <div className="esqueleto mt-2 h-3 w-2/3 rounded-full" />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="grid gap-3">
+        <div className="esqueleto h-14 w-full rounded-xl" />
+        <div className="esqueleto h-11 w-full rounded-xl" />
+        <div className="esqueleto h-11 w-full rounded-xl" />
+        <div className="esqueleto h-11 w-full rounded-xl" />
+      </div>
     </div>
   );
 }

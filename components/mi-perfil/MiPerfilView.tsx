@@ -471,12 +471,39 @@ export function MiPerfilView() {
 
   return (
     <div className="text-tinta">
-      <main className="mx-auto w-full max-w-[960px] px-4 py-4 lg:px-7 lg:py-7">
+      <div className="mx-auto w-full max-w-[960px] py-2 lg:py-4">
         {isLoading ? (
-          <div role="status" aria-label="Cargando tu perfil" className="space-y-4">
-            <div className="h-[168px] animate-pulse rounded-3xl bg-white" />
-            <div className="h-[76px] animate-pulse rounded-3xl bg-white" />
-            <div className="h-[260px] animate-pulse rounded-3xl bg-white" />
+          <div aria-busy="true" className="space-y-4">
+            <span className="sr-only" role="status">Cargando tu perfil…</span>
+            <div aria-hidden="true" className="rounded-3xl border border-linea bg-white p-5 lg:p-6">
+              <div className="flex items-start gap-4">
+                <div className="esqueleto h-14 w-14 rounded-2xl lg:h-16 lg:w-16" />
+                <div className="flex-1">
+                  <div className="esqueleto h-6 w-48 rounded-lg" />
+                  <div className="esqueleto mt-2.5 h-3.5 w-56 rounded-full" />
+                  <div className="esqueleto mt-2 h-3 w-40 rounded-full" />
+                </div>
+              </div>
+              <div className="esqueleto mt-5 h-2 w-full rounded-full" />
+            </div>
+            <div aria-hidden="true" className="flex items-center gap-3 rounded-3xl border border-linea bg-white p-4 lg:p-5">
+              <div className="esqueleto h-11 w-11 rounded-xl" />
+              <div className="flex-1">
+                <div className="esqueleto h-4 w-44 rounded-full" />
+                <div className="esqueleto mt-2 h-3 w-32 rounded-full" />
+              </div>
+              <div className="esqueleto h-10 w-28 rounded-xl" />
+            </div>
+            <div aria-hidden="true" className="flex gap-4 border-b border-linea pb-3">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="esqueleto h-4 w-20 rounded-full" />
+              ))}
+            </div>
+            <div aria-hidden="true" className="rounded-3xl border border-linea bg-white p-5">
+              <div className="esqueleto h-4 w-24 rounded-full" />
+              <div className="esqueleto mt-3 h-3.5 w-full rounded-full" />
+              <div className="esqueleto mt-2 h-3.5 w-4/5 rounded-full" />
+            </div>
           </div>
         ) : loadError ? (
           <div role="alert" className="flex flex-col gap-3 rounded-3xl border border-linea bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -553,7 +580,7 @@ export function MiPerfilView() {
             </div>
           </div>
         )}
-      </main>
+      </div>
       <Aviso aviso={aviso} onCerrar={cerrarAviso} />
     </div>
   );

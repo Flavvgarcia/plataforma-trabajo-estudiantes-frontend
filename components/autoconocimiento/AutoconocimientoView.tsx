@@ -189,7 +189,19 @@ function CuestionarioBigFive({ onTerminado, onCancelar }: { onTerminado: (e: Eva
         {error}
       </p>
     ) : (
-      <div className="h-64 animate-pulse rounded-2xl bg-white" aria-busy="true" />
+      <div aria-busy="true" className={tarjeta}>
+        <span className="sr-only" role="status">Cargando el cuestionario…</span>
+        <div aria-hidden="true">
+          <div className="esqueleto h-4 w-40 rounded-full" />
+          <div className="esqueleto mt-2 h-2 w-full rounded-full" />
+          <div className="esqueleto mt-6 h-5 w-3/4 rounded-full" />
+          <div className="mt-4 grid grid-cols-5 gap-2">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="esqueleto h-12 rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -491,7 +503,25 @@ export function AutoconocimientoView() {
         </div>
       )}
 
-      {!estado && !error && <div className="h-48 animate-pulse rounded-2xl bg-white" aria-busy="true" />}
+      {!estado && !error && (
+        <div aria-busy="true" className="rounded-2xl border border-linea bg-white p-5 sm:p-6">
+          <span className="sr-only" role="status">Cargando tu autoconocimiento…</span>
+          <div aria-hidden="true">
+            <div className="esqueleto h-5 w-48 rounded-full" />
+            <div className="esqueleto mt-2.5 h-3.5 w-3/4 rounded-full" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="mt-5">
+                <div className="flex justify-between">
+                  <div className="esqueleto h-3.5 w-28 rounded-full" />
+                  <div className="esqueleto h-5 w-16 rounded-full" />
+                </div>
+                <div className="esqueleto mt-2 h-2 w-full rounded-full" />
+                <div className="esqueleto mt-2 h-3 w-4/5 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {estado && !estado.puedeEvaluar && <Requisitos estado={estado} onCambio={setEstado} />}
 

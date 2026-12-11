@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Clock, PlayCircle, Search, Sparkles } from "lucide-react";
+import { Clock, PlayCircle, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -81,8 +81,9 @@ function Catalogo({ onAbrir }: { onAbrir: (id: string) => void }) {
         </div>
       ) : cursos === null ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          <span className="sr-only" role="status">Cargando cursos…</span>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-2xl border border-linea bg-white" />
+            <CursoEsqueleto key={i} />
           ))}
         </div>
       ) : filtrados.length === 0 ? (
@@ -101,7 +102,7 @@ function Catalogo({ onAbrir }: { onAbrir: (id: string) => void }) {
                 <span className="w-fit rounded-full bg-tinte px-2.5 py-0.5 text-xs font-semibold text-marca">
                   {c.habilidad} · {textoNivel(c.nivel)}
                 </span>
-                <span className="mt-2 text-base font-bold text-tinta">{c.titulo}</span>
+                <span className="mt-2.5 text-base font-bold leading-snug text-tinta">{c.titulo}</span>
                 {c.descripcion && <span className="mt-1 line-clamp-2 text-sm text-pizarra">{c.descripcion}</span>}
                 <span className="mt-auto flex flex-wrap items-center gap-3 pt-4 text-xs text-[#6B6A8A]">
                   <span>{c.numLecciones === 1 ? "1 lección" : `${c.numLecciones} lecciones`}</span>
@@ -127,6 +128,51 @@ function Catalogo({ onAbrir }: { onAbrir: (id: string) => void }) {
   );
 }
 
+function CursoEsqueleto() {
+  return (
+    <div aria-hidden="true" className="flex h-full flex-col rounded-2xl border border-linea bg-white p-5">
+      <div className="esqueleto h-5 w-28 rounded-full" />
+      <div className="esqueleto mt-3 h-4 w-3/4 rounded-full" />
+      <div className="esqueleto mt-2.5 h-3 w-full rounded-full" />
+      <div className="esqueleto mt-2 h-3 w-2/3 rounded-full" />
+      <div className="mt-6 flex gap-3">
+        <div className="esqueleto h-3 w-16 rounded-full" />
+        <div className="esqueleto h-3 w-14 rounded-full" />
+      </div>
+    </div>
+  );
+}
+
+function DetalleEsqueleto() {
+  return (
+    <div aria-busy="true" className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <span className="sr-only" role="status">Cargando el curso…</span>
+      <div aria-hidden="true">
+        <div className="esqueleto h-5 w-32 rounded-full" />
+        <div className="esqueleto mt-3 h-7 w-2/3 rounded-lg" />
+        <div className="esqueleto mt-2.5 h-3.5 w-4/5 rounded-full" />
+        <div className="esqueleto mt-4 aspect-video w-full rounded-2xl" />
+        <div className="esqueleto mt-5 h-20 w-full rounded-2xl" />
+      </div>
+      <div aria-hidden="true" className="rounded-2xl border border-linea bg-white p-4">
+        <div className="esqueleto h-4 w-24 rounded-full" />
+        <div className="esqueleto mt-2 h-3 w-20 rounded-full" />
+        <div className="mt-4 space-y-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-2">
+              <div className="esqueleto size-5 shrink-0 rounded-full" />
+              <div className="flex-1">
+                <div className="esqueleto h-3.5 w-4/5 rounded-full" />
+                <div className="esqueleto mt-1.5 h-2.5 w-1/3 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Detalle({ id, onVolver }: { id: string; onVolver: () => void }) {
   const [curso, setCurso] = useState<CursoDetalle | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
@@ -146,34 +192,30 @@ function Detalle({ id, onVolver }: { id: string; onVolver: () => void }) {
     return () => control.abort();
   }, [id]);
 
-  const volver = (
-    <button type="button" onClick={onVolver} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-marca hover:underline">
-      <ArrowLeft size={16} aria-hidden="true" />
-      Todos los cursos
+  // Solo para recuperarse de un error; el regreso normal es el «Regresar» del menú.
+  const verTodos = (
+    <button type="button" onClick={onVolver} className="mt-3 text-sm font-bold text-marca hover:underline">
+      Ver todos los cursos
     </button>
   );
 
   if (error) {
     return (
-      <>
-        {volver}
-        <p role="alert" className="mt-4 rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
-          {error}
-        </p>
-      </>
+      <div role="alert" className="rounded-2xl border border-[#B42318] bg-[#FEF3F2] p-5 text-sm text-[#7A271A]">
+        <p>{error}</p>
+        {verTodos}
+      </div>
     );
   }
   if (curso === undefined) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-white" aria-busy="true" />;
+    return <DetalleEsqueleto />;
   }
   if (curso === null) {
     return (
-      <>
-        {volver}
-        <p className="mt-4 rounded-2xl border border-linea bg-white p-6 text-sm text-pizarra">
-          Este curso no existe o ya no está disponible.
-        </p>
-      </>
+      <div className="rounded-2xl border border-linea bg-white p-6 text-sm text-pizarra">
+        <p>Este curso no existe o ya no está disponible.</p>
+        {verTodos}
+      </div>
     );
   }
 
@@ -183,8 +225,7 @@ function Detalle({ id, onVolver }: { id: string; onVolver: () => void }) {
 
   return (
     <>
-      {volver}
-      <div className="mt-2 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-labelledby="curso-titulo">
           <span className="rounded-full bg-tinte px-2.5 py-0.5 text-xs font-semibold text-marca">
             {curso.habilidad} · {textoNivel(curso.nivel)}
@@ -236,7 +277,7 @@ function Detalle({ id, onVolver }: { id: string; onVolver: () => void }) {
         </section>
 
         <aside aria-label="Lecciones" className="rounded-2xl border border-linea bg-white p-4">
-          <h2 className="font-bold text-tinta">Contenido</h2>
+          <h2 className="text-base font-bold text-tinta">Contenido</h2>
           {minutos(curso.duracionTotalMin) && <p className="text-xs text-[#6B6A8A]">{minutos(curso.duracionTotalMin)} en total</p>}
           <ol className="mt-3 grid gap-1.5">
             {curso.videoEmbedUrl && (

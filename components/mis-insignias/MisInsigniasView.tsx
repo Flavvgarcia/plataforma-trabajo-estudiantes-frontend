@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Award } from "lucide-react";
+import { Award } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InsigniaActions } from "./InsigniaActions";
@@ -77,15 +77,34 @@ export function MisInsigniasView() {
     <div className={styles.shell}>
       <div className={styles.main}>
         <header className={styles.header}>
-          <Link href="/vacantes" className={styles.back} aria-label="Volver a vacantes">
-            <ArrowLeft size={20} aria-hidden="true" />
-          </Link>
-          <h1>Insignias de dominio</h1>
+          <h1 className="text-[24px] font-bold tracking-tight sm:text-[28px]">Mis insignias</h1>
+          <p className="mt-1 text-[14px] text-pizarra">
+            Cada insignia muestra el curso que aprobaste y tu resultado. Tú decides si es pública.
+          </p>
         </header>
 
         {state.status === "loading" ? (
-          <div className={styles.empty} role="status">
-            <p>Cargando tus insignias…</p>
+          <div className={styles.columns} aria-busy="true">
+            <span className="sr-only" role="status">Cargando tus insignias…</span>
+            <div aria-hidden="true" className={styles.card}>
+              <div className="esqueleto size-36 rounded-[28px]" />
+              <div className="esqueleto mt-5 h-6 w-40 rounded-lg" />
+              <div className="esqueleto mt-2.5 h-4 w-48 rounded-full" />
+              <div className="mt-6 w-full space-y-3.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flex justify-between gap-4">
+                    <div className="esqueleto h-3.5 w-28 rounded-full" />
+                    <div className="esqueleto h-3.5 w-20 rounded-full" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div aria-hidden="true" className="space-y-3">
+              <div className="esqueleto h-16 w-full rounded-xl" />
+              <div className="esqueleto h-16 w-full rounded-xl" />
+              <div className="esqueleto h-11 w-full rounded-xl" />
+              <div className="esqueleto h-11 w-full rounded-xl" />
+            </div>
           </div>
         ) : null}
 

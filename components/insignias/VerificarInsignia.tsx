@@ -88,11 +88,7 @@ export function VerificarInsignia({ codigo }: { codigo: string }) {
     );
   }
   if (resultado === undefined && codigoValido) {
-    return (
-      <p className="mt-6 text-[14px] text-pizarra" aria-live="polite">
-        Verificando…
-      </p>
-    );
+    return <VerificandoEsqueleto />;
   }
   if (!resultado || !resultado.valida) {
     return (
@@ -140,6 +136,26 @@ export function VerificarInsignia({ codigo }: { codigo: string }) {
       <Link href="/verificar" className="mt-4 inline-block text-[14px] font-bold text-marca hover:underline">
         Verificar otro código
       </Link>
+    </div>
+  );
+}
+
+/** Esqueleto con la forma del resultado, mientras se verifica. */
+export function VerificandoEsqueleto() {
+  return (
+    <div aria-busy="true" className="mt-6 w-full rounded-[16px] border border-linea bg-white p-5">
+      <span className="sr-only" role="status">Verificando…</span>
+      <div aria-hidden="true">
+        <div className="esqueleto h-5 w-36 rounded-full" />
+        <div className="mt-4 space-y-3">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="flex justify-between gap-3">
+              <div className="esqueleto h-3.5 w-24 rounded-full" />
+              <div className="esqueleto h-3.5 w-32 rounded-full" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
