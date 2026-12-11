@@ -1,59 +1,134 @@
 "use client";
 
-import {
-  ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  Star,
-  Users,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, Clock, Star, Users } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { listarCandidatos, type ListaCandidatos } from "@/components/empresa/candidatos/candidatosService";
+import { listarEmpresaVacantes } from "@/components/empresa/vacantes/empresaVacantesService";
+import type { EmpresaVacante } from "@/components/empresa/vacantes/modelo";
+import { PasosAvance } from "@/components/ui/PasosAvance";
+import { apiJson } from "@/lib/api";
 
-const EMPRESA_STEPS = [
-  {
-    step: "01",
-    title: "Configura tu perfil",
-    description: "Actualiza sector, tamaño, ubicación y logotipo de tu empresa.",
-    href: "/empresa/perfil-empresa",
-    cta: "Editar perfil",
-    Icon: Building2,
-  },
-  {
-    step: "02",
-    title: "Publica tus vacantes",
-    description: "Crea ofertas para prácticas, residencias o empleo y gestiona su estado.",
-    href: "/empresa/vacantes",
-    cta: "Ir a vacantes",
-    Icon: BriefcaseBusiness,
-  },
-  {
-    step: "03",
-    title: "Revisa candidatos",
-    description: "Consulta postulaciones y perfiles de estudiantes interesados.",
-    href: "/empresa/candidatos",
-    cta: "Ver candidatos",
-    Icon: Users,
-  },
-];
+interface PerfilEmpresa {
+  nombre: string;
+  sector: string | null;
+  ubicacion: string | null;
+  descripcion: string | null;
+  logo_url: string | null;
+  verificada: boolean;
+}
+
+type Estado<T> = { cargando: true } | { cargando: false; datos: T | null };
+
+/** Lo que le falta al perfil para que los estudiantes lo vean completo. */
+function faltantesPerfil(p: PerfilEmpresa): string[] {
+  return [
+    !p.logo_url && "logo",
+    !p.sector && "sector",
+    !p.ubicacion && "ubicación",
+    !p.descripcion?.trim() && "descripción",
+  ].filter(Boolean) as string[];
+}
 
 export function EmpresaHomeView() {
+  const [perfil, setPerfil] = useState<Estado<PerfilEmpresa>>({ cargando: true });
+  const [vacantes, setVacantes] = useState<Estado<EmpresaVacante[]>>({ cargando: true });
+  const [candidatos, setCandidatos] = useState<Estado<ListaCandidatos>>({ cargando: true });
+
+  useEffect(() => {
+    let vigente = true;
+    apiJson<PerfilEmpresa>("/empresa/perfil")
+      .then((d) => vigente && setPerfil({ cargando: false, datos: d }))
+      .catch(() => vigente && setPerfil({ cargando: false, datos: null }));
+    listarEmpresaVacantes()
+      .then((d) => vigente && setVacantes({ cargando: false, datos: d }))
+      .catch(() => vigente && setVacantes({ cargando: false, datos: null }));
+    listarCandidatos()
+      .then((d) => vigente && setCandidatos({ cargando: false, datos: d }))
+      .catch(() => vigente && setCandidatos({ cargando: false, datos: null }));
+    return () => {
+      vigente = false;
+    };
+  }, []);
+
+  const p = perfil.cargando ? null : perfil.datos;
+  const faltan = p ? faltantesPerfil(p) : [];
+  const activas = vacantes.cargando ? 0 : (vacantes.datos ?? []).filter((v) => v.estado === "vigente").length;
+  const lista = candidatos.cargando ? null : candidatos.datos;
+  const sinRevisar = lista?.conteo.nuevo ?? 0;
+
+  const pasos = [
+    {
+      titulo: "Completa tu perfil",
+      texto: "Logo, sector, ubicación y descripción: es lo primero que ven los estudiantes.",
+      href: "/empresa/perfil-empresa",
+      accion: "Editar perfil",
+      Icono: Building2,
+      listo: Boolean(p) && faltan.length === 0,
+      cargando: perfil.cargando,
+      detalle: p ? (faltan.length ? `Falta: ${faltan.join(", ")}` : "Perfil completo") : undefined,
+    },
+    {
+      titulo: "Publica una vacante",
+      texto: "Prácticas, residencia o primer empleo. Talented calcula quién coincide.",
+      href: activas ? "/empresa/vacantes" : "/empresa/vacantes/nueva",
+      accion: activas ? "Ver vacantes" : "Publicar vacante",
+      Icono: BriefcaseBusiness,
+      listo: activas > 0,
+      cargando: vacantes.cargando,
+      detalle: vacantes.cargando ? undefined : activas ? `${activas} ${activas === 1 ? "vacante activa" : "vacantes activas"}` : "Sin vacantes activas",
+    },
+    {
+      titulo: "Revisa a tus candidatos",
+      texto: "Guarda o descarta a los estudiantes que coinciden con tus vacantes.",
+      href: "/empresa/candidatos",
+      accion: "Ver candidatos",
+      Icono: Users,
+      listo: Boolean(lista && lista.total > 0 && sinRevisar === 0),
+      cargando: candidatos.cargando,
+      detalle: lista
+        ? lista.total === 0
+          ? "Aún no hay candidatos"
+          : sinRevisar
+            ? `${sinRevisar} sin revisar`
+            : "Todos revisados"
+        : undefined,
+    },
+  ];
+
   return (
     <div className="mx-auto flex w-full max-w-[920px] flex-col gap-5 py-2">
-      <section className="rounded-2xl border border-linea bg-white p-6 sm:p-7">
+      <section aria-labelledby="empresa-saludo" className="rounded-3xl border border-linea bg-white p-6 sm:p-7">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-          <div className="max-w-[540px]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-tinte px-3 py-1 text-[12px] font-bold text-marca">
-              Portal de Empresas · Talented
-            </span>
-            <h1 className="mt-3 text-[24px] leading-[1.2] font-extrabold tracking-[-0.02em] text-tinta sm:text-[28px]">
-              Bienvenido a tu espacio empresarial
-            </h1>
-            <p className="mt-1.5 text-[14px] leading-[1.55] text-pizarra">
-              Gestiona la identidad de tu organización, publica vacantes y revisa postulaciones desde un solo lugar.
-            </p>
+          <div className="min-w-0 max-w-[560px]">
+            {perfil.cargando ? (
+              <>
+                <div id="empresa-saludo" aria-hidden="true" className="esqueleto h-8 w-64 max-w-full rounded-lg" />
+                <div aria-hidden="true" className="esqueleto mt-3 h-4 w-48 rounded-full" />
+              </>
+            ) : (
+              <>
+                <h1 id="empresa-saludo" className="flex flex-wrap items-center gap-2 text-[24px] leading-[1.2] font-extrabold tracking-[-0.02em] text-tinta sm:text-[28px]">
+                  {p?.nombre ? `Hola, ${p.nombre}` : "Tu espacio de empresa"}
+                </h1>
+                {p ? (
+                  p.verificada ? (
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#15803D]">
+                      <BadgeCheck size={16} aria-hidden="true" /> Empresa verificada
+                    </p>
+                  ) : (
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#B54708]">
+                      <Clock size={15} aria-hidden="true" /> Verificación pendiente: el equipo de Talented está revisando tu perfil.
+                    </p>
+                  )
+                ) : (
+                  <p className="mt-1.5 text-[14px] text-pizarra">Publica vacantes y revisa a los estudiantes que coinciden con ellas.</p>
+                )}
+              </>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <Link
               href="/empresa/vacantes/nueva"
               className="inline-flex h-[42px] items-center justify-center gap-2 rounded-xl bg-marca px-4 text-[13px] font-bold text-white transition-colors hover:bg-marca-oscuro"
@@ -71,39 +146,14 @@ export function EmpresaHomeView() {
         </div>
       </section>
 
-      <section aria-label="Flujo de empresa" className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-        {EMPRESA_STEPS.map(({ step, title, description, href, cta, Icon }) => (
-          <Link
-            key={step}
-            href={href}
-            className="group flex flex-col justify-between rounded-2xl border border-linea bg-white p-5 transition-colors hover:border-marca/40 hover:bg-[#FDFDFE]"
-          >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-tinte text-marca">
-                  <Icon aria-hidden="true" className="h-4 w-4" />
-                </span>
-                <span className="text-[12px] font-extrabold tracking-wider text-[#6B6A8A]">
-                  PASO {step}
-                </span>
-              </div>
-              <h2 className="mt-4 text-[16px] font-bold text-tinta">
-                {title}
-              </h2>
-              <p className="mt-1 text-[13px] leading-[1.5] text-pizarra">
-                {description}
-              </p>
-            </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-bold text-marca">
-              {cta}
-              <ArrowRight
-                aria-hidden="true"
-                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              />
-            </span>
-          </Link>
-        ))}
-      </section>
+      <PasosAvance
+        titulo="Tus siguientes pasos"
+        pasos={pasos}
+        completo={{
+          titulo: "Todo al día.",
+          texto: "Tu perfil está completo, tienes vacantes activas y revisaste a todos tus candidatos.",
+        }}
+      />
 
       <section className="flex flex-col justify-between gap-3 rounded-2xl border border-linea bg-white px-5 py-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
